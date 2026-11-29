@@ -3,6 +3,7 @@ import 'package:flutter/foundation.dart';
 import '../../../core/network/api_error.dart';
 import '../data/nfc_card_service.dart';
 import '../models/nfc_card_status.dart';
+import '../models/nfc_order_failure.dart';
 
 /// État de l'écran « Ma carte NFC ». Propre à l'écran (créé à son
 /// ouverture) : rien à garder en mémoire le reste du temps.
@@ -40,17 +41,24 @@ class NfcCardProvider extends ChangeNotifier {
     }
   }
 
-  /// Renvoie un message d'erreur à afficher, ou null si la commande est
-  /// passée.
-  Future<String?> order({
+  /// Renvoie l'échec à afficher, ou null si la commande est passée.
+  Future<NfcOrderFailure?> order({
     required String phone,
     required String address,
     String? notes,
-  }) =>
-      _run(
-        () => _service.order(phone: phone, address: address, notes: notes),
+  }) async {
+    try {
+      _status =
+          await _service.order(phone: phone, address: address, notes: notes);
+      _notify();
+      return null;
+    } catch (e) {
+      return NfcOrderFailure.from(
+        e,
         fallback: "La commande n'a pas pu être envoyée. Réessayez.",
       );
+    }
+  }
 
   Future<String?> activate(String code) => _run(
         () => _service.activate(code),
