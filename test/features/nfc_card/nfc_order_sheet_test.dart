@@ -57,7 +57,7 @@ void main() {
     expect(submittedPhone, '+221770000000');
   });
 
-  DioException apiError(int status, Object data) {
+  DioException apiError(int status, Object? data) {
     final options = RequestOptions(path: '/me/nfc/orders');
     return DioException(
       requestOptions: options,
@@ -141,6 +141,43 @@ void main() {
     expect(find.text('Server Error'), findsNothing);
     expect(find.text(serverErrorMessage), findsOneWidget);
   });
+
+  // Serveur d'avant le correctif (500) ou réponse inattendue : message
+  // générique, et le formulaire reste utilisable.
+  for (final (name, status, data) in <(String, int, Object?)>[
+    ('a 500 JSON', 500, {'message': 'Server Error'}),
+    ('a 500 HTML page', 500, '<html>Server Error</html>'),
+    ('a 422 without errors', 422, {'message': 'The given data was invalid.'}),
+    ('a 422 with an empty error list', 422, {'errors': <Object>[]}),
+    ('a 422 with unexpected values', 422, {
+      'errors': {'delivery_phone': null, 'notes': <Object>[], 'x': 3},
+    }),
+    ('an empty 422', 422, null),
+  ]) {
+    testWidgets('$name shows a message and does not lock the form',
+        (tester) async {
+      var calls = 0;
+      await submitWith(tester, () {
+        calls++;
+        return NfcOrderFailure.from(apiError(status, data),
+            fallback: 'fallback');
+      });
+
+      expect(tester.takeException(), isNull);
+      expect(find.textContaining('Server Error'), findsNothing);
+      expect(
+        find.text(status == 500
+            ? serverErrorMessage
+            : 'Certaines informations sont invalides.'),
+        findsOneWidget,
+      );
+
+      await tester.ensureVisible(find.text('Envoyer ma commande'));
+      await tester.tap(find.text('Envoyer ma commande'));
+      await tester.pumpAndSettle();
+      expect(calls, 2);
+    });
+  }
 
   test('keeps a 422 without a matching field as a general message', () {
     final failure = NfcOrderFailure.from(
