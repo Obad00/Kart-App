@@ -3,6 +3,7 @@ import 'package:phone_form_field/phone_form_field.dart';
 import 'package:phone_numbers_parser/phone_numbers_parser.dart';
 
 import '../../../core/theme/kart_tokens.dart';
+import '../models/nfc_order_failure.dart';
 import 'nfc_card_widgets.dart';
 import '../../../shared/widgets/glass_sheet.dart';
 
@@ -11,11 +12,12 @@ import '../../../shared/widgets/glass_sheet.dart';
 /// l'utilisateur. Une carte par commande ; pour en vouloir plusieurs, on
 /// passe par le support.
 ///
-/// [onSubmit] renvoie un message d'erreur à afficher, ou null en cas de
-/// succès (la feuille se ferme alors en renvoyant true).
+/// [onSubmit] renvoie l'échec à afficher (sous les champs concernés ou
+/// au-dessus du bouton), ou null en cas de succès (la feuille se ferme alors
+/// en renvoyant true).
 class NfcOrderSheet extends StatefulWidget {
   final String? initialPhone;
-  final Future<String?> Function({
+  final Future<NfcOrderFailure?> Function({
     required String phone,
     required String address,
     String? notes,
@@ -34,7 +36,7 @@ class NfcOrderSheet extends StatefulWidget {
 
   static Future<bool?> show(
     BuildContext context, {
-    required Future<String?> Function({
+    required Future<NfcOrderFailure?> Function({
       required String phone,
       required String address,
       String? notes,
@@ -67,6 +69,9 @@ class _NfcOrderSheetState extends State<NfcOrderSheet> {
   bool _busy = false;
   String? _error;
 
+  /// Erreurs 422 du serveur par champ, effacées dès que le champ change.
+  Map<String, String> _fieldErrors = {};
+
   PhoneNumber _initialPhone() {
     const defaultCountry = IsoCode.SN;
     final initialPhone = widget.initialPhone?.trim();
@@ -93,26 +98,29 @@ class _NfcOrderSheetState extends State<NfcOrderSheet> {
   }
 
   Future<void> _submit() async {
+    _fieldErrors = {};
     if (!_formKey.currentState!.validate()) return;
 
     setState(() {
       _busy = true;
       _error = null;
     });
-    final error = await widget.onSubmit(
+    final failure = await widget.onSubmit(
       phone: _phone.value.international,
       address: _address.text.trim(),
       notes: _notes.text.trim(),
     );
     if (!mounted) return;
 
-    if (error == null) {
+    if (failure == null) {
       Navigator.pop(context, true);
     } else {
       setState(() {
         _busy = false;
-        _error = error;
+        _error = failure.message;
+        _fieldErrors = Map.of(failure.fieldErrors);
       });
+      _formKey.currentState!.validate();
     }
   }
 
@@ -174,6 +182,8 @@ class _NfcOrderSheetState extends State<NfcOrderSheet> {
                   decoration: _decoration(t, 'Téléphone', Icons.phone_outlined)
                       .copyWith(counterText: ''),
                   shouldLimitLengthByCountry: true,
+                  onChanged: (_) =>
+                      _fieldErrors.remove(NfcOrderFailure.phoneField),
                   validator: PhoneValidator.compose([
                     PhoneValidator.required(
                       context,
@@ -184,11 +194,15 @@ class _NfcOrderSheetState extends State<NfcOrderSheet> {
                       errorText:
                           'Ce numéro semble invalide. Vérifiez le pays et le numéro.',
                     ),
+                    (_) => _fieldErrors[NfcOrderFailure.phoneField],
                   ]),
                 ),
                 const SizedBox(height: 12),
                 TextFormField(
                   controller: _address,
+                  autovalidateMode: AutovalidateMode.onUserInteraction,
+                  onChanged: (_) =>
+                      _fieldErrors.remove(NfcOrderFailure.addressField),
                   maxLength: 500,
                   minLines: 2,
                   maxLines: 3,
@@ -201,11 +215,15 @@ class _NfcOrderSheetState extends State<NfcOrderSheet> {
                   ).copyWith(counterText: ''),
                   validator: (value) => (value == null || value.trim().isEmpty)
                       ? "Indiquez l'adresse de livraison."
-                      : null,
+                      : _fieldErrors[NfcOrderFailure.addressField],
                 ),
                 const SizedBox(height: 12),
                 TextFormField(
                   controller: _notes,
+                  autovalidateMode: AutovalidateMode.onUserInteraction,
+                  onChanged: (_) =>
+                      _fieldErrors.remove(NfcOrderFailure.notesField),
+                  validator: (_) => _fieldErrors[NfcOrderFailure.notesField],
                   maxLength: 1000,
                   minLines: 1,
                   maxLines: 3,

@@ -1,9 +1,12 @@
+import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:kart_app/core/network/api_error.dart';
 import 'package:kart_app/core/theme/app_theme.dart';
+import 'package:kart_app/features/nfc_card/models/nfc_order_failure.dart';
 import 'package:kart_app/features/nfc_card/widgets/nfc_order_sheet.dart';
 
-Widget _wrap(Future<String?> Function(String phone) onSubmit) => MaterialApp(
+Widget _wrap(Future<NfcOrderFailure?> Function(String phone) onSubmit) => MaterialApp(
       theme: AppTheme.light(),
       home: Scaffold(
         body: NfcOrderSheet(
@@ -43,7 +46,7 @@ void main() {
     String? submittedPhone;
     await tester.pumpWidget(_wrap((phone) async {
       submittedPhone = phone;
-      return 'Keep form open for test';
+      return const NfcOrderFailure(message: 'Keep form open for test');
     }));
 
     await tester.enterText(find.byType(TextFormField).first, 'Dakar');
@@ -52,5 +55,103 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(submittedPhone, '+221770000000');
+  });
+
+  DioException apiError(int status, Object data) {
+    final options = RequestOptions(path: '/me/nfc/orders');
+    return DioException(
+      requestOptions: options,
+      type: DioExceptionType.badResponse,
+      response:
+          Response(requestOptions: options, statusCode: status, data: data),
+    );
+  }
+
+  Future<void> submitWith(
+    WidgetTester tester,
+    NfcOrderFailure? Function() result,
+  ) async {
+    await tester.pumpWidget(_wrap((_) async => result()));
+    await tester.enterText(find.byType(TextFormField).first, 'Dakar');
+    await tester.enterText(_phoneInput(), '770000000');
+    await tester.tap(find.text('Envoyer ma commande'));
+    await tester.pumpAndSettle();
+  }
+
+  const phoneError = 'Numéro de téléphone invalide pour le pays choisi.';
+
+  testWidgets('shows a 422 under its field until the field changes',
+      (tester) async {
+    await submitWith(
+      tester,
+      () => NfcOrderFailure.from(
+        apiError(422, {
+          'message': phoneError,
+          'errors': {
+            'delivery_phone': [phoneError],
+            'delivery_address': ['Adresse refusée.'],
+            'notes': ['Notes refusées.'],
+          },
+        }),
+        fallback: 'fallback',
+      ),
+    );
+
+    Finder inside(Finder field, String text) =>
+        find.descendant(of: field, matching: find.text(text));
+    final phone = find.byKey(const ValueKey('nfc-order-phone'));
+
+    expect(inside(phone, phoneError), findsOneWidget);
+    expect(find.text(phoneError), findsOneWidget);
+    expect(inside(find.byType(TextFormField).first, 'Adresse refusée.'),
+        findsOneWidget);
+    expect(inside(find.byType(TextFormField).last, 'Notes refusées.'),
+        findsOneWidget);
+
+    await tester.enterText(_phoneInput(), '770000001');
+    await tester.enterText(find.byType(TextFormField).first, 'Thiès');
+    await tester.pumpAndSettle();
+    expect(find.text(phoneError), findsNothing);
+    expect(find.text('Adresse refusée.'), findsNothing);
+  });
+
+  testWidgets('an unchanged form can be sent again after a 422',
+      (tester) async {
+    var calls = 0;
+    await submitWith(tester, () {
+      calls++;
+      return const NfcOrderFailure(
+        fieldErrors: {NfcOrderFailure.phoneField: phoneError},
+      );
+    });
+    await tester.ensureVisible(find.text('Envoyer ma commande'));
+    await tester.tap(find.text('Envoyer ma commande'));
+    await tester.pumpAndSettle();
+    expect(calls, 2);
+  });
+
+  testWidgets('shows a generic message for a 500', (tester) async {
+    await submitWith(
+      tester,
+      () => NfcOrderFailure.from(
+        apiError(500, {'message': 'Server Error'}),
+        fallback: 'fallback',
+      ),
+    );
+    expect(find.text('Server Error'), findsNothing);
+    expect(find.text(serverErrorMessage), findsOneWidget);
+  });
+
+  test('keeps a 422 without a matching field as a general message', () {
+    final failure = NfcOrderFailure.from(
+      apiError(422, {
+        'errors': {
+          'order': ['Vous avez déjà une commande en cours.'],
+        },
+      }),
+      fallback: 'fallback',
+    );
+    expect(failure.message, 'Vous avez déjà une commande en cours.');
+    expect(failure.fieldErrors, isEmpty);
   });
 }

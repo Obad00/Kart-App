@@ -1,5 +1,9 @@
 import 'package:dio/dio.dart';
 
+/// Message affiché pour toute réponse 5xx.
+const serverErrorMessage =
+    'Une erreur est survenue, réessayez dans un instant.';
+
 /// Extrait un message d'erreur lisible et en français à partir d'une
 /// exception d'appel API, plutôt que d'afficher `e.toString()` (technique,
 /// en anglais) ou un message générique qui masque la vraie cause.
@@ -11,11 +15,17 @@ import 'package:dio/dio.dart';
 /// 2. Le `message` renvoyé par le backend, s'il est explicite (on ignore le
 ///    message générique Laravel "The given data was invalid.").
 /// 3. Un message générique en français selon le type d'erreur réseau/HTTP.
+///
+/// Le corps d'une réponse 5xx n'est jamais affiché (« Server Error », trace) :
+/// voir [serverErrorMessage].
 String getErrorMessage(
   Object error, {
   String fallback = 'Une erreur est survenue. Réessayez.',
 }) {
   if (error is! DioException) return fallback;
+
+  final statusCode = error.response?.statusCode;
+  if (statusCode != null && statusCode >= 500) return serverErrorMessage;
 
   final data = error.response?.data;
 
@@ -51,8 +61,7 @@ String getErrorMessage(
     case DioExceptionType.cancel:
       return 'Requête annulée.';
     case DioExceptionType.badResponse:
-      final status = error.response?.statusCode;
-      switch (status) {
+      switch (statusCode) {
         case 401:
           return 'Session expirée, reconnectez-vous.';
         case 403:
@@ -62,9 +71,6 @@ String getErrorMessage(
         case 422:
           return 'Certaines informations sont invalides.';
         default:
-          if (status != null && status >= 500) {
-            return 'Erreur du serveur. Réessayez plus tard.';
-          }
           return fallback;
       }
     case DioExceptionType.unknown:
