@@ -10,6 +10,9 @@ import '../../core/theme/kart_tokens.dart';
 const kPrivacyUrl = 'https://kart.business/privacy';
 const kTermsUrl = 'https://kart.business/terms';
 
+/// Contact du support, affiché dans l'app (Profil › Nous contacter, signalement).
+const kSupportEmail = 'support@kart.business';
+
 /// Case « J'accepte la politique de confidentialité et les CGU », jamais
 /// pré-cochée, avec les deux liens qui s'ouvrent dans le navigateur.
 class LegalConsentCheckbox extends StatefulWidget {

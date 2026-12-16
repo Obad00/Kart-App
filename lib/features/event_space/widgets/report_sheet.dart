@@ -5,6 +5,7 @@ import '../../../core/theme/kart_tokens.dart';
 import '../../../core/ui/feedback/feedback_overlay.dart';
 import '../../../shared/widgets/glass_dialog.dart';
 import '../../../shared/widgets/glass_sheet.dart';
+import '../../../shared/widgets/legal_consent_checkbox.dart' show kSupportEmail;
 import '../services/event_space_service.dart';
 
 /// Signaler un événement ou une personne : motif dans une liste,
@@ -123,7 +124,8 @@ class _ReportFormState extends State<_ReportForm> {
               ),
               const SizedBox(height: 6),
               Text(
-                "L'équipe KART examine chaque signalement. Votre nom n'est jamais communiqué à la personne ou à l'organisateur signalés.",
+                "L'équipe KART examine chaque signalement sous 24 heures. Votre nom n'est jamais communiqué à la personne ou à l'organisateur signalés. "
+                'En cas d’urgence : $kSupportEmail.',
                 style: TextStyle(fontSize: 13, color: tokens.textSecondary),
               ),
               const SizedBox(height: 12),

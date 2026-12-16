@@ -1,3 +1,4 @@
+import '../../../shared/widgets/legal_consent_checkbox.dart' show kSupportEmail, kTermsUrl;
 import '../../event_space/ui/blocked_users_page.dart';
 import 'dart:io' show Platform;
 import 'dart:ui' show ImageFilter;
@@ -1352,6 +1353,13 @@ class _ProfilePageState extends State<ProfilePage>
               const SizedBox(height: 8),
               _buildSettingsItem(
                 context,
+                icon: Icons.gavel_rounded,
+                title: "Conditions d'utilisation",
+                onTap: () => launchUrl(Uri.parse(kTermsUrl), mode: LaunchMode.externalApplication),
+              ),
+              const SizedBox(height: 8),
+              _buildSettingsItem(
+                context,
                 icon: Icons.privacy_tip_outlined,
                 title: 'Confidentialité',
                 onTap: () async {
@@ -1410,6 +1418,23 @@ class _ProfilePageState extends State<ProfilePage>
                     (_) => false,
                     arguments: {'tab': 0, 'replayTour': true},
                   );
+                },
+              ),
+              const SizedBox(height: 8),
+              // Contact visible dans l'app (exigence Apple 1.2 / Google Play).
+              _buildSettingsItem(
+                context,
+                icon: Icons.mail_outline_rounded,
+                title: 'Nous contacter',
+                subtitle: kSupportEmail,
+                onTap: () async {
+                  final url = Uri(scheme: 'mailto', path: kSupportEmail, query: 'subject=KART');
+                  if (!await launchUrl(url) && context.mounted) {
+                    await Clipboard.setData(const ClipboardData(text: kSupportEmail));
+                    if (context.mounted) {
+                      FeedbackOverlay.showInfo(context, title: 'Adresse copiée', subtitle: kSupportEmail);
+                    }
+                  }
                 },
               ),
               const SizedBox(height: 8),
