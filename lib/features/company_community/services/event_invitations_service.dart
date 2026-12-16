@@ -37,6 +37,7 @@ class EventInvitationsService {
     String? email,
     String? category,
     String? standNumber,
+    bool createMissingCategories = false,
   }) async {
     final response = await ApiClient.dio.post(_base(eventId), data: {
       'name': name,
@@ -44,6 +45,7 @@ class EventInvitationsService {
       'email': email,
       'category': category,
       'stand_number': standNumber,
+      if (createMissingCategories) 'create_missing_categories': true,
     });
     return EventInvitation.fromJson(
         response.data['data'] as Map<String, dynamic>);
@@ -78,6 +80,7 @@ class EventInvitationsService {
     String? email,
     String? category,
     String? standNumber,
+    bool createMissingCategories = false,
   }) async {
     final response =
         await ApiClient.dio.patch('${_base(eventId)}/$invitationId', data: {
@@ -86,6 +89,7 @@ class EventInvitationsService {
       'email': email,
       'category': category,
       'stand_number': standNumber,
+      if (createMissingCategories) 'create_missing_categories': true,
     });
     return EventInvitation.fromJson(
         response.data['data'] as Map<String, dynamic>);
@@ -140,6 +144,37 @@ class EventInvitationsService {
     return messages.map((key, value) => MapEntry(key, value as String));
   }
 
+  /// 422 « catégorie inconnue » : noms à créer, et droit de les créer.
+  /// null pour toute autre erreur.
+  static ({List<String> names, bool canCreate})? unknownCategories(Object error) {
+    if (error is! DioException || error.response?.statusCode != 422) return null;
+    final data = error.response?.data;
+    if (data is! Map) return null;
+    final names = data['unknown_categories'];
+    if (names is! List || names.isEmpty) return null;
+    return (
+      names: [for (final n in names) n.toString()],
+      canCreate: data['can_create_categories'] == true,
+    );
+  }
+
+  /// Envoi qui peut buter sur une catégorie inconnue : [run] (false), puis,
+  /// si la personne peut créer des catégories et confirme, [run] (true).
+  /// Sinon l'erreur remonte telle quelle (message du serveur).
+  static Future<T> withCategoryConfirmation<T>(
+    Future<T> Function(bool create) run,
+    Future<bool> Function(List<String> names) confirm,
+  ) async {
+    try {
+      return await run(false);
+    } catch (e) {
+      final unknown = unknownCategories(e);
+      if (unknown == null || !unknown.canCreate) rethrow;
+      if (!await confirm(unknown.names)) rethrow;
+      return run(true);
+    }
+  }
+
   /// Catégories existantes et catégories d'exposants (liste déroulante du
   /// formulaire et de l'ajout depuis les contacts).
   Future<({List<String> all, List<String> exhibitors})> categories(
@@ -156,6 +191,7 @@ class EventInvitationsService {
     int eventId,
     List<({String name, String phone})> contacts, {
     String? category,
+    bool createMissingCategories = false,
   }) async {
     final response = await ApiClient.dio.post('${_base(eventId)}/batch', data: {
       'invitations': [
@@ -163,6 +199,7 @@ class EventInvitationsService {
       ],
       if (category != null && category.trim().isNotEmpty)
         'category': category.trim(),
+      if (createMissingCategories) 'create_missing_categories': true,
     });
     return InvitationReport.fromJson(response.data as Map<String, dynamic>);
   }

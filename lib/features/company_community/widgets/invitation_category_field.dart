@@ -31,8 +31,23 @@ class InvitationCategoryField extends StatefulWidget {
     this.onExhibitorChanged,
   });
 
+  /// Exposant : seulement selon les catégories de l'organisateur (le nom
+  /// ne décide plus).
   static bool isExhibitorName(String name, List<String> exhibitors) =>
-      name.isNotEmpty && (exhibitors.contains(name) || RegExp(r'^expos', caseSensitive: false).hasMatch(name));
+      name.isNotEmpty && exhibitors.any((e) => e.toLowerCase() == name.toLowerCase());
+
+  /// Confirmation de création d'une catégorie inconnue de l'organisateur.
+  static Future<bool> confirmCreate(BuildContext context, List<String> names) {
+    final quoted = names.map((n) => '« $n »').join(', ');
+    final plural = names.length > 1;
+    return GlassDialog.confirm(
+      context,
+      title: plural ? 'Nouvelles catégories' : 'Nouvelle catégorie',
+      message: '$quoted ${plural ? 'n’existent' : 'n’existe'} pas encore dans vos catégories. ${plural ? 'Les créer' : 'La créer'} pour votre organisation ?',
+      confirmLabel: 'Créer',
+      isDestructive: false,
+    );
+  }
 
   @override
   State<InvitationCategoryField> createState() => _InvitationCategoryFieldState();

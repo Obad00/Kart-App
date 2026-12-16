@@ -194,21 +194,26 @@ class _InvitationFormSheetState extends State<_InvitationFormSheet> {
             phone: _clean(_phone),
             guestTitle: _clean(_guestTitle),
             honorMessage: _honorMessage.text.trim());
-      } else if (_editing) {
-        saved = await widget.service.update(
-            widget.eventId, widget.invitation!.id,
-            name: _name.text.trim(),
-            phone: _phone.text.trim(),
-            email: _clean(_email),
-            category: _clean(_category),
-            standNumber: _clean(_stand));
       } else {
-        saved = await widget.service.create(widget.eventId,
-            name: _name.text.trim(),
-            phone: _phone.text.trim(),
-            email: _clean(_email),
-            category: _clean(_category),
-            standNumber: _clean(_stand));
+        // Catégorie nouvelle : créée seulement après confirmation.
+        saved = await EventInvitationsService.withCategoryConfirmation(
+          (create) => _editing
+              ? widget.service.update(widget.eventId, widget.invitation!.id,
+                  name: _name.text.trim(),
+                  phone: _phone.text.trim(),
+                  email: _clean(_email),
+                  category: _clean(_category),
+                  standNumber: _clean(_stand),
+                  createMissingCategories: create)
+              : widget.service.create(widget.eventId,
+                  name: _name.text.trim(),
+                  phone: _phone.text.trim(),
+                  email: _clean(_email),
+                  category: _clean(_category),
+                  standNumber: _clean(_stand),
+                  createMissingCategories: create),
+          (names) => InvitationCategoryField.confirmCreate(context, names),
+        );
       }
       if (!mounted) return;
       if (!_editing && _isHonor && !saved.createdNow) {
@@ -441,7 +446,7 @@ class _InvitationFormSheetState extends State<_InvitationFormSheet> {
                 ),
                 const SizedBox(height: 4),
                 Text(
-                  'Un numéro de stand suffit pour identifier l’invité comme exposant.',
+                  'Un numéro de stand place l’invité dans votre catégorie d’exposants (à créer dans les catégories si besoin).',
                   style: TextStyle(
                     color: colors.onSurface.withValues(alpha: 0.6),
                     fontSize: 12,

@@ -934,10 +934,16 @@ Future<InvitationReport?> _sendBatch(
   if (choices.isEmpty) return null;
   onBusy(true);
   try {
-    final report = await service.batch(
-      eventId,
-      [for (final c in choices) (name: c.contact.name, phone: c.phone.number)],
-      category: category,
+    final report = await EventInvitationsService.withCategoryConfirmation(
+      (create) => service.batch(
+        eventId,
+        [for (final c in choices) (name: c.contact.name, phone: c.phone.number)],
+        category: category,
+        createMissingCategories: create,
+      ),
+      (names) => context.mounted
+          ? InvitationCategoryField.confirmCreate(context, names)
+          : Future.value(false),
     );
     // « line » = position dans la liste envoyée (à partir de 1).
     return report.withPhones({
