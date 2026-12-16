@@ -63,6 +63,10 @@ dependencies:
   #dependance scanner
   mobile_scanner: ^7.2.0
 
+  # Programme des événements (PDF page par page, zoom) : licence MIT,
+  # iOS 13+ (l'app vise iOS 15), Android par le rendu natif PdfRenderer.
+  pdfx: ^2.11.1
+
   # Image picker
   image_picker: ^1.0.7
 

@@ -1,3 +1,4 @@
+import '../../event_space/ui/blocked_users_page.dart';
 import 'dart:io' show Platform;
 import 'dart:ui' show ImageFilter;
 
@@ -1332,6 +1333,19 @@ class _ProfilePageState extends State<ProfilePage>
                     context,
                     MaterialPageRoute(
                         builder: (_) => const NotificationSettingsPage()),
+                  );
+                },
+              ),
+              const SizedBox(height: 8),
+              _buildSettingsItem(
+                context,
+                icon: Icons.block_rounded,
+                title: 'Personnes bloquées',
+                onTap: () {
+                  Navigator.pop(context);
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(builder: (_) => const BlockedUsersPage()),
                   );
                 },
               ),

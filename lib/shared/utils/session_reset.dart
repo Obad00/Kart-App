@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../../features/auth/providers/auth_provider.dart';
+import '../../features/event_space/services/event_space_service.dart';
 import '../../features/contacts/providers/contacts_provider.dart';
 import '../../features/contacts/providers/highlight_provider.dart';
 import '../../features/digital_card/providers/card_provider.dart';
@@ -32,6 +33,8 @@ Future<void> logoutAndResetSession(BuildContext context) async {
 /// `AuthProvider.logout()` — pour les flux qui appellent déjà `logout()`
 /// eux-mêmes en interne (ex: `AuthProvider.deleteAccount()`).
 void resetSessionProviders(BuildContext context) {
+  // Programme et images d'événements gardés en mémoire.
+  EventSpaceService.clearMemory();
   context.read<CardProvider>().reset();
   context.read<ContactsProvider>().clear();
   context.read<HighlightProvider>().reset();

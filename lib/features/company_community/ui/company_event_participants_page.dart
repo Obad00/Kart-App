@@ -1,4 +1,5 @@
 
+import '../../event_space/ui/event_share_page.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:share_plus/share_plus.dart';
@@ -167,6 +168,16 @@ class _CompanyEventParticipantsPageState
     final glassAppBar = GlassAppBar(
       title: Text(widget.eventName),
       actions: [
+        // Code de l'événement et message à envoyer aux inscrits
+        // (company.events.manage, jamais l'agent d'accueil).
+        if (widget.showInvitations && !widget.eventHasEnded)
+          IconButton(
+            icon: const Icon(Icons.key_rounded),
+            tooltip: "Partager l'événement (code)",
+            onPressed: () => Navigator.of(context).push(MaterialPageRoute(
+              builder: (_) => EventSharePage(eventId: widget.eventId, eventName: widget.eventName, publicUrl: widget.publicUrl),
+            )),
+          ),
         // QR de check-in en 5 modèles (impression, affichage à l'accueil).
         if (widget.showInvitations && !widget.eventHasEnded)
           IconButton(

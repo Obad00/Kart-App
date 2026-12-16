@@ -31,6 +31,7 @@ import '../../auth/providers/auth_provider.dart';
 import '../../explore/models/explore_user.dart';
 import '../../../shared/utils/status_bar_style.dart';
 import '../../explore/widgets/connect_action_button.dart';
+import '../../event_space/widgets/report_sheet.dart';
 import '../../../shared/widgets/expandable_text.dart';
 import '../../../shared/widgets/glass_sheet.dart';
 import '../../../core/ui/feedback/feedback_overlay.dart';
@@ -233,6 +234,31 @@ class _PublicCardPageState extends State<PublicCardPage>
     } catch (_) {
       // Ignorer les erreurs silencieusement
     }
+  }
+
+  /// Signaler ou bloquer la personne (jamais sur sa propre carte).
+  Widget _buildSafetyMenu(String fullName) {
+    final viewerId = context.read<AuthProvider>().user?.id;
+    final ownerId = int.tryParse(card?['user_id']?.toString() ?? '');
+    if (ownerId == null || viewerId == null || viewerId == ownerId) {
+      return const SizedBox.shrink();
+    }
+    final name = fullName.isEmpty ? 'cette personne' : fullName;
+    return PopupMenuButton<String>(
+      tooltip: 'Plus',
+      onSelected: (value) async {
+        if (value == 'report') {
+          showReportSheet(context, targetType: 'user', targetId: ownerId, targetName: name);
+        } else if (value == 'block') {
+          final blocked = await confirmAndBlock(context, userId: ownerId, name: name);
+          if (blocked && mounted && Navigator.of(context).canPop()) Navigator.of(context).pop();
+        }
+      },
+      itemBuilder: (_) => const [
+        PopupMenuItem(value: 'report', child: Text('Signaler')),
+        PopupMenuItem(value: 'block', child: Text('Bloquer')),
+      ],
+    );
   }
 
   Future<void> _showContactForm() async {
@@ -513,6 +539,7 @@ class _PublicCardPageState extends State<PublicCardPage>
                 ),
               ),
               centerTitle: true,
+              actions: [_buildSafetyMenu(fullName)],
             ),
             SliverToBoxAdapter(
               child: FadeTransition(

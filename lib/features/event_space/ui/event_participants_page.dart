@@ -1,0 +1,361 @@
+import 'dart:async';
+
+import 'package:cached_network_image/cached_network_image.dart';
+import 'package:flutter/material.dart';
+
+import '../../../core/network/api_error.dart';
+import '../../../core/theme/kart_tokens.dart';
+import '../../../shared/widgets/app_search_bar.dart';
+import '../../../shared/widgets/glass_app_bar.dart';
+import '../../../shared/widgets/glass_sheet.dart';
+import '../../explore/models/explore_user.dart';
+import '../../explore/widgets/connect_action_button.dart';
+import '../../public_card/ui/public_card_page.dart';
+import '../models/event_space_models.dart';
+import '../services/event_space_service.dart';
+import '../widgets/report_sheet.dart';
+import 'event_visibility_sheet.dart';
+
+/// Participants d'un événement : règle réciproque appliquée par le serveur
+/// (seuls les participants visibles se voient ; l'organisateur voit tout le
+/// monde). Recherche, filtre par catégorie, pagination ; aucun export.
+class EventParticipantsPage extends StatefulWidget {
+  final int eventId;
+  final String eventName;
+
+  const EventParticipantsPage({super.key, required this.eventId, required this.eventName});
+
+  @override
+  State<EventParticipantsPage> createState() => _EventParticipantsPageState();
+}
+
+class _EventParticipantsPageState extends State<EventParticipantsPage> {
+  final _service = EventSpaceService();
+  final _search = TextEditingController();
+  final _scroll = ScrollController();
+  Timer? _debounce;
+
+  final List<SpacePerson> _people = [];
+  ParticipantsPage? _last;
+  String? _category;
+  String? _error;
+  bool _loading = true;
+  bool _loadingMore = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _scroll.addListener(() {
+      if (_scroll.position.pixels > _scroll.position.maxScrollExtent - 300) _loadMore();
+    });
+    _load();
+  }
+
+  @override
+  void dispose() {
+    _debounce?.cancel();
+    _search.dispose();
+    _scroll.dispose();
+    super.dispose();
+  }
+
+  Future<void> _load() async {
+    setState(() {
+      _loading = _people.isEmpty;
+      _error = null;
+    });
+    try {
+      final page = await _service.participants(widget.eventId, search: _search.text.trim(), category: _category);
+      if (!mounted) return;
+      setState(() {
+        _last = page;
+        _people
+          ..clear()
+          ..addAll(page.people);
+        _loading = false;
+      });
+    } catch (e) {
+      if (!mounted) return;
+      setState(() {
+        _error = getErrorMessage(e, fallback: 'Les participants ne sont pas disponibles.');
+        _loading = false;
+      });
+    }
+  }
+
+  Future<void> _loadMore() async {
+    final last = _last;
+    if (_loadingMore || last == null || last.currentPage >= last.lastPage) return;
+    setState(() => _loadingMore = true);
+    try {
+      final page = await _service.participants(widget.eventId, search: _search.text.trim(), category: _category, page: last.currentPage + 1);
+      if (!mounted) return;
+      setState(() {
+        _last = page;
+        final known = _people.map((p) => p.id).toSet();
+        _people.addAll(page.people.where((p) => !known.contains(p.id)));
+      });
+    } catch (_) {
+      // La page suivante sera retentée au prochain défilement.
+    } finally {
+      if (mounted) setState(() => _loadingMore = false);
+    }
+  }
+
+  void _onSearch(String _) {
+    _debounce?.cancel();
+    _debounce = Timer(const Duration(milliseconds: 400), _load);
+  }
+
+  Future<void> _activateVisibility() async {
+    final activated = await showVisibilitySheet(context, eventId: widget.eventId);
+    if (activated && mounted) _load();
+  }
+
+  void _openPerson(SpacePerson person) {
+    final tokens = KartTokens.of(context);
+    showModalBottomSheet(
+      context: context,
+      backgroundColor: Colors.transparent,
+      isScrollControlled: true,
+      builder: (sheetContext) => GlassSheet(
+        child: SafeArea(
+          top: false,
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.fromLTRB(20, 20, 20, 24),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Center(child: _Avatar(person: person, radius: 36)),
+                const SizedBox(height: 12),
+                Text(person.name, textAlign: TextAlign.center, style: TextStyle(fontSize: 20, fontWeight: FontWeight.w900, color: tokens.textPrimary)),
+                if (person.subtitle.isNotEmpty)
+                  Text(person.subtitle, textAlign: TextAlign.center, style: TextStyle(color: tokens.textSecondary)),
+                if (person.category != null)
+                  Text(person.category!, textAlign: TextAlign.center, style: TextStyle(color: tokens.textSecondary, fontSize: 12)),
+                if (_last?.teamView == true && person.networkingVisible != null) ...[
+                  const SizedBox(height: 6),
+                  Text(
+                    [person.networkingVisible! ? 'Visible pour le networking' : 'Non visible des autres participants', if (person.entrySourceLabel != null) person.entrySourceLabel!].join(' · '),
+                    textAlign: TextAlign.center,
+                    style: TextStyle(color: tokens.textSecondary, fontSize: 12),
+                  ),
+                ],
+                const SizedBox(height: 12),
+                for (final entry in person.fields.entries)
+                  ListTile(
+                    dense: true,
+                    contentPadding: EdgeInsets.zero,
+                    leading: Icon(_fieldIcon(entry.key), color: tokens.textSecondary),
+                    title: SelectableText(entry.value, style: TextStyle(color: tokens.textPrimary)),
+                  ),
+                const SizedBox(height: 12),
+                ConnectActionButton(
+                  key: ValueKey('connect-${person.id}-${person.connectionStatus}'),
+                  userId: person.id,
+                  userName: person.name,
+                  initialStatus: person.connectionStatus,
+                  initialRequestId: person.connectionRequestId,
+                  compact: true,
+                ),
+                if (person.cardSlug != null) ...[
+                  const SizedBox(height: 8),
+                  OutlinedButton(
+                    onPressed: () {
+                      Navigator.of(sheetContext).pop();
+                      Navigator.of(context).push(MaterialPageRoute(
+                        builder: (_) => PublicCardPage(
+                          slug: person.cardSlug!,
+                          initialConnectionStatus: person.connectionStatus,
+                          initialConnectionRequestId: person.connectionRequestId,
+                        ),
+                      ));
+                    },
+                    child: const Text('Voir la carte'),
+                  ),
+                ],
+                const SizedBox(height: 8),
+                Row(
+                  children: [
+                    Expanded(
+                      child: TextButton(
+                        onPressed: () {
+                          Navigator.of(sheetContext).pop();
+                          showReportSheet(context, targetType: 'user', targetId: person.id, targetName: person.name);
+                        },
+                        child: const Text('Signaler'),
+                      ),
+                    ),
+                    Expanded(
+                      child: TextButton(
+                        style: TextButton.styleFrom(foregroundColor: tokens.negative),
+                        onPressed: () async {
+                          Navigator.of(sheetContext).pop();
+                          final blocked = await confirmAndBlock(context, userId: person.id, name: person.name);
+                          if (blocked && mounted) setState(() => _people.removeWhere((p) => p.id == person.id));
+                        },
+                        child: const Text('Bloquer'),
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  IconData _fieldIcon(String key) => switch (key) {
+        'phone' => Icons.phone_outlined,
+        'email' => Icons.mail_outline,
+        'website' => Icons.language_rounded,
+        _ => Icons.link_rounded,
+      };
+
+  @override
+  Widget build(BuildContext context) {
+    final tokens = KartTokens.of(context);
+    final appBar = GlassAppBar(title: Text(widget.eventName));
+    final top = appBar.preferredSize.height + MediaQuery.of(context).padding.top;
+    final last = _last;
+
+    Widget content;
+    if (_loading) {
+      content = const Center(child: CircularProgressIndicator());
+    } else if (_error != null) {
+      content = ListView(children: [
+        Padding(
+          padding: const EdgeInsets.all(32),
+          child: Column(children: [
+            Text(_error!, textAlign: TextAlign.center, style: TextStyle(color: tokens.textPrimary)),
+            const SizedBox(height: 12),
+            FilledButton(onPressed: _load, child: const Text('Réessayer')),
+          ]),
+        ),
+      ]);
+    } else if (last?.optInRequired == true) {
+      content = ListView(children: [
+        Padding(
+          padding: const EdgeInsets.all(28),
+          child: Column(children: [
+            Icon(Icons.visibility_off_outlined, size: 40, color: tokens.textSecondary),
+            const SizedBox(height: 12),
+            Text(last!.message ?? 'Activez votre visibilité pour voir les participants.', textAlign: TextAlign.center, style: TextStyle(color: tokens.textPrimary)),
+            const SizedBox(height: 16),
+            FilledButton(onPressed: _activateVisibility, child: const Text('Activer ma visibilité')),
+          ]),
+        ),
+      ]);
+    } else {
+      content = ListView.builder(
+        controller: _scroll,
+        physics: const AlwaysScrollableScrollPhysics(),
+        padding: const EdgeInsets.fromLTRB(16, 4, 16, 32),
+        itemCount: _people.length + 2,
+        itemBuilder: (context, index) {
+          if (index == 0) {
+            return Padding(
+              padding: const EdgeInsets.only(bottom: 8),
+              child: Text(
+                last?.teamView == true
+                    ? "En tant qu'organisateur, vous voyez tous les inscrits, y compris ceux qui n'ont pas activé leur visibilité."
+                    : _people.isEmpty
+                        ? "Aucun participant visible pour l'instant."
+                        : 'Participants qui ont activé leur visibilité.',
+                style: TextStyle(fontSize: 12, color: tokens.textSecondary),
+              ),
+            );
+          }
+          if (index == _people.length + 1) {
+            return _loadingMore ? const Padding(padding: EdgeInsets.all(16), child: Center(child: CircularProgressIndicator())) : const SizedBox.shrink();
+          }
+          final person = _people[index - 1];
+          return ListTile(
+            contentPadding: const EdgeInsets.symmetric(vertical: 2),
+            leading: _Avatar(person: person, radius: 22),
+            title: Text(person.name, style: TextStyle(fontWeight: FontWeight.w700, color: tokens.textPrimary)),
+            subtitle: person.subtitle.isEmpty ? null : Text(person.subtitle, maxLines: 1, overflow: TextOverflow.ellipsis),
+            trailing: person.connectionStatus == ConnectionStatus.contact
+                ? Icon(Icons.check_circle_rounded, color: tokens.activeBlue)
+                : const Icon(Icons.chevron_right_rounded),
+            onTap: () => _openPerson(person),
+          );
+        },
+      );
+    }
+
+    final categories = last?.categories ?? const <String>[];
+    return Scaffold(
+      backgroundColor: Theme.of(context).colorScheme.surface,
+      extendBodyBehindAppBar: true,
+      appBar: appBar,
+      body: Padding(
+        padding: EdgeInsets.only(top: top),
+        child: Column(
+          children: [
+            if (last?.optInRequired != true) ...[
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
+                child: AppSearchBar(controller: _search, hintText: 'Rechercher un participant', onChanged: _onSearch),
+              ),
+              if (categories.isNotEmpty)
+                SizedBox(
+                  height: 44,
+                  child: ListView(
+                    scrollDirection: Axis.horizontal,
+                    padding: const EdgeInsets.symmetric(horizontal: 16),
+                    children: [
+                      for (final c in [null, ...categories])
+                        Padding(
+                          padding: const EdgeInsets.only(right: 8),
+                          child: ChoiceChip(
+                            label: Text(c ?? 'Tous'),
+                            selected: _category == c,
+                            onSelected: (_) {
+                              setState(() => _category = c);
+                              _load();
+                            },
+                          ),
+                        ),
+                    ],
+                  ),
+                ),
+            ],
+            Expanded(child: RefreshIndicator(onRefresh: _load, child: content)),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _Avatar extends StatelessWidget {
+  final SpacePerson person;
+  final double radius;
+
+  const _Avatar({required this.person, required this.radius});
+
+  @override
+  Widget build(BuildContext context) {
+    final tokens = KartTokens.of(context);
+    final initial = person.name.isEmpty ? '?' : person.name[0].toUpperCase();
+    final fallback = CircleAvatar(
+      radius: radius,
+      backgroundColor: tokens.activeBlueBackground,
+      child: Text(initial, style: TextStyle(color: tokens.activeBlue, fontWeight: FontWeight.w800)),
+    );
+    if (person.avatar == null) return fallback;
+    return ClipOval(
+      child: CachedNetworkImage(
+        imageUrl: person.avatar!,
+        width: radius * 2,
+        height: radius * 2,
+        fit: BoxFit.cover,
+        errorWidget: (_, __, ___) => fallback,
+      ),
+    );
+  }
+}

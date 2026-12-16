@@ -11,6 +11,7 @@ import '../../../shared/widgets/bottom_nav_metrics.dart';
 import '../../../shared/widgets/filter_pill_chip.dart';
 import '../../../shared/widgets/text_scale_clamp.dart';
 import '../widgets/hidden_card_banner.dart';
+import '../../event_space/widgets/events_to_follow_section.dart';
 import '../../auth/providers/auth_provider.dart';
 import '../../company_community/providers/company_events_provider.dart';
 import '../../company_community/services/company_community_service.dart';
@@ -87,6 +88,7 @@ class _ExplorePageState extends State<ExplorePage> {
   final _scrollController = ScrollController();
   Timer? _searchDebounce;
   final _filterTourKey = GlobalKey();
+  final _eventsToFollowKey = GlobalKey<EventsToFollowSectionState>();
 
   // Puce active sous la recherche — filtre quels carrousels sont affichés
   // ('tous' = tout).
@@ -165,6 +167,8 @@ class _ExplorePageState extends State<ExplorePage> {
       _discoveryProvider.loadAll(),
       if (context.read<AuthProvider>().user?.canViewCompanyEvents == true)
         _companyEventsProvider.load(force: true),
+      if (_eventsToFollowKey.currentState != null)
+        _eventsToFollowKey.currentState!.reload(),
     ]);
   }
 
@@ -651,6 +655,11 @@ class _ExplorePageState extends State<ExplorePage> {
 
         if (context.watch<AuthProvider>().user?.canViewCompanyEvents == true)
           SliverToBoxAdapter(child: _buildCompanyCommunitySection()),
+
+        // « Événements à suivre » : à la place de « Ma communauté » pour un
+        // visiteur ; juste après pour l'organisateur (sans ses propres
+        // événements, exclus par l'API). Masquée si vide.
+        SliverToBoxAdapter(child: EventsToFollowSection(key: _eventsToFollowKey)),
 
         // Profils recommandés pour vous — le titre était affiché quel que
         // soit le filtre actif (seul le contenu en dessous était masqué),
