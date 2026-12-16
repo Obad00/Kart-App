@@ -119,7 +119,7 @@ class _ExplorePageState extends State<ExplorePage> {
       // Uniquement pour un compte entreprise (owner/admin) — évite un
       // appel réseau (et un éventuel 403, plan non-enterprise) inutile
       // pour tous les autres utilisateurs d'Explorer.
-      if (context.read<AuthProvider>().user?.canAccessCompanyCommunity == true) {
+      if (context.read<AuthProvider>().user?.canViewCompanyEvents == true) {
         _companyEventsProvider.load();
       }
 
@@ -163,7 +163,7 @@ class _ExplorePageState extends State<ExplorePage> {
       _communityProvider.loadCommunities(),
       _provider.loadUsers(),
       _discoveryProvider.loadAll(),
-      if (context.read<AuthProvider>().user?.canAccessCompanyCommunity == true)
+      if (context.read<AuthProvider>().user?.canViewCompanyEvents == true)
         _companyEventsProvider.load(force: true),
     ]);
   }
@@ -639,7 +639,8 @@ class _ExplorePageState extends State<ExplorePage> {
 
         // "Ma communauté" — owner/admin de l'entreprise, plus tout
         // collaborateur à qui l'admin a délégué cet accès depuis le CRM
-        // (cf. User.canAccessCompanyCommunity) : les collaborateurs ne la
+        // (cf. User.canViewCompanyEvents, permissions de /me, repli sur
+        // canAccessCompanyCommunity pour un backend plus ancien) : les collaborateurs ne la
         // voyaient auparavant dans aucun cas, remonté côté produit.
         // Affichée en tout premier, avant les carrousels de découverte :
         // ses propres événements/participants sont plus pertinents pour ce
@@ -648,7 +649,7 @@ class _ExplorePageState extends State<ExplorePage> {
         // Carte invisible dans Explorer : bannière « Rendre ma carte visible ».
         const SliverToBoxAdapter(child: HiddenCardBanner()),
 
-        if (context.watch<AuthProvider>().user?.canAccessCompanyCommunity == true)
+        if (context.watch<AuthProvider>().user?.canViewCompanyEvents == true)
           SliverToBoxAdapter(child: _buildCompanyCommunitySection()),
 
         // Profils recommandés pour vous — le titre était affiché quel que
@@ -1067,7 +1068,7 @@ class _ExplorePageState extends State<ExplorePage> {
                             showInvitations: context
                                     .read<AuthProvider>()
                                     .user
-                                    ?.canAccessCompanyCommunity ==
+                                    ?.canManageCompanyEvents ==
                                 true,
                           ),
                         ),

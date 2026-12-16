@@ -264,7 +264,10 @@ class _EventHighlightDetailPageState extends State<EventHighlightDetailPage> {
   /// événement pas encore terminé : c'est ce contexte-là qui lève toute
   /// ambiguïté avec le scan habituel (carte → ajout aux contacts).
   bool _canScanParticipants(BuildContext context) {
-    return _isCompanyStaff(context) && !_eventHasEnded();
+    // Permission company.events.checkin de /me (repli : tout membre de
+    // l'entreprise, la règle précédente, pour un backend plus ancien).
+    final canScan = context.read<AuthProvider>().user?.canScanCompanyEvents == true;
+    return _isCompanyStaff(context) && canScan && !_eventHasEnded();
   }
 
   /// Un événement terminé n'a plus besoin d'être scanné — plus personne

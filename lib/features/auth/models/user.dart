@@ -68,6 +68,11 @@ class User {
   /// retombe alors sur son ancien calcul local).
   final ProfileScore? profileScore;
 
+  /// Permissions effectives renvoyées par /me. null : backend plus ancien
+  /// (champ absent) — les getters d'événements reprennent alors la règle
+  /// précédente.
+  final List<String>? permissions;
+
   /// Rappels pour compléter son profil (préférence, activée par défaut).
   final bool profileRemindersEnabled;
 
@@ -97,6 +102,7 @@ class User {
     this.suspended = false,
     this.profileScore,
     this.profileRemindersEnabled = true,
+    this.permissions,
   });
 
   factory User.fromJson(Map<String, dynamic> json) {
@@ -157,6 +163,9 @@ class User {
       suspended: json['suspended'] == true,
       profileScore: ProfileScore.fromJson(json['profile_score']),
       profileRemindersEnabled: (json['preferences'] is Map ? (json['preferences'] as Map)['profile_reminders'] : null) != false,
+      permissions: json['permissions'] is List
+          ? (json['permissions'] as List).map((p) => p.toString()).toList()
+          : null,
     );
   }
 
@@ -171,5 +180,28 @@ class User {
   /// côté produit : les collaborateurs ne la voyaient dans aucun cas.
   bool get canAccessCompanyCommunity =>
       isCompanyOwnerOrAdmin || canManageCommunity;
+
+  bool _hasEventPermission(String permission, bool fallback) {
+    if (!hasCompany) return false;
+    final list = permissions;
+    return list == null ? fallback : list.contains(permission);
+  }
+
+  /// Section événements de l'entreprise (liste, inscrits, présences).
+  bool get canViewCompanyEvents =>
+      _hasEventPermission('company.events.view', canAccessCompanyCommunity);
+
+  /// Créer, modifier, inviter.
+  bool get canManageCompanyEvents =>
+      _hasEventPermission('company.events.manage', canAccessCompanyCommunity);
+
+  /// Scan de carte et présences le jour J (règle précédente : tout
+  /// membre de l'entreprise organisatrice).
+  bool get canScanCompanyEvents =>
+      _hasEventPermission('company.events.checkin', true);
+
+  /// Email et téléphone des participants (absents des réponses sinon).
+  bool get canSeeParticipantContacts => _hasEventPermission(
+      'company.events.participants.contact', canAccessCompanyCommunity);
   String get fullName => '$firstname $lastname';
 }

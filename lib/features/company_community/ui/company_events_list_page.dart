@@ -116,7 +116,7 @@ class _CompanyEventsListPageState extends State<CompanyEventsListPage> {
                       showInvitations: context
                               .read<AuthProvider>()
                               .user
-                              ?.canAccessCompanyCommunity ==
+                              ?.canManageCompanyEvents ==
                           true,
                     ),
                   ),
