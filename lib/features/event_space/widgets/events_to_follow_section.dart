@@ -146,7 +146,7 @@ class SpaceEventCard extends StatelessWidget {
     final tokens = KartTokens.of(context);
     return Semantics(
       button: true,
-      label: '${event.name}${event.ended ? ', terminé' : ''}${event.isOwn ? ', votre événement' : (event.joined ? ', inscrit·e' : '')}',
+      label: '${event.name}${event.ended ? ', terminé' : (event.registrationFull ? ', complet' : '')}${event.isOwn ? ', votre événement' : (event.joined ? ', inscrit·e' : '')}',
       child: InkWell(
         borderRadius: BorderRadius.circular(18),
         onTap: onTap,
@@ -179,10 +179,11 @@ class SpaceEventCard extends StatelessWidget {
                         spacing: 6,
                         runSpacing: 4,
                         children: [
-                          if (event.ended) _Tag(label: 'Terminé', background: tokens.textPrimary.withValues(alpha: 0.75), foreground: Theme.of(context).colorScheme.surface)
-                          else if (event.status == 'ongoing') _Tag(label: 'En cours', background: tokens.positive, foreground: Colors.white),
-                          if (event.isOwn) _Tag(label: 'Votre événement', background: tokens.activeBlue, foreground: tokens.onActiveBlue)
-                          else if (event.joined) _Tag(label: 'Inscrit·e', background: tokens.activeBlue, foreground: tokens.onActiveBlue),
+                          if (event.ended) EventTag(label: 'Terminé', background: tokens.textPrimary.withValues(alpha: 0.75), foreground: Theme.of(context).colorScheme.surface)
+                          else if (event.status == 'ongoing') EventTag(label: 'En cours', background: tokens.positive, foreground: Colors.white),
+                          if (event.registrationFull && !event.ended) EventTag(label: 'Complet', background: tokens.textPrimary, foreground: Theme.of(context).colorScheme.surface),
+                          if (event.isOwn) EventTag(label: 'Votre événement', background: tokens.activeBlue, foreground: tokens.onActiveBlue)
+                          else if (event.joined) EventTag(label: 'Inscrit·e', background: tokens.activeBlue, foreground: tokens.onActiveBlue),
                         ],
                       ),
                     ),
@@ -212,12 +213,13 @@ class SpaceEventCard extends StatelessWidget {
   }
 }
 
-class _Tag extends StatelessWidget {
+/// Étiquette d'état (« En cours », « Complet », « Terminé »…).
+class EventTag extends StatelessWidget {
   final String label;
   final Color background;
   final Color foreground;
 
-  const _Tag({required this.label, required this.background, required this.foreground});
+  const EventTag({super.key, required this.label, required this.background, required this.foreground});
 
   @override
   Widget build(BuildContext context) => Container(

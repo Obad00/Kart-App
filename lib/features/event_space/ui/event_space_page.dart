@@ -15,6 +15,7 @@ import '../models/event_space_models.dart';
 import '../services/event_space_service.dart';
 import '../utils/event_space_logic.dart';
 import '../widgets/event_code_input.dart';
+import '../widgets/events_to_follow_section.dart' show EventTag;
 import '../widgets/report_sheet.dart';
 import '../widgets/space_image.dart';
 import 'event_participants_page.dart';
@@ -31,14 +32,17 @@ class EventSpacePage extends StatefulWidget {
   /// Carte déjà connue (Explorer) : affichée pendant le chargement.
   final SpaceEvent? preview;
 
-  const EventSpacePage({super.key, required this.eventId, this.preview});
+  const EventSpacePage({super.key, required this.eventId, this.preview, this.service});
+
+  /// Pour les tests.
+  final EventSpaceService? service;
 
   @override
   State<EventSpacePage> createState() => _EventSpacePageState();
 }
 
 class _EventSpacePageState extends State<EventSpacePage> {
-  final _service = EventSpaceService();
+  late final EventSpaceService _service = widget.service ?? EventSpaceService();
   final _codeController = TextEditingController();
   EventSpaceDetail? _detail;
   String? _loadError;
@@ -224,7 +228,14 @@ class _EventSpacePageState extends State<EventSpacePage> {
                     },
               child: Text(_submitting ? 'Vérification…' : 'Accéder à l’événement'),
             ),
-            if (detail.registrationUrl != null) ...[
+            // Complet : plus d'inscription, même sur le site de l'organisateur.
+            // Le code reste utilisable.
+            if (detail.event.registrationFull) ...[
+              const SizedBox(height: 8),
+              const OutlinedButton(key: Key('registration-full'), onPressed: null, child: Text('Inscriptions terminées')),
+              const SizedBox(height: 6),
+              Text("J'ai déjà un code : saisissez-le ci-dessus, il reste valable.", textAlign: TextAlign.center, style: TextStyle(fontSize: 12, color: tokens.textSecondary)),
+            ] else if (detail.registrationUrl != null) ...[
               const SizedBox(height: 8),
               TextButton(
                 onPressed: () => _openUrl(detail.registrationUrl),
@@ -436,6 +447,10 @@ class _Header extends StatelessWidget {
         if (event.editionLabel != null)
           Text(event.editionLabel!, style: TextStyle(fontWeight: FontWeight.w700, color: tokens.textSecondary)),
         const SizedBox(height: 8),
+        if (event.registrationFull && !event.ended) ...[
+          EventTag(label: 'Complet', background: tokens.textPrimary, foreground: Theme.of(context).colorScheme.surface),
+          const SizedBox(height: 8),
+        ],
         _InfoLine(icon: Icons.event_rounded, text: eventDatesLabel(event.startsAtDate, event.endsAt)),
         if (event.location != null || event.city != null)
           _InfoLine(icon: Icons.place_outlined, text: [event.location, event.city].whereType<String>().toSet().join(', ')),

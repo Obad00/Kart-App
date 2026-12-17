@@ -30,6 +30,8 @@ class SpaceEvent {
   final bool isOwn;
   // ongoing | upcoming | ended (Explorer) ; null pour les anciennes réponses.
   final String? status;
+  // Inscriptions terminées (« Complet ») ; jamais de nombre de places.
+  final bool registrationFull;
 
   const SpaceEvent({
     required this.id,
@@ -50,6 +52,7 @@ class SpaceEvent {
     this.isPublished = true,
     this.isOwn = false,
     this.status,
+    this.registrationFull = false,
   });
 
   factory SpaceEvent.fromJson(Map<String, dynamic> json) {
@@ -74,6 +77,7 @@ class SpaceEvent {
       isPublished: json['is_published'] != false,
       isOwn: json['is_own'] == true,
       status: _str(json['status']),
+      registrationFull: json['registration_full'] == true,
     );
   }
 
