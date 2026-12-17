@@ -198,6 +198,10 @@ class InvitationPage {
   /// Catégories d'exposants : le formulaire propose alors le numéro de stand.
   final List<String> exhibitorCategories;
 
+  /// Option « stands » de l'événement : décochée, ni champ ni mention de
+  /// stand (absente d'une ancienne réponse : comportement précédent).
+  final bool hasStands;
+
   const InvitationPage({
     required this.items,
     required this.counts,
@@ -206,6 +210,7 @@ class InvitationPage {
     required this.lastPage,
     this.eventEnded = false,
     this.exhibitorCategories = const [],
+    this.hasStands = true,
   });
 
   factory InvitationPage.fromJson(Map<String, dynamic> json) {
@@ -220,6 +225,7 @@ class InvitationPage {
       currentPage: (pagination?['current_page'] as num?)?.toInt() ?? 1,
       lastPage: (pagination?['last_page'] as num?)?.toInt() ?? 1,
       eventEnded: json['event_ended'] == true,
+      hasStands: json['has_stands'] != false,
       exhibitorCategories: (json['exhibitor_categories'] as List? ?? [])
           .map((c) => '$c')
           .toList(),

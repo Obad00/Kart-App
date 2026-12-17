@@ -21,6 +21,7 @@ Future<InvitationFormResult> showInvitationFormSheet(
   required int eventId,
   EventInvitation? invitation,
   Future<XFile?> Function()? pickPhoto,
+  bool hasStands = true,
 }) async {
   final result = await showModalBottomSheet<InvitationFormResult>(
     context: context,
@@ -30,7 +31,8 @@ Future<InvitationFormResult> showInvitationFormSheet(
         service: service,
         eventId: eventId,
         invitation: invitation,
-        pickPhoto: pickPhoto),
+        pickPhoto: pickPhoto,
+        hasStands: hasStands),
   );
   return result ?? (changed: false, created: null);
 }
@@ -41,11 +43,15 @@ class _InvitationFormSheet extends StatefulWidget {
   final EventInvitation? invitation;
   final Future<XFile?> Function()? pickPhoto;
 
+  /// Option « stands » de l'événement : décochée, pas de champ Stand.
+  final bool hasStands;
+
   const _InvitationFormSheet(
       {required this.service,
       required this.eventId,
       this.invitation,
-      this.pickPhoto});
+      this.pickPhoto,
+      this.hasStands = true});
 
   @override
   State<_InvitationFormSheet> createState() => _InvitationFormSheetState();
@@ -203,14 +209,14 @@ class _InvitationFormSheetState extends State<_InvitationFormSheet> {
                   phone: _phone.text.trim(),
                   email: _clean(_email),
                   category: _clean(_category),
-                  standNumber: _clean(_stand),
+                  standNumber: widget.hasStands ? _clean(_stand) : null,
                   createMissingCategories: create)
               : widget.service.create(widget.eventId,
                   name: _name.text.trim(),
                   phone: _phone.text.trim(),
                   email: _clean(_email),
                   category: _clean(_category),
-                  standNumber: _clean(_stand),
+                  standNumber: widget.hasStands ? _clean(_stand) : null,
                   createMissingCategories: create),
           (names) => InvitationCategoryField.confirmCreate(context, names),
         );
@@ -436,6 +442,7 @@ class _InvitationFormSheetState extends State<_InvitationFormSheet> {
                   service: widget.service,
                   eventId: widget.eventId,
                 ),
+                if (widget.hasStands) ...[
                 const SizedBox(height: 12),
                 _field(
                   _stand,
@@ -452,6 +459,7 @@ class _InvitationFormSheetState extends State<_InvitationFormSheet> {
                     fontSize: 12,
                   ),
                 ),
+                ],
               ],
               const SizedBox(height: 20),
               SizedBox(

@@ -75,6 +75,7 @@ class _EventInvitationsTabState extends State<EventInvitationsTab>
   String? _staleError;
   bool _loadedOnce = false;
   bool _eventEnded = false;
+  bool _hasStands = true;
 
   /// Seule la dernière requête lancée s'applique (changements de filtre
   /// rapides : une réponse lente ne doit pas écraser la liste affichée) ;
@@ -185,6 +186,7 @@ class _EventInvitationsTabState extends State<EventInvitationsTab>
         _next = next.next;
         _remaining = next.remaining;
         _eventEnded = page.eventEnded;
+        _hasStands = page.hasStands;
         _error = null;
         _staleError = null;
         _loadedOnce = true;
@@ -283,7 +285,7 @@ class _EventInvitationsTabState extends State<EventInvitationsTab>
 
   Future<void> _edit(EventInvitation? invitation) async {
     final result = await showInvitationFormSheet(context,
-        service: _service, eventId: widget.eventId, invitation: invitation);
+        service: _service, eventId: widget.eventId, invitation: invitation, hasStands: _hasStands);
     if (!result.changed || !mounted) return;
     final created = result.created;
     if (created?.createdNow == true && created?.whatsappUrl != null) {
