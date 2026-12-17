@@ -77,3 +77,53 @@ String getErrorMessage(
       return fallback;
   }
 }
+
+/// Raison d'un échec d'enregistrement, pour un message précis.
+enum SaveFailure { offline, sessionExpired, emailNotVerified, refused, server, other }
+
+SaveFailure saveFailureOf(Object error) {
+  if (error is! DioException) return SaveFailure.other;
+  final status = error.response?.statusCode;
+  final data = error.response?.data;
+  if (status == null) {
+    switch (error.type) {
+      case DioExceptionType.connectionError:
+      case DioExceptionType.connectionTimeout:
+      case DioExceptionType.sendTimeout:
+      case DioExceptionType.receiveTimeout:
+        return SaveFailure.offline;
+      default:
+        return SaveFailure.other;
+    }
+  }
+  if (status == 401) return SaveFailure.sessionExpired;
+  if (status == 403 && data is Map && data['code'] == 'email_not_verified') return SaveFailure.emailNotVerified;
+  if (status == 403 || status == 404) return SaveFailure.refused;
+  if (status >= 500) return SaveFailure.server;
+  return SaveFailure.other;
+}
+
+/// Message d'un enregistrement qui a échoué (interrupteurs) : pas de
+/// connexion, session expirée, refus (avec la raison du serveur s'il en
+/// donne une), erreur serveur. Ne sert qu'à un vrai échec d'enregistrement,
+/// jamais à un simple échec de rechargement.
+String saveErrorMessage(Object error) {
+  switch (saveFailureOf(error)) {
+    case SaveFailure.offline:
+      return 'Pas de connexion internet : le changement n\'est pas enregistré.';
+    case SaveFailure.sessionExpired:
+      return 'Votre session a expiré : reconnectez-vous pour enregistrer ce changement.';
+    case SaveFailure.emailNotVerified:
+      return 'Vérifiez votre adresse email pour enregistrer ce changement.';
+    case SaveFailure.refused:
+      final data = error is DioException ? error.response?.data : null;
+      final message = data is Map ? data['message'] : null;
+      return message is String && message.isNotEmpty && message != 'Unauthorized'
+          ? message
+          : 'Ce changement n\'est pas autorisé pour votre compte.';
+    case SaveFailure.server:
+      return 'Erreur du serveur : le changement n\'est pas enregistré. Réessayez dans un instant.';
+    case SaveFailure.other:
+      return getErrorMessage(error, fallback: 'Le changement n\'a pas pu être enregistré.');
+  }
+}

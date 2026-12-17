@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:dio/dio.dart';
 
+import '../../../core/network/api_error.dart';
 import '../../../core/ui/feedback/feedback_overlay.dart';
 import '../../auth/providers/auth_provider.dart';
 import '../../company_community/ui/event_participant_scan_page.dart';
@@ -60,6 +61,10 @@ class _EventHighlightDetailPageState extends State<EventHighlightDetailPage> {
 
   /// Retire le highlight de la carte ou l'y remet (le serveur désactive
   /// alors les autres highlights, comme pour un highlight personnel).
+  ///
+  /// Enregistrement et rechargement séparés : seul un échec de
+  /// l'enregistrement est annoncé, et l'interrupteur reste alors à sa
+  /// position d'avant. Un rechargement de la liste qui échoue n'annule rien.
   Future<void> _setOnCard(bool value) async {
     final highlight = widget.highlight;
     if (highlight == null || _togglingCard) return;
@@ -70,14 +75,22 @@ class _EventHighlightDetailPageState extends State<EventHighlightDetailPage> {
       } else {
         await CardService.deactivateHighlight(highlight.id);
       }
-      if (!mounted) return;
-      setState(() => _onCard = value);
+    } catch (e) {
+      if (mounted) {
+        setState(() => _togglingCard = false);
+        FeedbackOverlay.showError(context, title: 'Changement non enregistré', subtitle: saveErrorMessage(e));
+      }
+      return;
+    }
+    if (!mounted) return;
+    setState(() {
+      _onCard = value;
+      _togglingCard = false;
+    });
+    try {
       await context.read<HighlightProvider>().loadHighlights();
     } catch (_) {
-      if (!mounted) return;
-      FeedbackOverlay.showError(context, title: 'Erreur', subtitle: 'Le changement n\'a pas pu être enregistré.');
-    } finally {
-      if (mounted) setState(() => _togglingCard = false);
+      // La liste se rechargera plus tard ; l'enregistrement a réussi.
     }
   }
 
@@ -104,7 +117,7 @@ class _EventHighlightDetailPageState extends State<EventHighlightDetailPage> {
       if (!mounted) return;
       final data = e is DioException ? e.response?.data : null;
       final message = data is Map ? data['message']?.toString() : null;
-      FeedbackOverlay.showError(context, title: 'Erreur', subtitle: message ?? 'Le changement n\'a pas pu être enregistré.');
+      FeedbackOverlay.showError(context, title: 'Changement non enregistré', subtitle: message ?? saveErrorMessage(e));
     } finally {
       if (mounted) setState(() => _togglingBroadcast = false);
     }
@@ -384,7 +397,7 @@ class _EventHighlightDetailPageState extends State<EventHighlightDetailPage> {
                           ),
                           child: SwitchListTile(
                             key: const Key('event-highlight-on-card'),
-                            title: const Text('Afficher sur ma carte', style: TextStyle(fontWeight: FontWeight.w700)),
+                            title: const Text('Afficher cet événement sur ma carte', style: TextStyle(fontWeight: FontWeight.w700)),
                             subtitle: Text(_onCard
                                 ? 'Votre carte montre cet événement. Vous pouvez le retirer à tout moment.'
                                 : 'Retiré de votre carte. Vous pouvez le remettre à tout moment.'),

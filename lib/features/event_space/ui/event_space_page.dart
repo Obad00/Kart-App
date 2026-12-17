@@ -616,13 +616,23 @@ class _VisibilityCard extends StatefulWidget {
 class _VisibilityCardState extends State<_VisibilityCard> {
   bool _busy = false;
 
+  // Enregistrement puis rechargement, séparés : un rechargement qui échoue
+  // n'est pas annoncé comme un échec d'enregistrement.
   Future<void> _toggle(bool value) async {
     setState(() => _busy = true);
     try {
       await EventSpaceService().setVisibility(widget.eventId, value);
-      await widget.onChanged();
     } catch (e) {
-      if (mounted) FeedbackOverlay.showError(context, title: 'Réglage non enregistré', subtitle: getErrorMessage(e));
+      if (mounted) {
+        setState(() => _busy = false);
+        FeedbackOverlay.showError(context, title: 'Réglage non enregistré', subtitle: saveErrorMessage(e));
+      }
+      return;
+    }
+    try {
+      await widget.onChanged();
+    } catch (_) {
+      // Rechargé au prochain affichage ; le réglage est enregistré.
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -636,7 +646,7 @@ class _VisibilityCardState extends State<_VisibilityCard> {
         contentPadding: EdgeInsets.zero,
         value: widget.visible,
         onChanged: _busy ? null : _toggle,
-        title: Text('Visible pour le networking', style: TextStyle(fontWeight: FontWeight.w800, color: tokens.textPrimary)),
+        title: Text('Me rendre visible dans les participants', style: TextStyle(fontWeight: FontWeight.w800, color: tokens.textPrimary)),
         subtitle: Text(
           widget.visible
               ? 'Les participants visibles vous voient et peuvent vous proposer une connexion.'
