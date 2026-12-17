@@ -350,6 +350,23 @@ class CardService {
     }
   }
 
+  /// Diffusion du highlight d'un événement à tous les inscrits (équipe
+  /// organisatrice, permission company.events.feature). Même route que le
+  /// CRM. Ne publie ni ne dépublie l'événement.
+  static Future<bool> setEventHighlightBroadcast(int eventId, bool enabled) async {
+    try {
+      final response = await ApiClient.dio.post(
+        '/events/$eventId/highlight-toggle',
+        data: {'enabled': enabled},
+      );
+      final event = response.data is Map ? (response.data as Map)['event'] : null;
+      return event is Map ? event['highlight_broadcast_enabled'] == true : enabled;
+    } on DioException catch (e) {
+      _handleError(e);
+      rethrow;
+    }
+  }
+
   /// Récupère les infos d'un événement KART + les autres participants
   /// inscrits, depuis un highlight d'événement (voir GET /events/{id}/attendees
   /// côté backend). Retourne { event: {...}, attendees: [...] }.

@@ -11,6 +11,12 @@ class HighlightModel {
   final int? eventId;
   final DateTime? eventDate;
   final String? eventLocation;
+  // Highlight d'un événement : « team_only » (visible par l'équipe
+  // organisatrice uniquement) ou « all » (diffusé aux inscrits). Calculé
+  // par le serveur ; absent pour un highlight personnel.
+  final String? visibility;
+
+  bool get isTeamOnly => visibility == 'team_only';
 
   HighlightModel({
     required this.id,
@@ -21,6 +27,7 @@ class HighlightModel {
     this.eventId,
     this.eventDate,
     this.eventLocation,
+    this.visibility,
   });
 
   factory HighlightModel.fromJson(Map<String, dynamic> json) {
@@ -33,6 +40,7 @@ class HighlightModel {
       eventId: json['event_id'] != null ? int.tryParse(json['event_id'].toString()) : null,
       eventDate: json['event_date'] != null ? DateTime.tryParse(json['event_date'].toString()) : null,
       eventLocation: json['event_location'],
+      visibility: json['visibility'] as String?,
     );
   }
 }

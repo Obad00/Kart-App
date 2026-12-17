@@ -50,6 +50,7 @@ class _EventHighlightDetailPageState extends State<EventHighlightDetailPage> {
   List<ExploreUser> _attendees = [];
   late bool _onCard = widget.highlight?.isActive ?? false;
   bool _togglingCard = false;
+  bool _togglingBroadcast = false;
 
   @override
   void initState() {
@@ -77,6 +78,35 @@ class _EventHighlightDetailPageState extends State<EventHighlightDetailPage> {
       FeedbackOverlay.showError(context, title: 'Erreur', subtitle: 'Le changement n\'a pas pu être enregistré.');
     } finally {
       if (mounted) setState(() => _togglingCard = false);
+    }
+  }
+
+  /// Diffusion du highlight à tous les inscrits (équipe organisatrice).
+  /// L'interrupteur reste à sa position si l'enregistrement échoue.
+  Future<void> _setBroadcast(bool value) async {
+    final event = _event;
+    if (event == null || _togglingBroadcast) return;
+    setState(() => _togglingBroadcast = true);
+    try {
+      final saved = await CardService.setEventHighlightBroadcast(widget.eventId, value);
+      if (!mounted) return;
+      setState(() => _event = {...event, 'highlight_broadcast_enabled': saved});
+      FeedbackOverlay.showSuccess(
+        context,
+        title: saved ? 'Highlight affiché pour tous les inscrits' : 'Visible par votre équipe uniquement',
+        subtitle: 'L\'événement n\'est ni publié ni dépublié pour autant.',
+      );
+      // Rechargement de la liste : un échec ici n'annule pas l'enregistrement.
+      try {
+        await context.read<HighlightProvider>().loadHighlights();
+      } catch (_) {}
+    } catch (e) {
+      if (!mounted) return;
+      final data = e is DioException ? e.response?.data : null;
+      final message = data is Map ? data['message']?.toString() : null;
+      FeedbackOverlay.showError(context, title: 'Erreur', subtitle: message ?? 'Le changement n\'a pas pu être enregistré.');
+    } finally {
+      if (mounted) setState(() => _togglingBroadcast = false);
     }
   }
 
@@ -341,6 +371,10 @@ class _EventHighlightDetailPageState extends State<EventHighlightDetailPage> {
                     children: [
                       if (event != null)
                         _EventInfoCard(event: event, formatDate: _formatDate),
+                      if (event != null && _isCompanyStaff(context)) ...[
+                        const SizedBox(height: 12),
+                        _buildBroadcastSwitch(event),
+                      ],
                       if (widget.highlight != null) ...[
                         const SizedBox(height: 12),
                         Container(
@@ -407,6 +441,34 @@ class _EventHighlightDetailPageState extends State<EventHighlightDetailPage> {
                     ],
                   ),
                 ),
+    );
+  }
+
+  /// Interrupteur « Afficher pour tous les inscrits » : même donnée et même
+  /// route que le CRM. Sans la permission (agent d'accueil), l'état est
+  /// visible mais l'interrupteur est grisé.
+  Widget _buildBroadcastSwitch(Map<String, dynamic> event) {
+    final enabled = event['highlight_broadcast_enabled'] == true;
+    final canChange = event['can_feature_highlight'] == true;
+    final onSurface = Theme.of(context).colorScheme.onSurface;
+    return Container(
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: onSurface.withValues(alpha: 0.1)),
+      ),
+      child: SwitchListTile(
+        key: const Key('event-highlight-broadcast'),
+        title: const Text('Afficher pour tous les inscrits', style: TextStyle(fontWeight: FontWeight.w700)),
+        subtitle: Text([
+          enabled
+              ? 'Tous les inscrits voient ce highlight dans l\'app.'
+              : 'Visible par votre équipe uniquement.',
+          'Ne publie pas l\'événement.',
+          if (!canChange) 'Seul un responsable de l\'événement peut changer ce réglage.',
+        ].join(' ')),
+        value: enabled,
+        onChanged: canChange && !_togglingBroadcast ? _setBroadcast : null,
+      ),
     );
   }
 
