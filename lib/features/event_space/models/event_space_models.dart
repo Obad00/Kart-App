@@ -26,6 +26,10 @@ class SpaceEvent {
   final bool joined;
   final bool ended;
   final bool isPublished;
+  // Événement de l'entreprise du compte (« Votre événement »).
+  final bool isOwn;
+  // ongoing | upcoming | ended (Explorer) ; null pour les anciennes réponses.
+  final String? status;
 
   const SpaceEvent({
     required this.id,
@@ -44,6 +48,8 @@ class SpaceEvent {
     this.joined = false,
     this.ended = false,
     this.isPublished = true,
+    this.isOwn = false,
+    this.status,
   });
 
   factory SpaceEvent.fromJson(Map<String, dynamic> json) {
@@ -66,6 +72,8 @@ class SpaceEvent {
       joined: json['joined'] == true,
       ended: json['ended'] == true,
       isPublished: json['is_published'] != false,
+      isOwn: json['is_own'] == true,
+      status: _str(json['status']),
     );
   }
 

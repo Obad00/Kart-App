@@ -18,9 +18,17 @@ class EventSpaceService {
   /// Appelé à la déconnexion (cf. resetSessionProviders).
   static void clearMemory() => _bytes.clear();
 
-  Future<List<SpaceEvent>> explore() async {
-    final response = await ApiClient.dio.get('/explore/events');
-    return _events(response.data);
+  Future<List<SpaceEvent>> explore() async => (await explorePage()).events;
+
+  /// Explorer : en cours, à venir, puis terminés en dernier (include_past).
+  Future<({List<SpaceEvent> events, bool hasMore})> explorePage({int page = 1, int perPage = 20}) async {
+    final response = await ApiClient.dio.get('/explore/events', queryParameters: {
+      'include_past': 1,
+      'page': page,
+      'per_page': perPage,
+    });
+    final meta = response.data is Map ? (response.data['meta'] as Map?) : null;
+    return (events: _events(response.data), hasMore: meta?['has_more'] == true);
   }
 
   Future<List<SpaceEvent>> mine() async {

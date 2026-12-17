@@ -92,9 +92,9 @@ String buildShareMessage({
   return lines.join('\n');
 }
 
-/// « Événements à suivre » : événements publiés d'Explorer, plus ceux que la
-/// personne a rejoints et qui ne sont pas terminés (même dépubliés), sans
-/// doublon, du plus proche au plus lointain.
+/// « Événements » d'Explorer : événements publiés, plus ceux que la personne
+/// a rejoints et qui ne sont pas terminés (même dépubliés), sans doublon. En
+/// cours et à venir du plus proche au plus lointain, terminés en dernier.
 List<T> mergeEventsToFollow<T>({
   required List<T> explore,
   required List<T> mine,
@@ -107,8 +107,11 @@ List<T> mergeEventsToFollow<T>({
   for (final event in [...explore, ...mine.where((e) => !ended(e))]) {
     if (seen.add(id(event))) merged.add(event);
   }
-  merged.sort((a, b) => startsAt(a).compareTo(startsAt(b)));
-  return merged;
+  // En cours et à venir du plus proche au plus lointain, puis les terminés
+  // en dernier, du plus récent au plus ancien.
+  final open = merged.where((e) => !ended(e)).toList()..sort((a, b) => startsAt(a).compareTo(startsAt(b)));
+  final past = merged.where(ended).toList()..sort((a, b) => startsAt(b).compareTo(startsAt(a)));
+  return [...open, ...past];
 }
 
 /// Seules les URL https sont ouvertes (lien du promoteur, site, partenaire).
