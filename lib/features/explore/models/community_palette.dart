@@ -2,18 +2,8 @@ import 'package:flutter/material.dart';
 
 import '../../../core/theme/kart_tokens.dart';
 import '../../../shared/utils/color_contrast.dart';
-import 'community.dart';
 
-/// Haut de la page d'une communauté : deux variantes à l'essai.
-enum CommunityLook {
-  /// Couleur pleine.
-  full,
-
-  /// Teinte douce, comme la pastille de sa carte dans Explorer.
-  soft,
-}
-
-/// Couleurs du haut de page. Chaque texte atteint 4,5:1 sur son fond, quelle
+/// Haut de la page d'une communauté, à sa couleur. Chaque texte atteint 4,5:1 sur son fond, quelle
 /// que soit la couleur choisie pour la communauté.
 class CommunityPalette {
   final Color background;
@@ -28,20 +18,9 @@ class CommunityPalette {
   /// lisible (bleu, rose) ; sinon le texte est foncé (jaune).
   static const _whiteAllowed = 3.0;
 
-  factory CommunityPalette.of(Color color, CommunityLook look, {required Color sheet, required KartTokens tokens}) {
+  factory CommunityPalette.of(Color color) {
     final (fill, onFill) = _solid(color);
-    if (look == CommunityLook.full) {
-      final light = onFill == Colors.white;
-      return CommunityPalette._(fill, onFill, _soften(onFill, fill), onFill, light ? fill : Colors.white);
-    }
-    final background = ColorContrast.composite(color.withValues(alpha: Community.badgeAlpha), sheet);
-    return CommunityPalette._(
-      background,
-      ColorContrast.readableOn(tokens.textPrimary, background),
-      ColorContrast.readableOn(tokens.textSecondary, background),
-      fill,
-      onFill,
-    );
+    return CommunityPalette._(fill, onFill, _soften(onFill, fill), onFill, onFill == Colors.white ? fill : Colors.white);
   }
 
   static (Color, Color) _solid(Color color) {

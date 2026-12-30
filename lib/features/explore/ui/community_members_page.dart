@@ -38,7 +38,6 @@ class CommunityMembersPage extends StatefulWidget {
 
   /// Couleur déjà connue d'Explorer : la bonne dès l'ouverture.
   final Color? communityColor;
-  final CommunityLook look;
 
   /// Adhésion ou départ enregistré : la carte d'Explorer se met à jour.
   final ValueChanged<Community>? onMembershipChanged;
@@ -48,7 +47,6 @@ class CommunityMembersPage extends StatefulWidget {
     required this.communityId,
     required this.communityName,
     this.communityColor,
-    this.look = CommunityLook.full,
     this.onMembershipChanged,
   });
 
@@ -163,12 +161,7 @@ class _CommunityMembersPageState extends State<CommunityMembersPage> {
     return _isDark ? tokens.pageBackground : tokens.sheetBackground;
   }
 
-  CommunityPalette get _palette => CommunityPalette.of(
-        _community?.color ?? widget.communityColor ?? KartTokens.night,
-        widget.look,
-        sheet: _sheet,
-        tokens: KartTokens.of(context),
-      );
+  CommunityPalette get _palette => CommunityPalette.of(_community?.color ?? widget.communityColor ?? KartTokens.night);
 
   /// Rond blanc à icône bleu nuit, ou sombre à icône blanche.
   Widget _roundButton(Widget child) => RoundWhiteButton(

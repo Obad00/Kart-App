@@ -19,19 +19,15 @@ void main() {
       Colors.black,
     ];
     for (final color in colors) {
-      for (final look in CommunityLook.values) {
-        for (final tokens in [KartTokens.light, KartTokens.dark]) {
-          final p = CommunityPalette.of(color, look, sheet: tokens.sheetBackground, tokens: tokens);
-          final statusBar = p.lightStatusBar ? Colors.white : Colors.black;
-          for (final (name, front, back) in [
-            ('texte', p.text, p.background),
-            ('description', p.muted, p.background),
-            ('bouton', p.onButton, p.button),
-            ('barre d’état', statusBar, p.background),
-          ]) {
-            expect(ColorContrast.ratio(front, back), greaterThanOrEqualTo(ColorContrast.textRatio), reason: '$name $color ${look.name}');
-          }
-        }
+      final p = CommunityPalette.of(color);
+      final statusBar = p.lightStatusBar ? Colors.white : Colors.black;
+      for (final (name, front, back) in [
+        ('texte', p.text, p.background),
+        ('description', p.muted, p.background),
+        ('bouton', p.onButton, p.button),
+        ('barre d’état', statusBar, p.background),
+      ]) {
+        expect(ColorContrast.ratio(front, back), greaterThanOrEqualTo(ColorContrast.textRatio), reason: '$name $color');
       }
     }
   });
