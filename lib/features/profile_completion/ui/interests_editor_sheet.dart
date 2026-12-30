@@ -11,6 +11,7 @@ import '../model/interest_model.dart';
 import '../providers/profile_completion_provider.dart';
 import '../services/interest_service.dart';
 import '../../../shared/widgets/glass_sheet.dart';
+import '../../../core/theme/kart_type.dart';
 
 /// Bottom sheet "Centre d'intérêt" — mots-clés libres (loisirs, passions...)
 /// affichés en tête du profil et, en lecture seule, sur la carte publique
@@ -181,8 +182,9 @@ class _InterestsEditorSheetState extends State<InterestsEditorSheet> {
                     child: Text(
                       "Centres d'intérêt",
                       style: TextStyle(
-                        fontSize: 17,
-                        fontWeight: FontWeight.w700,
+                        fontFamily: KartType.titles,
+                        fontSize: KartType.sectionTitle,
+                        fontWeight: FontWeight.w600,
                         color: colors.onSurface,
                       ),
                     ),
@@ -257,7 +259,7 @@ class _InterestsEditorSheetState extends State<InterestsEditorSheet> {
                                 _error!,
                                 style: const TextStyle(
                                   color: Colors.red,
-                                  fontSize: 13,
+                                  fontSize: KartType.secondary,
                                   fontWeight: FontWeight.w500,
                                 ),
                               ),
@@ -277,7 +279,7 @@ class _InterestsEditorSheetState extends State<InterestsEditorSheet> {
                     Text(
                       "Ajoutés (${_interests.length})",
                       style: TextStyle(
-                        fontSize: 12,
+                        fontSize: KartType.label,
                         fontWeight: FontWeight.w600,
                         color: colors.onSurface.withValues(alpha: 0.5),
                       ),
@@ -287,7 +289,7 @@ class _InterestsEditorSheetState extends State<InterestsEditorSheet> {
                       Text(
                         "Aucun centre d'intérêt ajouté pour le moment.",
                         style: TextStyle(
-                          fontSize: 13,
+                          fontSize: KartType.secondary,
                           color: colors.onSurface.withValues(alpha: 0.4),
                         ),
                       )
@@ -343,7 +345,7 @@ class _InterestsEditorSheetState extends State<InterestsEditorSheet> {
               Text(
                 entry.key,
                 style: TextStyle(
-                  fontSize: 12,
+                  fontSize: KartType.label,
                   fontWeight: FontWeight.w600,
                   color: colors.onSurface.withValues(alpha: 0.5),
                 ),

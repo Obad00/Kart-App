@@ -7,6 +7,7 @@ import '../../../shared/widgets/auth_primary_button.dart';
 import '../../../shared/widgets/auth_text_field.dart';
 import '../../../shared/widgets/glass_sheet.dart';
 import '../../auth/providers/auth_provider.dart';
+import '../../../core/theme/kart_type.dart';
 
 /// Email de connexion (users.email), distinct de l'email affiché sur la
 /// carte. Visible et modifiable depuis Paramètres → Compte et depuis
@@ -108,13 +109,13 @@ class _LoginEmailSheetState extends State<_LoginEmailSheet> {
           ),
           Text(
             'Email de connexion',
-            style: TextStyle(fontFamily: 'Syne', fontSize: 22, fontWeight: FontWeight.w700, color: colors.onSurface),
+            style: TextStyle(fontFamily: KartType.titles, fontSize: KartType.tabTitle, fontWeight: FontWeight.w600, color: colors.onSurface),
           ),
           const SizedBox(height: 8),
           Text(
             'C\'est l\'adresse avec laquelle vous vous connectez. Elle n\'est pas affichée sur votre carte. '
             'Une nouvelle adresse doit être confirmée : un lien vous sera envoyé.',
-            style: TextStyle(fontSize: 14, height: 1.4, color: colors.onSurface.withValues(alpha: 0.65)),
+            style: TextStyle(fontSize: KartType.body, height: 1.4, color: colors.onSurface.withValues(alpha: 0.65)),
           ),
           const SizedBox(height: 20),
           AuthTextField(
@@ -151,7 +152,7 @@ class LoginEmailNotice extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
     final loginEmail = displayableEmail(context.watch<AuthProvider>().user?.email);
-    final muted = TextStyle(fontSize: 13, color: colors.onSurface.withValues(alpha: 0.6));
+    final muted = TextStyle(fontSize: KartType.secondary, color: colors.onSurface.withValues(alpha: 0.6));
 
     return ValueListenableBuilder<TextEditingValue>(
       valueListenable: cardEmail,
@@ -168,14 +169,14 @@ class LoginEmailNotice extends StatelessWidget {
                 if (loginEmail != null)
                   Text(loginEmail,
                       key: const Key('login-email-value'),
-                      style: muted.copyWith(fontWeight: FontWeight.w700, color: colors.onSurface.withValues(alpha: 0.8))),
+                      style: muted.copyWith(fontWeight: FontWeight.w600, color: colors.onSurface.withValues(alpha: 0.8))),
                 Text(' · ', style: muted),
                 InkWell(
                   key: const Key('login-email-edit'),
                   onTap: () => showLoginEmailSheet(context),
                   child: Text(
                     loginEmail == null ? 'Ajouter' : 'Modifier',
-                    style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: colors.primary),
+                    style: TextStyle(fontSize: KartType.secondary, fontWeight: FontWeight.w600, color: colors.primary),
                   ),
                 ),
               ],

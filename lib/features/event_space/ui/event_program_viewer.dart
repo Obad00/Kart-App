@@ -182,7 +182,7 @@ class _FileViewState extends State<_FileView> {
                   : Container(
                       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
                       decoration: BoxDecoration(color: tokens.cardBlack.withValues(alpha: 0.75), borderRadius: BorderRadius.circular(20)),
-                      child: Text('Page $page / $pagesCount', style: TextStyle(color: tokens.onCard, fontWeight: FontWeight.w700)),
+                      child: Text('Page $page / $pagesCount', style: TextStyle(color: tokens.onCard, fontWeight: FontWeight.w600)),
                     ),
             ),
           ),

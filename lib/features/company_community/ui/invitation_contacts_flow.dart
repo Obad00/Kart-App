@@ -14,6 +14,7 @@ import '../utils/phone_display.dart';
 import '../widgets/invitation_category_field.dart';
 import '../widgets/invitation_sheets.dart';
 import '../widgets/invitation_widgets.dart';
+import '../../../core/theme/kart_type.dart';
 
 const _themeBlue = Color(0xFF3B82F6);
 
@@ -184,7 +185,7 @@ class _InvitationContactsIntroPageState extends State<InvitationContactsIntroPag
                 _denied ? "L'accès aux contacts est refusé" : 'Invitez vos contacts',
                 textAlign: TextAlign.center,
                 style: TextStyle(
-                    fontFamily: 'Syne', fontSize: 22, fontWeight: FontWeight.w800, color: colors.onSurface),
+                    fontFamily: KartType.titles, fontSize: KartType.tabTitle, fontWeight: FontWeight.w600, color: colors.onSurface),
               ),
               const SizedBox(height: 8),
               Text(
@@ -192,7 +193,7 @@ class _InvitationContactsIntroPageState extends State<InvitationContactsIntroPag
                     ? 'Vous pouvez quand même choisir vos invités avec le sélecteur du téléphone, sans donner accès à vos contacts.'
                     : "Ajoutez en une fois les personnes à inviter, puis envoyez-leur l'invitation sur WhatsApp.",
                 textAlign: TextAlign.center,
-                style: TextStyle(fontSize: 14, height: 1.4, color: colors.onSurface.withValues(alpha: 0.6)),
+                style: TextStyle(fontSize: KartType.body, height: 1.4, color: colors.onSurface.withValues(alpha: 0.6)),
               ),
               const SizedBox(height: 28),
               if (!_denied)
@@ -206,7 +207,7 @@ class _InvitationContactsIntroPageState extends State<InvitationContactsIntroPag
                         const SizedBox(width: 14),
                         Expanded(
                           child: Text(text,
-                              style: TextStyle(fontSize: 14.5, height: 1.4, color: colors.onSurface)),
+                              style: TextStyle(fontSize: KartType.body, height: 1.4, color: colors.onSurface)),
                         ),
                       ],
                     ),
@@ -425,12 +426,12 @@ class _InvitationContactsPickerPageState extends State<InvitationContactsPickerP
                       Text(
                         '${_selected.length} sélectionné${_selected.length > 1 ? 's' : ''}',
                         style: const TextStyle(
-                            fontSize: 13, fontWeight: FontWeight.w700, color: _themeBlue),
+                            fontSize: KartType.secondary, fontWeight: FontWeight.w600, color: _themeBlue),
                       ),
                       const Spacer(),
                       Text(
                         '${_contacts.length} contact${_contacts.length > 1 ? 's' : ''}',
-                        style: TextStyle(fontSize: 12, color: colors.onSurface.withValues(alpha: 0.5)),
+                        style: TextStyle(fontSize: KartType.label, color: colors.onSurface.withValues(alpha: 0.5)),
                       ),
                     ],
                   ),
@@ -521,7 +522,7 @@ class _LimitedAccessBanner extends StatelessWidget {
               Expanded(
                 child: Text(
                   'Vous avez autorisé KART à voir une partie de vos contacts seulement.',
-                  style: TextStyle(fontSize: 13, height: 1.35, color: colors.onSurface),
+                  style: TextStyle(fontSize: KartType.secondary, height: 1.35, color: colors.onSurface),
                 ),
               ),
             ],
@@ -606,7 +607,7 @@ class _ContactRow extends StatelessWidget {
                   Text(contact.name,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600, color: colors.onSurface)),
+                      style: TextStyle(fontFamily: KartType.titles, fontSize: KartType.cardTitle, fontWeight: FontWeight.w600, color: colors.onSurface)),
                   const SizedBox(height: 2),
                   _PhoneLine(phone: phone, multiple: onChoosePhone != null, onTap: onChoosePhone),
                 ],
@@ -639,7 +640,7 @@ class _PhoneLine extends StatelessWidget {
       '${phone.label} · ${formatPhoneForDisplay(phone.number)}',
       maxLines: 1,
       overflow: TextOverflow.ellipsis,
-      style: TextStyle(fontSize: 12.5, color: colors.onSurface.withValues(alpha: 0.55)),
+      style: TextStyle(fontSize: KartType.secondary, color: colors.onSurface.withValues(alpha: 0.55)),
     );
     if (!multiple) return text;
     return GestureDetector(
@@ -651,7 +652,7 @@ class _PhoneLine extends StatelessWidget {
           Flexible(child: text),
           const SizedBox(width: 4),
           const Icon(Icons.expand_more_rounded, size: 16, color: _themeBlue),
-          const Text('Changer', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: _themeBlue)),
+          const Text('Changer', style: TextStyle(fontSize: KartType.label, fontWeight: FontWeight.w600, color: _themeBlue)),
         ],
       ),
     );
@@ -669,7 +670,7 @@ class _Avatar extends StatelessWidget {
       radius: 20,
       backgroundColor: _themeBlue.withValues(alpha: 0.12),
       child: Text(initials,
-          style: const TextStyle(fontFamily: 'Syne', fontWeight: FontWeight.w800, fontSize: 13, color: _themeBlue)),
+          style: const TextStyle(fontFamily: KartType.titles, fontWeight: FontWeight.w600, fontSize: 13, color: _themeBlue)),
     );
   }
 }
@@ -691,10 +692,10 @@ Future<int?> _showPhoneChoice(BuildContext context, DeviceContact contact, int c
             children: [
               const SheetHandle(),
               Text('Numéro de ${contact.name}',
-                  style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700, color: colors.onSurface)),
+                  style: TextStyle(fontFamily: KartType.titles, fontSize: KartType.sectionTitle, fontWeight: FontWeight.w600, color: colors.onSurface)),
               const SizedBox(height: 4),
               Text("L'invitation part sur WhatsApp : choisissez le numéro qui l'utilise.",
-                  style: TextStyle(fontSize: 13, color: colors.onSurface.withValues(alpha: 0.55))),
+                  style: TextStyle(fontSize: KartType.secondary, color: colors.onSurface.withValues(alpha: 0.55))),
               const SizedBox(height: 12),
               for (var i = 0; i < contact.phones.length; i++)
                 ListTile(
@@ -801,7 +802,7 @@ class _InvitationContactsReviewPageState extends State<InvitationContactsReviewP
                       padding: const EdgeInsets.fromLTRB(12, 0, 12, 8),
                       child: Text(
                         '${_choices.length} contact${_choices.length > 1 ? 's' : ''} sélectionné${_choices.length > 1 ? 's' : ''}',
-                        style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: _themeBlue),
+                        style: const TextStyle(fontSize: KartType.secondary, fontWeight: FontWeight.w600, color: _themeBlue),
                       ),
                     ),
                     for (final choice in _choices)
@@ -819,7 +820,8 @@ class _InvitationContactsReviewPageState extends State<InvitationContactsReviewP
                                       maxLines: 1,
                                       overflow: TextOverflow.ellipsis,
                                       style: TextStyle(
-                                          fontSize: 15, fontWeight: FontWeight.w600, color: colors.onSurface)),
+                                          fontFamily: KartType.titles,
+                                          fontSize: KartType.cardTitle, fontWeight: FontWeight.w600, color: colors.onSurface)),
                                   const SizedBox(height: 2),
                                   _PhoneLine(
                                     phone: choice.phone,

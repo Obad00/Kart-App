@@ -4,6 +4,7 @@ import 'package:image_picker/image_picker.dart';
 import '../../../core/ui/feedback/feedback_overlay.dart';
 import '../../../shared/utils/logo_upload.dart';
 import '../services/company_branding_service.dart';
+import '../../../core/theme/kart_type.dart';
 
 const _themeBlue = Color(0xFF3B82F6);
 
@@ -84,7 +85,7 @@ class _CompanyBrandingSectionState extends State<CompanyBrandingSection> {
     Widget swatches(String label, String? selected, ValueChanged<String> onPick) => Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(label, style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: colors.onSurface.withValues(alpha: 0.7))),
+            Text(label, style: TextStyle(fontSize: KartType.secondary, fontWeight: FontWeight.w600, color: colors.onSurface.withValues(alpha: 0.7))),
             const SizedBox(height: 8),
             Wrap(
               spacing: 10,
@@ -126,10 +127,10 @@ class _CompanyBrandingSectionState extends State<CompanyBrandingSection> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text('Logo et couleurs', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: colors.onSurface)),
+          Text('Logo et couleurs', style: TextStyle(fontFamily: KartType.titles, fontSize: KartType.sectionTitle, fontWeight: FontWeight.w600, color: colors.onSurface)),
           const SizedBox(height: 4),
           Text('Le logo apparaît sur les cartes, les badges et les invitations de l\'entreprise.',
-              style: TextStyle(fontSize: 13, color: colors.onSurface.withValues(alpha: 0.6))),
+              style: TextStyle(fontSize: KartType.secondary, color: colors.onSurface.withValues(alpha: 0.6))),
           const SizedBox(height: 12),
           OutlinedButton.icon(
             onPressed: _uploading ? null : _upload,

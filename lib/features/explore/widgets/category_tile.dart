@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../models/explore_category.dart';
+import '../../../core/theme/kart_type.dart';
 
 /// Une case du grid "Explorer par catégorie" — icône colorée, nom du
 /// secteur, nombre de profils. cf. maquette fournie.
@@ -55,8 +56,8 @@ class CategoryTile extends StatelessWidget {
                     Text(
                       category.name,
                       style: TextStyle(
-                        fontSize: 12.5,
-                        fontWeight: FontWeight.w700,
+                        fontSize: KartType.secondary,
+                        fontWeight: FontWeight.w600,
                         color: colors.onSurface,
                       ),
                       maxLines: 1,
@@ -66,7 +67,7 @@ class CategoryTile extends StatelessWidget {
                     Text(
                       _countLabel(category.count),
                       style: TextStyle(
-                        fontSize: 11,
+                        fontSize: KartType.label,
                         color: colors.onSurface.withValues(alpha: 0.5),
                       ),
                       maxLines: 1,

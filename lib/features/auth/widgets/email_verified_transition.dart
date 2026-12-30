@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../core/theme/kart_type.dart';
 
 /// Écran de transition après la vérification de l'email, pendant la
 /// création de la carte digitale. Tout est centré et rien n'est coupé :
@@ -53,9 +54,9 @@ class EmailVerifiedTransition extends StatelessWidget {
                     textAlign: TextAlign.center,
                     softWrap: true,
                     style: TextStyle(
-                      fontFamily: 'Syne',
-                      fontSize: 26,
-                      fontWeight: FontWeight.w700,
+                      fontFamily: KartType.titles,
+                      fontSize: KartType.tabTitle,
+                      fontWeight: FontWeight.w600,
                       color: colors.onSurface,
                       letterSpacing: -0.5,
                       height: 1.2,
@@ -66,7 +67,7 @@ class EmailVerifiedTransition extends StatelessWidget {
                     subtitle,
                     textAlign: TextAlign.center,
                     softWrap: true,
-                    style: TextStyle(color: colors.onSurface.withValues(alpha: 0.65), fontSize: 15, height: 1.45),
+                    style: TextStyle(color: colors.onSurface.withValues(alpha: 0.65), fontSize: KartType.body, height: 1.45),
                   ),
                   const SizedBox(height: 28),
                   const SizedBox(width: 28, height: 28, child: CircularProgressIndicator(strokeWidth: 2.5)),

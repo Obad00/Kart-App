@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../core/theme/kart_tokens.dart';
 import '../providers/card_provider.dart';
+import '../../../core/theme/kart_type.dart';
 
 /// Bloc statistiques sous les actions rapides : vues de la carte et nouveaux contacts
 /// des 7 derniers jours, avec une petite flèche de tendance par rapport aux
@@ -146,8 +147,8 @@ class _StatTile extends StatelessWidget {
                       '$value',
                       style: TextStyle(
                         color: t.textPrimary,
-                        fontSize: 20,
-                        fontWeight: FontWeight.w700,
+                        fontSize: KartType.sectionTitle,
+                        fontWeight: FontWeight.w600,
                         height: 1.1,
                       ),
                     ),
@@ -164,7 +165,7 @@ class _StatTile extends StatelessWidget {
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
                     color: t.textSecondary,
-                    fontSize: 12,
+                    fontSize: KartType.label,
                     height: 1.2,
                   ),
                 ),
@@ -175,7 +176,7 @@ class _StatTile extends StatelessWidget {
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
                       color: t.textSecondary,
-                      fontSize: 11,
+                      fontSize: KartType.label,
                       height: 1.2,
                     ),
                   ),

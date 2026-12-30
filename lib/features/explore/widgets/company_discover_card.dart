@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import '../../../core/network/api_endpoints.dart';
 import '../models/discoverable_company.dart';
+import '../../../core/theme/kart_type.dart';
 
 const _themeBlue = Color(0xFF3B82F6);
 
@@ -75,9 +76,9 @@ class CompanyDiscoverCard extends StatelessWidget {
           Text(
             company.name,
             style: TextStyle(
-              fontFamily: 'Syne',
-              fontSize: 14,
-              fontWeight: FontWeight.w800,
+              fontFamily: KartType.titles,
+              fontSize: KartType.cardTitle,
+              fontWeight: FontWeight.w600,
               color: colors.onSurface,
               height: 1.15,
             ),
@@ -90,7 +91,7 @@ class CompanyDiscoverCard extends StatelessWidget {
                 ? company.industry!
                 : 'Entreprise',
             style: TextStyle(
-              fontSize: 11.5,
+              fontSize: KartType.label,
               color: colors.onSurface.withValues(alpha: 0.55),
             ),
             maxLines: 1,
@@ -102,7 +103,7 @@ class CompanyDiscoverCard extends StatelessWidget {
                 ? '${company.opportunitiesCount} opportunité${company.opportunitiesCount > 1 ? 's' : ''}'
                 : 'Aucune opportunité pour le moment',
             style: TextStyle(
-              fontSize: 11,
+              fontSize: KartType.label,
               fontWeight: FontWeight.w600,
               color: company.opportunitiesCount > 0
                   ? _themeBlue
@@ -134,7 +135,7 @@ class CompanyDiscoverCard extends StatelessWidget {
               ),
               child: Text(
                 company.isFollowing ? 'Suivi' : 'Suivre',
-                style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700),
+                style: const TextStyle(fontSize: KartType.secondary, fontWeight: FontWeight.w600),
               ),
             ),
           ),
@@ -150,8 +151,7 @@ class CompanyDiscoverCard extends StatelessWidget {
       child: Text(
         company.name.isNotEmpty ? company.name[0].toUpperCase() : '?',
         style: const TextStyle(
-          fontFamily: 'Syne',
-          fontWeight: FontWeight.w800,
+          fontWeight: FontWeight.w600,
           color: _themeBlue,
         ),
       ),

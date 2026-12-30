@@ -1,12 +1,10 @@
-import 'dart:ui';
-
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
+import '../../core/theme/kart_tokens.dart';
 
 /// Affiche d'événement, quel que soit son format (A4 portrait, carré,
 /// paysage) : l'image entière au premier plan, jamais recadrée, sur un fond
-/// flou de la même image qui remplit le cadre. Même rendu que EventPoster.vue
-/// côté site.
+/// bleu nuit uni qui remplit le cadre.
 class PosterImage extends StatelessWidget {
   final String imageUrl;
   final double aspectRatio;
@@ -50,16 +48,7 @@ class PosterImage extends StatelessWidget {
         child: Stack(
           fit: StackFit.expand,
           children: [
-            ImageFiltered(
-              imageFilter: ImageFilter.blur(sigmaX: 24, sigmaY: 24, tileMode: TileMode.clamp),
-              child: CachedNetworkImage(
-                imageUrl: imageUrl,
-                fit: BoxFit.cover,
-                color: Colors.black.withValues(alpha: 0.25),
-                colorBlendMode: BlendMode.darken,
-                errorWidget: (_, __, ___) => const SizedBox.shrink(),
-              ),
-            ),
+            const ColoredBox(color: KartTokens.night),
             // CachedNetworkImage : l'affiche n'est pas retéléchargée à
             // chaque ouverture ; un loader comble le premier chargement.
             CachedNetworkImage(

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import '../../core/theme/kart_type.dart';
 
 /// Puce de filtre/onglet cliquable (Explorer, Mes demandes, Contacts...).
 ///
@@ -27,65 +28,82 @@ class FilterPillChip extends StatelessWidget {
 
   static const _themeBlue = Color(0xFF3B82F6);
   static const _verticalPadding = 10.0;
-  static const _labelStyle = TextStyle(fontSize: 13, fontWeight: FontWeight.w600);
+
+  /// Marge transparente au-dessus et au-dessous : 44 à toucher, 36 à voir.
+  static const _touchMargin = 4.0;
+  static const _labelStyle =
+      TextStyle(fontSize: KartType.secondary, fontWeight: FontWeight.w600);
 
   /// Hauteur réelle d'une puce à la taille de police du système, pour les
   /// rangées de hauteur fixe (en-tête épinglé d'Explorer, filtres de
   /// Contacts). Une hauteur figée à 36 coupait le texte sur Android dès
-  /// que la police du téléphone était agrandie. Vaut 36 à l'échelle 1.0.
+  /// que la police du téléphone était agrandie. Vaut 44 à l'échelle 1.0.
   static double heightOf(BuildContext context) {
     final painter = TextPainter(
-      text: TextSpan(text: 'Ag', style: DefaultTextStyle.of(context).style.merge(_labelStyle)),
+      text: TextSpan(
+          text: 'Ag',
+          style: DefaultTextStyle.of(context).style.merge(_labelStyle)),
       textDirection: TextDirection.ltr,
       textScaler: MediaQuery.textScalerOf(context),
       maxLines: 1,
     )..layout();
     final height = (painter.height + 2 * _verticalPadding).ceilToDouble();
     painter.dispose();
-    return height < 36 ? 36 : height;
+    return (height < 36 ? 36 : height) + 2 * _touchMargin;
   }
 
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
 
-    return Material(
-      color: active ? _themeBlue : colors.onSurface.withValues(alpha: 0.06),
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(8),
-        side: BorderSide(color: _themeBlue.withValues(alpha: 0.3)),
-      ),
-      child: InkWell(
-        borderRadius: BorderRadius.circular(8),
-        onTap: () {
-          HapticFeedback.selectionClick();
-          onTap();
-        },
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: _verticalPadding),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              if (icon != null) ...[
-                Icon(
-                  icon,
-                  size: 16,
-                  color: active
-                      ? Colors.white
-                      : colors.onSurface.withValues(alpha: 0.6),
-                ),
-                const SizedBox(width: 6),
-              ],
-              Text(
-                label,
-                maxLines: 1,
-                style: _labelStyle.copyWith(
-                  color: active
-                      ? Colors.white
-                      : colors.onSurface.withValues(alpha: 0.7),
-                ),
+    void select() {
+      HapticFeedback.selectionClick();
+      onTap();
+    }
+
+    return GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      excludeFromSemantics: true,
+      onTap: select,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: _touchMargin),
+        child: Material(
+          color: active ? _themeBlue : colors.onSurface.withValues(alpha: 0.06),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(8),
+            side: BorderSide(color: _themeBlue.withValues(alpha: 0.3)),
+          ),
+          child: InkWell(
+            borderRadius: BorderRadius.circular(8),
+            onTap: select,
+            child: Padding(
+              padding: const EdgeInsets.symmetric(
+                  horizontal: 14, vertical: _verticalPadding),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  if (icon != null) ...[
+                    Icon(
+                      icon,
+                      size: 16,
+                      color: active
+                          ? Colors.white
+                          : colors.onSurface.withValues(alpha: 0.6),
+                    ),
+                    const SizedBox(width: 6),
+                  ],
+                  Text(
+                    label,
+                    maxLines: 1,
+                    style: _labelStyle.copyWith(
+                      color: active
+                          ? Colors.white
+                          : colors.onSurface.withValues(alpha: 0.7),
+                    ),
+                  ),
+                ],
               ),
-            ],
+            ),
           ),
         ),
       ),

@@ -68,7 +68,8 @@ class SpaceEvent {
     return SpaceEvent(
       id: (json['id'] as num).toInt(),
       name: json['name']?.toString() ?? 'Événement',
-      editionLabel: _str(json['edition_label']),
+      // « 3ᵉ » : ce signe manque dans Archivo.
+      editionLabel: _str(json['edition_label'])?.replaceAll('ᵉ', 'e'),
       imageUrl: _str(json['image_url']),
       startsAt: starts,
       startsAtDate: DateTime.tryParse(starts),

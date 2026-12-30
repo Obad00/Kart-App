@@ -16,6 +16,7 @@ import '../services/company_community_service.dart';
 import '../widgets/participant_list_widgets.dart';
 import 'event_invitations_tab.dart';
 import 'event_qr_models_page.dart';
+import '../../../core/theme/kart_type.dart';
 
 /// Détail d'un événement de l'entreprise : statistiques inscrits/présents/
 /// walk-ins + table "Participant / Statut / Profil KART" (cf. maquette
@@ -263,8 +264,8 @@ class _CompanyEventParticipantsPageState
             splashBorderRadius: BorderRadius.circular(6),
             labelColor: Colors.white,
             unselectedLabelColor: colors.onSurface.withValues(alpha: 0.6),
-            labelStyle: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700),
-            unselectedLabelStyle: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
+            labelStyle: const TextStyle(fontSize: KartType.secondary, fontWeight: FontWeight.w600),
+            unselectedLabelStyle: const TextStyle(fontSize: KartType.secondary, fontWeight: FontWeight.w600),
             tabs: const [Tab(text: 'Participants'), Tab(text: 'Invitations')],
           ),
         ),
@@ -393,7 +394,7 @@ class _CompanyEventParticipantsPageState
                 child: Text(
                   'Walk-in : venu·e le jour J sans s\'être inscrit·e en ligne.',
                   style: TextStyle(
-                    fontSize: 11.5,
+                    fontSize: KartType.label,
                     color: colors.onSurface.withValues(alpha: 0.55),
                   ),
                 ),
@@ -602,9 +603,8 @@ class _StatTile extends StatelessWidget {
           Text(
             '$value',
             style: TextStyle(
-                fontFamily: 'Syne',
-                fontSize: 20,
-                fontWeight: FontWeight.w800,
+                fontSize: KartType.sectionTitle,
+                fontWeight: FontWeight.w600,
                 color: color),
           ),
           const SizedBox(height: 2),
@@ -614,7 +614,7 @@ class _StatTile extends StatelessWidget {
             textAlign: TextAlign.center,
             overflow: TextOverflow.ellipsis,
             style: TextStyle(
-                fontSize: 11, color: colors.onSurface.withValues(alpha: 0.55)),
+                fontSize: KartType.label, color: colors.onSurface.withValues(alpha: 0.55)),
           ),
         ],
       ),

@@ -4,6 +4,7 @@ import '../../../core/theme/kart_tokens.dart';
 import '../data/nfc_tag_reader.dart';
 import '../utils/nfc_code.dart';
 import '../../../shared/widgets/glass_sheet.dart';
+import '../../../core/theme/kart_type.dart';
 
 /// Résultat de la feuille « Approchez votre carte ».
 enum NfcScanResult {
@@ -111,9 +112,10 @@ class _NfcScanSheetState extends State<NfcScanSheet> {
             Text(
               widget.title,
               style: TextStyle(
+                fontFamily: KartType.titles,
                 color: t.textPrimary,
-                fontSize: 18,
-                fontWeight: FontWeight.w700,
+                fontSize: KartType.sectionTitle,
+                fontWeight: FontWeight.w600,
               ),
             ),
             const SizedBox(height: 24),
@@ -144,8 +146,9 @@ class _NfcScanSheetState extends State<NfcScanSheet> {
               'Approchez votre carte du téléphone',
               textAlign: TextAlign.center,
               style: TextStyle(
+                fontFamily: KartType.titles,
                 color: t.textPrimary,
-                fontSize: 16,
+                fontSize: KartType.sectionTitle,
                 fontWeight: FontWeight.w600,
               ),
             ),
@@ -153,14 +156,14 @@ class _NfcScanSheetState extends State<NfcScanSheet> {
             Text(
               "Posez-la contre le dos du téléphone et attendez un instant.",
               textAlign: TextAlign.center,
-              style: TextStyle(color: t.textSecondary, fontSize: 13),
+              style: TextStyle(color: t.textSecondary, fontSize: KartType.secondary),
             ),
             if (_error != null) ...[
               const SizedBox(height: 14),
               Text(
                 _error!,
                 textAlign: TextAlign.center,
-                style: TextStyle(color: t.negative, fontSize: 13, height: 1.3),
+                style: TextStyle(color: t.negative, fontSize: KartType.secondary, height: 1.3),
               ),
             ],
             const SizedBox(height: 12),
@@ -169,7 +172,7 @@ class _NfcScanSheetState extends State<NfcScanSheet> {
               style: TextButton.styleFrom(foregroundColor: t.textPrimary),
               child: const Text(
                 'Saisir le code',
-                style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
+                style: TextStyle(fontSize: KartType.body, fontWeight: FontWeight.w600),
               ),
             ),
           ],

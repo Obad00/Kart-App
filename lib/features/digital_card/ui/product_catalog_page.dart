@@ -9,6 +9,7 @@ import '../../../core/ui/feedback/feedback_overlay.dart';
 import '../../../shared/widgets/auth_text_field.dart';
 import '../../../shared/widgets/glass_sheet.dart';
 import '../data/product_catalog_service.dart';
+import '../../../core/theme/kart_type.dart';
 
 class ProductCatalogPage extends StatefulWidget {
   const ProductCatalogPage({super.key});
@@ -492,7 +493,7 @@ class _CatalogLayoutChoice extends StatelessWidget {
                                 .textTheme
                                 .labelLarge
                                 ?.copyWith(
-                                  fontWeight: FontWeight.w700,
+                                  fontWeight: FontWeight.w600,
                                 ),
                           ),
                         ),
@@ -895,7 +896,7 @@ class _RequestProductSlotsSheetState extends State<_RequestProductSlotsSheet> {
                     child: Text(
                       'Demander des places',
                       style:
-                          TextStyle(fontSize: 18, fontWeight: FontWeight.w700),
+                          TextStyle(fontFamily: KartType.titles, fontSize: KartType.sectionTitle, fontWeight: FontWeight.w600),
                     ),
                   ),
                   IconButton(

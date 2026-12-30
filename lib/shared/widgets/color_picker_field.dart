@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import '../../core/theme/kart_tokens.dart';
 import '../utils/color_contrast.dart';
 import '../../shared/widgets/glass_sheet.dart';
+import '../../core/theme/kart_type.dart';
 
 class ColorPickerField extends StatefulWidget {
   final String label;
@@ -215,7 +216,7 @@ class _ColorPickerFieldState extends State<ColorPickerField> {
                 widget.logoNotice!,
                 style: TextStyle(
                   color: KartTokens.of(context).positive,
-                  fontSize: 12,
+                  fontSize: KartType.label,
                   fontWeight: FontWeight.w500,
                 ),
               ),
@@ -227,7 +228,7 @@ class _ColorPickerFieldState extends State<ColorPickerField> {
           'Couleurs de votre logo',
           style: TextStyle(
             color: muted,
-            fontSize: 13,
+            fontSize: KartType.secondary,
             fontWeight: FontWeight.w500,
           ),
         ),
@@ -257,7 +258,7 @@ class _ColorPickerFieldState extends State<ColorPickerField> {
                             'Suggérée',
                             style: TextStyle(
                               color: muted,
-                              fontSize: 9.5,
+                              fontSize: KartType.smallest,
                               fontWeight: FontWeight.w600,
                             ),
                           ),
@@ -285,7 +286,7 @@ class _ColorPickerFieldState extends State<ColorPickerField> {
           Expanded(
             child: Text(
               'Peu lisible sur votre carte publique',
-              style: TextStyle(color: attention, fontSize: 12),
+              style: TextStyle(color: attention, fontSize: KartType.label),
             ),
           ),
           TextButton(
@@ -301,7 +302,7 @@ class _ColorPickerFieldState extends State<ColorPickerField> {
             ),
             child: const Text(
               'Ajuster',
-              style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700),
+              style: TextStyle(fontSize: KartType.label, fontWeight: FontWeight.w600),
             ),
           ),
         ],
@@ -321,7 +322,7 @@ class _ColorPickerFieldState extends State<ColorPickerField> {
           widget.label,
           style: TextStyle(
             color: colors.onSurface.withValues(alpha: 0.5),
-            fontSize: 13,
+            fontSize: KartType.secondary,
             fontWeight: FontWeight.w500,
           ),
         ),
@@ -393,8 +394,9 @@ class _ColorPickerFieldState extends State<ColorPickerField> {
                           Text(
                             '#',
                             style: TextStyle(
+                              fontFamily: KartType.titles,
                               color: colors.onSurface.withValues(alpha: 0.4),
-                              fontSize: 16,
+                              fontSize: KartType.sectionTitle,
                               fontWeight: FontWeight.w600,
                             ),
                           ),
@@ -404,7 +406,7 @@ class _ColorPickerFieldState extends State<ColorPickerField> {
                               controller: _hexController,
                               style: TextStyle(
                                 color: colors.onSurface,
-                                fontSize: 16,
+                                fontSize: KartType.body,
                                 fontWeight: FontWeight.w600,
                                 letterSpacing: 1,
                               ),
@@ -540,9 +542,10 @@ class _AdvancedColorPickerState extends State<_AdvancedColorPicker> {
           Text(
             'Choisir une couleur',
             style: TextStyle(
+              fontFamily: KartType.titles,
               color: colors.onSurface,
-              fontSize: 18,
-              fontWeight: FontWeight.w700,
+              fontSize: KartType.sectionTitle,
+              fontWeight: FontWeight.w600,
             ),
           ),
           const SizedBox(height: 24),
@@ -630,7 +633,7 @@ class _AdvancedColorPickerState extends State<_AdvancedColorPicker> {
                 'Sélectionner cette couleur',
                 style: TextStyle(
                   fontWeight: FontWeight.w600,
-                  fontSize: 15,
+                  fontSize: KartType.body,
                 ),
               ),
             ),
@@ -655,7 +658,7 @@ class _AdvancedColorPickerState extends State<_AdvancedColorPicker> {
           label,
           style: TextStyle(
             color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.5),
-            fontSize: 12,
+            fontSize: KartType.label,
             fontWeight: FontWeight.w500,
           ),
         ),

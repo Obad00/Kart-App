@@ -5,6 +5,7 @@ import '../../../core/ui/feedback/feedback_overlay.dart';
 import '../../../shared/utils/session_reset.dart';
 import '../../../shared/widgets/glass_dialog.dart';
 import '../providers/auth_provider.dart';
+import '../../../core/theme/kart_type.dart';
 
 /// « Supprimer le compte » (obligation Apple 5.1.1) : depuis le Profil, et
 /// depuis l'écran « Compte suspendu » où c'est l'une des seules actions
@@ -123,8 +124,9 @@ void showDeleteAccountDialog(BuildContext pageContext) {
                       child: Text(
                         'Supprimer le compte',
                         style: TextStyle(
-                          fontSize: 19,
-                          fontWeight: FontWeight.w700,
+                          fontFamily: KartType.titles,
+                          fontSize: KartType.sectionTitle,
+                          fontWeight: FontWeight.w600,
                           color: colors.onSurface,
                         ),
                       ),
@@ -135,7 +137,7 @@ void showDeleteAccountDialog(BuildContext pageContext) {
                 Text(
                   'Cette action est irréversible. Toutes vos données seront supprimées.',
                   style: TextStyle(
-                    fontSize: 14,
+                    fontSize: KartType.body,
                     height: 1.45,
                     color: colors.onSurface.withValues(alpha: 0.75),
                   ),

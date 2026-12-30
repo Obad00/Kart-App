@@ -14,6 +14,7 @@ import '../model/profile_completion_model.dart';
 import '../../../shared/utils/website_url.dart';
 import '../../../shared/widgets/glass_sheet.dart';
 import '../../profile/widgets/login_email.dart';
+import '../../../core/theme/kart_type.dart';
 
 final List<String> _schools = [
   'Université Cheikh Anta Diop (UCAD)',
@@ -339,8 +340,9 @@ class _CompletionFormPageState extends State<CompletionFormPage> {
             Text(
               'Sélectionner une année',
               style: TextStyle(
-                fontSize: 18,
-                fontWeight: FontWeight.w700,
+                fontFamily: KartType.titles,
+                fontSize: KartType.sectionTitle,
+                fontWeight: FontWeight.w600,
                 color: Theme.of(context).colorScheme.onSurface,
               ),
             ),
@@ -583,12 +585,13 @@ class _CompletionFormPageState extends State<CompletionFormPage> {
                       const Text(
                         'Compléter mon profil',
                         style: TextStyle(
-                            fontSize: 18, fontWeight: FontWeight.w700),
+                            fontFamily: KartType.titles,
+                            fontSize: KartType.sectionTitle, fontWeight: FontWeight.w600),
                       ),
                       Text(
                         'Renseignez vos informations',
                         style: TextStyle(
-                            fontSize: 13,
+                            fontSize: KartType.secondary,
                             color: colors.onSurface.withValues(alpha: 0.5)),
                       ),
                     ],
@@ -913,7 +916,7 @@ class _CompletionFormPageState extends State<CompletionFormPage> {
                 Text(
                   'Expérience ${index + 1}',
                   style: const TextStyle(
-                      fontSize: 13,
+                      fontSize: KartType.secondary,
                       fontWeight: FontWeight.w600,
                       color: Color(0xFF3B82F6)),
                 ),
@@ -1025,7 +1028,7 @@ class _CompletionFormPageState extends State<CompletionFormPage> {
               Text(
                 label,
                 style: TextStyle(
-                  fontSize: hasValue ? 12 : 14,
+                  fontSize: hasValue ? KartType.label : KartType.body,
                   color: colors.onSurface.withValues(alpha: 0.5),
                   fontWeight: FontWeight.w500,
                   letterSpacing: 0.5,
@@ -1082,7 +1085,7 @@ class _CompletionFormPageState extends State<CompletionFormPage> {
                                 color: hasValue
                                     ? colors.onSurface
                                     : colors.onSurface.withValues(alpha: 0.35),
-                                fontSize: hasValue ? 15 : 14,
+                                fontSize: KartType.body,
                                 fontWeight: hasValue
                                     ? FontWeight.w500
                                     : FontWeight.w400,
@@ -1163,15 +1166,15 @@ class _CompletionFormPageState extends State<CompletionFormPage> {
                           Text(
                             'Formation ${index + 1}',
                             style: const TextStyle(
-                              fontSize: 14,
-                              fontWeight: FontWeight.w700,
+                              fontSize: KartType.body,
+                              fontWeight: FontWeight.w600,
                               color: accent,
                             ),
                           ),
                           Text(
                             'Parcours académique',
                             style: TextStyle(
-                              fontSize: 11,
+                              fontSize: KartType.label,
                               color: colors.onSurface.withValues(alpha: 0.4),
                             ),
                           ),
@@ -1296,7 +1299,8 @@ class _CompletionFormPageState extends State<CompletionFormPage> {
           child: Text(
             title,
             style: TextStyle(
-                fontSize: 14,
+                fontFamily: KartType.titles,
+                fontSize: KartType.cardTitle,
                 fontWeight: FontWeight.w600,
                 color: colors.onSurface),
           ),
@@ -1325,7 +1329,7 @@ class _CompletionFormPageState extends State<CompletionFormPage> {
             Text(
               'Ajouter',
               style: TextStyle(
-                  fontSize: 12,
+                  fontSize: KartType.label,
                   fontWeight: FontWeight.w600,
                   color: Color(0xFF3B82F6)),
             ),
@@ -1360,14 +1364,14 @@ class _CompletionFormPageState extends State<CompletionFormPage> {
                 Text(
                   title,
                   style: TextStyle(
-                      fontSize: 13,
+                      fontSize: KartType.secondary,
                       fontWeight: FontWeight.w600,
                       color: colors.onSurface.withValues(alpha: 0.4)),
                 ),
                 Text(
                   subtitle,
                   style: TextStyle(
-                      fontSize: 11,
+                      fontSize: KartType.label,
                       color: colors.onSurface.withValues(alpha: 0.3)),
                 ),
               ],
@@ -1395,7 +1399,7 @@ class _CompletionFormPageState extends State<CompletionFormPage> {
             child: Text(
               message,
               style: TextStyle(
-                  color: color, fontSize: 13, fontWeight: FontWeight.w500),
+                  color: color, fontSize: KartType.secondary, fontWeight: FontWeight.w500),
             ),
           ),
         ],
@@ -1449,7 +1453,7 @@ class _CompletionFormPageState extends State<CompletionFormPage> {
                       color: value
                           ? const Color(0xFF3B82F6)
                           : colors.onSurface.withValues(alpha: 0.6),
-                      fontSize: 13,
+                      fontSize: KartType.secondary,
                       fontWeight: FontWeight.w500,
                     ),
                   ),
@@ -1459,7 +1463,7 @@ class _CompletionFormPageState extends State<CompletionFormPage> {
                       subtitle,
                       style: TextStyle(
                         color: colors.onSurface.withValues(alpha: 0.5),
-                        fontSize: 11.5,
+                        fontSize: KartType.label,
                         height: 1.35,
                       ),
                     ),
@@ -1578,9 +1582,10 @@ class _OptionPickerSheetState extends State<_OptionPickerSheet> {
                     child: Text(
                       widget.title,
                       style: TextStyle(
+                        fontFamily: KartType.titles,
                         color: t.textPrimary,
-                        fontSize: 18,
-                        fontWeight: FontWeight.w700,
+                        fontSize: KartType.sectionTitle,
+                        fontWeight: FontWeight.w600,
                       ),
                     ),
                   ),
@@ -1652,7 +1657,7 @@ class _OptionPickerSheetState extends State<_OptionPickerSheet> {
                           color: widget.accent.withValues(alpha: 0.7)),
                       title: Text(
                         option,
-                        style: TextStyle(color: t.textPrimary, fontSize: 15),
+                        style: TextStyle(color: t.textPrimary, fontSize: KartType.body),
                       ),
                       trailing: option == widget.initial
                           ? Icon(Icons.check_rounded, color: widget.accent)

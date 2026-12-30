@@ -6,6 +6,7 @@ import 'package:provider/provider.dart';
 import '../data/email_verification_service.dart';
 import '../providers/auth_provider.dart';
 import '../ui/email_verification_page.dart';
+import '../../../core/theme/kart_type.dart';
 
 /// Bandeau non bloquant pour un compte non vérifié qui n'est pas soumis à la
 /// vérification obligatoire (ancien compte, ancien build, visiteur
@@ -104,13 +105,13 @@ class _EmailVerificationBannerState extends State<EmailVerificationBanner> {
                   children: [
                     Text(
                       'Confirmez votre adresse email',
-                      style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: colors.onSurface),
+                      style: TextStyle(fontSize: KartType.body, fontWeight: FontWeight.w600, color: colors.onSurface),
                     ),
                     const SizedBox(height: 2),
                     Text(
                       _notice ?? user.email,
                       style: TextStyle(
-                        fontSize: 12,
+                        fontSize: KartType.label,
                         color: colors.onSurface.withValues(alpha: 0.55),
                         fontWeight: FontWeight.w500,
                       ),
@@ -134,7 +135,7 @@ class _EmailVerificationBannerState extends State<EmailVerificationBanner> {
                   child: Text(
                     'Renvoyer$cooldown',
                     style: TextStyle(
-                      fontSize: 13,
+                      fontSize: KartType.secondary,
                       fontWeight: FontWeight.w600,
                       // Fixé ici : le thème clair impose sinon sa propre couleur.
                       color: colors.onSurface.withValues(alpha: _cooldown > 0 || _sending ? 0.4 : 1),
@@ -153,7 +154,7 @@ class _EmailVerificationBannerState extends State<EmailVerificationBanner> {
                     foregroundColor: colors.surface,
                     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                   ),
-                  child: const Text('Saisir le code', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700)),
+                  child: const Text('Saisir le code', style: TextStyle(fontSize: KartType.secondary, fontWeight: FontWeight.w600)),
                 ),
               ),
             ],

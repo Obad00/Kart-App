@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../core/theme/kart_type.dart';
 
 /// Nom de l'entreprise sous le poste, dans l'en-tête du profil. Sur 2
 /// lignes : sur une seule, un nom long (« Entreprise Exemple Santé Conseil
@@ -15,7 +16,7 @@ class ProfileCompanyName extends StatelessWidget {
     return Text(
       name,
       style: TextStyle(
-        fontSize: 13,
+        fontSize: KartType.secondary,
         fontWeight: FontWeight.w500,
         color: colors.onSurface.withValues(alpha: 0.6),
       ),

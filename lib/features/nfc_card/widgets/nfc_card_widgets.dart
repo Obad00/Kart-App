@@ -3,6 +3,7 @@ import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 
 import '../../../core/theme/kart_tokens.dart';
 import '../models/nfc_card_status.dart';
+import '../../../core/theme/kart_type.dart';
 
 /// Visuel de la carte NFC physique : noire dans les deux thèmes, comme la
 /// carte de visite de l'app. [dimmed] pour une carte désactivée.
@@ -46,6 +47,7 @@ class NfcCardVisual extends StatelessWidget {
                   Text(
                     'KART',
                     style: TextStyle(
+ fontFamily: 'Syne',
                       color: t.onCard,
                       fontSize: 18,
                       fontWeight: FontWeight.w700,
@@ -59,7 +61,7 @@ class NfcCardVisual extends StatelessWidget {
               const Spacer(),
               Text(
                 'Carte NFC',
-                style: TextStyle(color: t.onCardMuted, fontSize: 12),
+                style: TextStyle(color: t.onCardMuted, fontSize: KartType.label),
               ),
             ],
           ),
@@ -114,7 +116,7 @@ class NfcPrimaryButton extends StatelessWidget {
             : Text(
                 label,
                 style:
-                    const TextStyle(fontSize: 15, fontWeight: FontWeight.w600),
+                    const TextStyle(fontSize: KartType.body, fontWeight: FontWeight.w600),
               ),
       ),
     );
@@ -165,7 +167,7 @@ class NfcSecondaryButton extends StatelessWidget {
                 label,
                 textAlign: TextAlign.center,
                 style:
-                    const TextStyle(fontSize: 15, fontWeight: FontWeight.w600),
+                    const TextStyle(fontSize: KartType.body, fontWeight: FontWeight.w600),
               ),
             ),
           ],
@@ -211,7 +213,7 @@ class NfcQrReminder extends StatelessWidget {
         Text(
           'Vous pouvez toujours partager votre carte avec votre QR code '
           'ou votre lien.',
-          style: TextStyle(color: t.textSecondary, fontSize: 13, height: 1.4),
+          style: TextStyle(color: t.textSecondary, fontSize: KartType.secondary, height: 1.4),
         ),
         const SizedBox(height: 12),
         NfcSecondaryButton(
@@ -322,10 +324,11 @@ class _TimelineStep extends StatelessWidget {
                     child: Text(
                       label,
                       style: TextStyle(
+                        fontFamily: KartType.titles,
                         color: reached ? t.textPrimary : t.textSecondary,
-                        fontSize: 15,
+                        fontSize: KartType.cardTitle,
                         fontWeight:
-                            current ? FontWeight.w700 : FontWeight.w500,
+                            current ? FontWeight.w600 : FontWeight.w500,
                         height: 1.1,
                       ),
                     ),
@@ -333,7 +336,7 @@ class _TimelineStep extends StatelessWidget {
                   if (trailing != null)
                     Text(
                       trailing!,
-                      style: TextStyle(color: t.textSecondary, fontSize: 12),
+                      style: TextStyle(color: t.textSecondary, fontSize: KartType.label),
                     ),
                 ],
               ),

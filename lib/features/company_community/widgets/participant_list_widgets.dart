@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../explore/models/explore_user.dart';
 import '../../explore/providers/connection_store.dart';
 import '../../explore/widgets/connect_action_button.dart';
+import '../../../core/theme/kart_type.dart';
 
 const kParticipantThemeBlue = Color(0xFF3B82F6);
 
@@ -64,8 +65,7 @@ class ParticipantListTile extends StatelessWidget {
               child: Text(
                 displayName.isNotEmpty ? displayName[0].toUpperCase() : '?',
                 style: const TextStyle(
-                  fontFamily: 'Syne',
-                  fontWeight: FontWeight.w800,
+                  fontWeight: FontWeight.w600,
                   color: kParticipantThemeBlue,
                 ),
               ),
@@ -78,19 +78,19 @@ class ParticipantListTile extends StatelessWidget {
                   Text(
                     displayName,
                     style: TextStyle(
-                      fontFamily: 'Syne',
-                      fontSize: 14.5,
-                      fontWeight: FontWeight.w700,
+                      fontFamily: KartType.titles,
+                      fontSize: KartType.cardTitle,
+                      fontWeight: FontWeight.w600,
                       color: colors.onSurface,
                     ),
-                    maxLines: 1,
+                    maxLines: 2,
                     overflow: TextOverflow.ellipsis,
                   ),
                   if (subtitle?.isNotEmpty == true)
                     Text(
                       subtitle!,
                       style: TextStyle(
-                        fontSize: 12,
+                        fontSize: KartType.label,
                         color: colors.onSurface.withValues(alpha: 0.55),
                       ),
                       maxLines: 1,
@@ -174,7 +174,7 @@ class ParticipantBadge extends StatelessWidget {
           Text(
             label,
             style: TextStyle(
-                fontSize: 10.5, fontWeight: FontWeight.w700, color: color),
+                fontSize: KartType.smallest, fontWeight: FontWeight.w600, color: color),
           ),
           if (onTap != null) ...[
             const SizedBox(width: 3),
@@ -250,7 +250,7 @@ class ParticipantDetailSheet extends StatelessWidget {
         Text(
           'Déjà dans vos contacts',
           style: TextStyle(
-            fontSize: 13,
+            fontSize: KartType.secondary,
             fontWeight: FontWeight.w600,
             color: colors.onSurface.withValues(alpha: 0.75),
           ),
@@ -310,8 +310,8 @@ class ParticipantDetailSheet extends StatelessWidget {
                           ? displayName[0].toUpperCase()
                           : '?',
                       style: const TextStyle(
-                        fontFamily: 'Syne',
-                        fontWeight: FontWeight.w800,
+                        fontFamily: KartType.titles,
+                        fontWeight: FontWeight.w600,
                         fontSize: 18,
                         color: kParticipantThemeBlue,
                       ),
@@ -325,9 +325,9 @@ class ParticipantDetailSheet extends StatelessWidget {
                         Text(
                           displayName,
                           style: TextStyle(
-                            fontFamily: 'Syne',
-                            fontSize: 17,
-                            fontWeight: FontWeight.w800,
+                            fontFamily: KartType.titles,
+                            fontSize: KartType.sectionTitle,
+                            fontWeight: FontWeight.w600,
                             color: colors.onSurface,
                           ),
                         ),
@@ -335,7 +335,7 @@ class ParticipantDetailSheet extends StatelessWidget {
                           Text(
                             subtitle!,
                             style: TextStyle(
-                              fontSize: 13,
+                              fontSize: KartType.secondary,
                               color: colors.onSurface.withValues(alpha: 0.6),
                             ),
                           ),
@@ -399,7 +399,7 @@ class ParticipantDetailSheet extends StatelessWidget {
                 Text(
                   "Ce visiteur n'a pas encore créé son compte KART — la mise en relation sera possible dès qu'il l'aura fait.",
                   style: TextStyle(
-                    fontSize: 12.5,
+                    fontSize: KartType.secondary,
                     height: 1.4,
                     color: colors.onSurface.withValues(alpha: 0.6),
                   ),
@@ -509,7 +509,7 @@ class _SheetInfoRow extends StatelessWidget {
               Text(
                 label,
                 style: TextStyle(
-                  fontSize: 12.5,
+                  fontSize: KartType.secondary,
                   color: colors.onSurface.withValues(alpha: 0.5),
                 ),
               ),
@@ -521,7 +521,7 @@ class _SheetInfoRow extends StatelessWidget {
             child: Text(
               value!,
               style: TextStyle(
-                fontSize: 13.5,
+                fontSize: KartType.body,
                 fontWeight: FontWeight.w600,
                 color: colors.onSurface,
               ),

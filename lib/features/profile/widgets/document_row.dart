@@ -4,6 +4,7 @@ import 'package:url_launcher/url_launcher.dart';
 import '../../../core/network/api_endpoints.dart';
 import '../models/professional_document.dart';
 import '../../../shared/widgets/glass_sheet.dart';
+import '../../../core/theme/kart_type.dart';
 
 /// Une ligne de la section "Documents professionnels" — icône par
 /// catégorie, titre, "Établissement • Année", puis le badge "Vérifié"
@@ -122,8 +123,9 @@ class DocumentRow extends StatelessWidget {
                     Text(
                       document.title,
                       style: TextStyle(
-                        fontSize: 14,
-                        fontWeight: FontWeight.w700,
+                        fontFamily: KartType.titles,
+                        fontSize: KartType.cardTitle,
+                        fontWeight: FontWeight.w600,
                         color: colors.onSurface,
                       ),
                       maxLines: 2,
@@ -134,7 +136,7 @@ class DocumentRow extends StatelessWidget {
                       Text(
                         _subtitle,
                         style: TextStyle(
-                          fontSize: 12,
+                          fontSize: KartType.label,
                           color: colors.onSurface.withValues(alpha: 0.55),
                         ),
                       ),
@@ -167,8 +169,8 @@ class DocumentRow extends StatelessWidget {
                                     ? 'PDF'
                                     : 'Image'),
                             style: TextStyle(
-                              fontSize: 10.5,
-                              fontWeight: FontWeight.w700,
+                              fontSize: KartType.smallest,
+                              fontWeight: FontWeight.w600,
                               color: badgeColor,
                             ),
                           ),

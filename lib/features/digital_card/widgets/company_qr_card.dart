@@ -266,7 +266,7 @@ class _CompanyQrCardState extends State<CompanyQrCard>
             children: [
               Text(
                 widget.companyName,
-                style: const TextStyle(
+                style: const TextStyle(fontFamily: 'Syne', 
                   color: Colors.white,
                   fontSize: 15,
                   fontWeight: FontWeight.w700,
@@ -280,7 +280,7 @@ class _CompanyQrCardState extends State<CompanyQrCard>
                 const SizedBox(height: 2),
                 Text(
                   widget.subtitle!,
-                  style: TextStyle(
+                  style: TextStyle(fontFamily: 'Syne', 
                     color: Colors.white.withValues(alpha: 0.6),
                     fontSize: 11,
                     fontWeight: FontWeight.w500,
@@ -312,7 +312,7 @@ class _CompanyQrCardState extends State<CompanyQrCard>
             ),
             child: Text(
               widget.badgeLabel!,
-              style: TextStyle(
+              style: TextStyle(fontFamily: 'Syne', 
                 color: _textOnPrimary,
                 fontSize: 9,
                 fontWeight: FontWeight.w800,
@@ -379,7 +379,7 @@ class _CompanyQrCardState extends State<CompanyQrCard>
           widget.companyName.isNotEmpty
               ? widget.companyName[0].toUpperCase()
               : 'K',
-          style: TextStyle(
+          style: TextStyle(fontFamily: 'Syne', 
             color: _textOnPrimary,
             fontSize: 22,
             fontWeight: FontWeight.w800,
@@ -507,7 +507,7 @@ class _CompanyQrCardState extends State<CompanyQrCard>
             const SizedBox(width: 6),
             Text(
               'Scannez pour me contacter',
-              style: TextStyle(
+              style: TextStyle(fontFamily: 'Syne', 
                 color: Colors.white.withValues(alpha: 0.5),
                 fontSize: 11,
                 fontWeight: FontWeight.w500,

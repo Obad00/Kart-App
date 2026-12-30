@@ -18,6 +18,7 @@ import '../../../digital_card/providers/card_provider.dart';
 import '../../../profile_completion/providers/profile_completion_provider.dart';
 import '../../data/profile_setup_api.dart';
 import '../../../../core/ui/feedback/feedback_overlay.dart';
+import '../../../../core/theme/kart_type.dart';
 
 /// Onboarding d'un nouveau compte, après l'inscription et le consentement :
 /// photo, poste et entreprise, un moyen de contact, « Apparaître dans Explorer ? ». Chaque
@@ -310,9 +311,9 @@ class _ProfileSetupPageState extends State<ProfileSetupPage> {
   Widget _title(KartTokens t, String title, String subtitle) => Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(title, style: TextStyle(fontFamily: 'Syne', fontSize: 26, fontWeight: FontWeight.w700, color: t.textPrimary)),
+          Text(title, style: TextStyle(fontFamily: KartType.titles, fontSize: KartType.tabTitle, fontWeight: FontWeight.w600, color: t.textPrimary)),
           const SizedBox(height: 8),
-          Text(subtitle, style: TextStyle(fontSize: 15, height: 1.45, color: t.textSecondary)),
+          Text(subtitle, style: TextStyle(fontSize: KartType.body, height: 1.45, color: t.textSecondary)),
           const SizedBox(height: 28),
         ],
       );
@@ -360,7 +361,7 @@ class _ProfileSetupPageState extends State<ProfileSetupPage> {
             alignment: Alignment.center,
             child: url == null
                 ? Text(getInitials(name, fallback: '?'),
-                    style: const TextStyle(fontFamily: 'Syne', fontSize: 40, fontWeight: FontWeight.w700, color: Colors.white))
+                    style: const TextStyle(fontFamily: KartType.titles, fontSize: 40, fontWeight: FontWeight.w600, color: Colors.white))
                 : null,
           ),
         ),
@@ -442,10 +443,10 @@ class _ProfileSetupPageState extends State<ProfileSetupPage> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(title, style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: t.textPrimary)),
+                  Text(title, style: TextStyle(fontFamily: KartType.titles, fontSize: KartType.cardTitle, fontWeight: FontWeight.w600, color: t.textPrimary)),
                   if (subtitle != null) ...[
                     const SizedBox(height: 3),
-                    Text(subtitle, style: TextStyle(fontSize: 12, height: 1.35, color: t.textSecondary)),
+                    Text(subtitle, style: TextStyle(fontSize: KartType.label, height: 1.35, color: t.textSecondary)),
                   ],
                 ],
               ),
@@ -494,7 +495,7 @@ class _ProfileSetupPageState extends State<ProfileSetupPage> {
             padding: const EdgeInsets.symmetric(vertical: 16),
             shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
           ),
-          child: Text(label, textAlign: TextAlign.center, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700)),
+          child: Text(label, textAlign: TextAlign.center, style: const TextStyle(fontSize: KartType.body, fontWeight: FontWeight.w600)),
         );
 
     return Column(

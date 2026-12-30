@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../core/theme/kart_type.dart';
 
 /// Barre de recherche standard de l'app — utilisée telle quelle par
 /// Contacts et Explorer pour garantir un rendu identique (même style, même
@@ -38,7 +39,7 @@ class AppSearchBar extends StatelessWidget {
           ),
           child: TextField(
             controller: controller,
-            style: TextStyle(color: colors.onSurface, fontSize: 15),
+            style: TextStyle(color: colors.onSurface, fontSize: KartType.body),
             textInputAction: TextInputAction.search,
             // Toucher ailleurs ferme le clavier (la croix, elle, le garde).
             onTapOutside: (_) => FocusManager.instance.primaryFocus?.unfocus(),
@@ -46,7 +47,7 @@ class AppSearchBar extends StatelessWidget {
               hintText: hintText,
               hintStyle: TextStyle(
                 color: colors.onSurface.withValues(alpha: 0.4),
-                fontSize: 15,
+                fontSize: KartType.body,
               ),
               prefixIcon: Icon(
                 Icons.search_rounded,

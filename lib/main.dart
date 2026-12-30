@@ -75,6 +75,7 @@ import 'features/jobmatch/services/jobmatch_service.dart';
 import 'features/explore/providers/connection_badge_provider.dart';
 import 'features/explore/providers/connection_store.dart';
 import 'shared/tour/tab_bar_tour_gate.dart';
+import 'core/theme/kart_type.dart';
 
 final navigatorKey = GlobalKey<NavigatorState>();
 
@@ -215,7 +216,7 @@ class _KartAppState extends State<KartApp> {
                     backgroundColor: Colors.transparent,
                     textStyle: const TextStyle(
                       color: Colors.white70,
-                      fontSize: 12,
+                      fontSize: KartType.label,
                       fontWeight: FontWeight.w600,
                     ),
                   ),
@@ -225,7 +226,7 @@ class _KartAppState extends State<KartApp> {
                     backgroundColor: Colors.transparent,
                     textStyle: const TextStyle(
                       color: Colors.white70,
-                      fontSize: 12,
+                      fontSize: KartType.label,
                       fontWeight: FontWeight.w600,
                     ),
                   ),
@@ -235,8 +236,8 @@ class _KartAppState extends State<KartApp> {
                     backgroundColor: Colors.white,
                     textStyle: const TextStyle(
                       color: Colors.black,
-                      fontSize: 12,
-                      fontWeight: FontWeight.w700,
+                      fontSize: KartType.label,
+                      fontWeight: FontWeight.w600,
                     ),
                   ),
                 ],

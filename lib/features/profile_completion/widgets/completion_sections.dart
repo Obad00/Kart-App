@@ -10,6 +10,8 @@ import '../providers/candidate_skills_provider.dart';
 import '../ui/completion_form_page.dart';
 import '../ui/skill_editor_sheet.dart';
 import '../ui/interests_editor_sheet.dart';
+import '../../../core/theme/kart_type.dart';
+import '../../../shared/widgets/touch_target.dart';
 
 // Bleu (indigo) partout dans "Centres d'intérêt" — bouton "+", puces de
 // l'éditeur ET puces en lecture seule — même structure de puce (SkillChip)
@@ -82,7 +84,7 @@ class _CompletionSectionsState extends State<CompletionSections> {
                   Expanded(
                     child: Text(
                       completionProvider.error!,
-                      style: const TextStyle(color: Colors.red, fontSize: 13),
+                      style: const TextStyle(color: Colors.red, fontSize: KartType.secondary),
                     ),
                   ),
                   TextButton(
@@ -93,7 +95,7 @@ class _CompletionSectionsState extends State<CompletionSections> {
                       minimumSize: const Size(0, 0),
                     ),
                     child: const Text('Réessayer',
-                        style: TextStyle(fontWeight: FontWeight.w700)),
+                        style: TextStyle(fontWeight: FontWeight.w600)),
                   ),
                 ],
               ),
@@ -160,7 +162,7 @@ class _CompletionSectionsState extends State<CompletionSections> {
         // consorts ci-dessous), ce header s'aligne donc directement sur le
         // bord de la page plutôt que de garder le retrait pensé pour
         // l'ancien encart.
-        padding: const EdgeInsets.fromLTRB(0, 16, 0, 12),
+        padding: const EdgeInsets.fromLTRB(0, 10, 0, 6),
         child: Row(
           children: [
             Container(
@@ -178,12 +180,14 @@ class _CompletionSectionsState extends State<CompletionSections> {
               child: Text(
                 title,
                 style: TextStyle(
-                    fontSize: 14,
+                    fontFamily: KartType.titles,
+                    fontSize: KartType.profileSection,
                     fontWeight: FontWeight.w600,
                     color: colors.onSurface),
               ),
             ),
-            GestureDetector(
+            TouchTarget(
+              label: 'Ajouter',
               onTap: onAddTap,
               child: Container(
                 width: 32,
@@ -197,7 +201,7 @@ class _CompletionSectionsState extends State<CompletionSections> {
                     size: 18, color: _accent(context, const Color(0xFF3B82F6))),
               ),
             ),
-            const SizedBox(width: 8),
+            const SizedBox(width: 2),
             Icon(
               expanded
                   ? Icons.keyboard_arrow_up_rounded
@@ -262,7 +266,7 @@ class _CompletionSectionsState extends State<CompletionSections> {
                               Text(
                                 item.label,
                                 style: TextStyle(
-                                  fontSize: 11,
+                                  fontSize: KartType.label,
                                   color:
                                       colors.onSurface.withValues(alpha: 0.5),
                                   fontWeight: FontWeight.w500,
@@ -272,7 +276,7 @@ class _CompletionSectionsState extends State<CompletionSections> {
                               Text(
                                 hasValue ? item.value! : 'Non renseigné',
                                 style: TextStyle(
-                                  fontSize: 14,
+                                  fontSize: KartType.body,
                                   color: hasValue
                                       ? colors.onSurface
                                       : colors.onSurface.withValues(alpha: 0.3),
@@ -333,7 +337,9 @@ class _CompletionSectionsState extends State<CompletionSections> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Padding(
-          padding: const EdgeInsets.fromLTRB(0, 16, 0, 12),
+          padding: allExperiences.isEmpty
+              ? const EdgeInsets.fromLTRB(0, 16, 0, 12)
+              : const EdgeInsets.fromLTRB(0, 10, 0, 6),
           child: Row(
             children: [
               Container(
@@ -350,13 +356,15 @@ class _CompletionSectionsState extends State<CompletionSections> {
                 child: Text(
                   'Expériences',
                   style: TextStyle(
-                      fontSize: 14,
+                      fontFamily: KartType.titles,
+                      fontSize: KartType.profileSection,
                       fontWeight: FontWeight.w600,
                       color: colors.onSurface),
                 ),
               ),
               if (allExperiences.isNotEmpty) ...[
-                GestureDetector(
+                TouchTarget(
+                  label: 'Ajouter une expérience',
                   onTap: () =>
                       _openForm(context, section: 'experiences', addOnly: true),
                   child: Container(
@@ -370,15 +378,15 @@ class _CompletionSectionsState extends State<CompletionSections> {
                         Icon(Icons.add_rounded, size: 16, color: accentColor),
                   ),
                 ),
-                const SizedBox(width: 10),
-                GestureDetector(
+                const SizedBox(width: 2),
+                TouchTarget(
                   onTap: () => _showAllExperiences(
                       context, colors, sorted, allExperiences),
                   child: Text(
                     'Voir tout',
                     style: TextStyle(
-                        fontSize: 12.5,
-                        fontWeight: FontWeight.w700,
+                        fontSize: KartType.secondary,
+                        fontWeight: FontWeight.w600,
                         color: accentColor),
                   ),
                 ),
@@ -398,7 +406,7 @@ class _CompletionSectionsState extends State<CompletionSections> {
                   child: Text(
                     'Ajoutez votre première expérience',
                     style: TextStyle(
-                      fontSize: 14,
+                      fontSize: KartType.body,
                       color: colors.onSurface.withValues(alpha: 0.4),
                     ),
                   ),
@@ -415,7 +423,7 @@ class _CompletionSectionsState extends State<CompletionSections> {
                   ),
                   child: const Text('Ajouter',
                       style:
-                          TextStyle(fontSize: 12, fontWeight: FontWeight.w600)),
+                          TextStyle(fontSize: KartType.label, fontWeight: FontWeight.w600)),
                 ),
               ],
             ),
@@ -492,8 +500,9 @@ class _CompletionSectionsState extends State<CompletionSections> {
               Text(
                 'Expériences',
                 style: TextStyle(
-                  fontSize: 24,
-                  fontWeight: FontWeight.bold,
+                  fontFamily: KartType.titles,
+                  fontSize: KartType.tabTitle,
+                  fontWeight: FontWeight.w600,
                   color: colors.onSurface,
                 ),
               ),
@@ -579,7 +588,7 @@ class _CompletionSectionsState extends State<CompletionSections> {
                     child: Text(
                       'Ajoutez votre formation',
                       style: TextStyle(
-                        fontSize: 14,
+                        fontSize: KartType.body,
                         color: colors.onSurface.withValues(alpha: 0.4),
                       ),
                     ),
@@ -639,7 +648,7 @@ class _CompletionSectionsState extends State<CompletionSections> {
                                 Text(
                                   degree,
                                   style: TextStyle(
-                                    fontSize: 14,
+                                    fontSize: KartType.body,
                                     fontWeight: FontWeight.w600,
                                     color: colors.onSurface,
                                   ),
@@ -648,7 +657,7 @@ class _CompletionSectionsState extends State<CompletionSections> {
                                 Text(
                                   school,
                                   style: TextStyle(
-                                    fontSize: 13,
+                                    fontSize: KartType.secondary,
                                     color: _accent(
                                         context, const Color(0xFF8B5CF6)),
                                     fontWeight: FontWeight.w500,
@@ -680,7 +689,7 @@ class _CompletionSectionsState extends State<CompletionSections> {
                                         child: Text(
                                           field,
                                           style: TextStyle(
-                                            fontSize: 11,
+                                            fontSize: KartType.label,
                                             color: _accent(context,
                                                 const Color(0xFF8B5CF6)),
                                             fontWeight: FontWeight.w500,
@@ -692,7 +701,7 @@ class _CompletionSectionsState extends State<CompletionSections> {
                                     Text(
                                       '$startYear - $endYear',
                                       style: TextStyle(
-                                        fontSize: 11,
+                                        fontSize: KartType.label,
                                         color: colors.onSurface
                                             .withValues(alpha: 0.45),
                                       ),
@@ -750,7 +759,7 @@ class _CompletionSectionsState extends State<CompletionSections> {
                     child: Text(
                       'Ajoutez vos compétences',
                       style: TextStyle(
-                        fontSize: 14,
+                        fontSize: KartType.body,
                         color: colors.onSurface.withValues(alpha: 0.4),
                       ),
                     ),
@@ -820,7 +829,7 @@ class _CompletionSectionsState extends State<CompletionSections> {
                     child: Text(
                       "Ajoutez vos centres d'intérêt",
                       style: TextStyle(
-                        fontSize: 14,
+                        fontSize: KartType.body,
                         color: colors.onSurface.withValues(alpha: 0.4),
                       ),
                     ),
@@ -938,8 +947,9 @@ class _ExperienceTimelineItem extends StatelessWidget {
                             Text(
                               title,
                               style: TextStyle(
-                                fontSize: 14.5,
-                                fontWeight: FontWeight.w700,
+                                fontFamily: KartType.titles,
+                                fontSize: KartType.cardTitle,
+                                fontWeight: FontWeight.w600,
                                 color: colors.onSurface,
                               ),
                             ),
@@ -948,7 +958,7 @@ class _ExperienceTimelineItem extends StatelessWidget {
                               Text(
                                 company,
                                 style: TextStyle(
-                                  fontSize: 13,
+                                  fontSize: KartType.secondary,
                                   fontWeight: FontWeight.w600,
                                   color: accentColor,
                                 ),
@@ -958,7 +968,7 @@ class _ExperienceTimelineItem extends StatelessWidget {
                             Text(
                               period,
                               style: TextStyle(
-                                fontSize: 11.5,
+                                fontSize: KartType.label,
                                 color: colors.onSurface.withValues(alpha: 0.45),
                               ),
                             ),
@@ -969,7 +979,7 @@ class _ExperienceTimelineItem extends StatelessWidget {
                                 maxLines: 3,
                                 accentColor: accentColor,
                                 style: TextStyle(
-                                  fontSize: 12,
+                                  fontSize: KartType.label,
                                   height: 1.4,
                                   color:
                                       colors.onSurface.withValues(alpha: 0.6),

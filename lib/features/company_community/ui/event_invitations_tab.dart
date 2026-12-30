@@ -17,6 +17,7 @@ import '../widgets/invitation_sheets.dart';
 import '../widgets/invitation_widgets.dart';
 import 'invitation_contacts_flow.dart';
 import 'invitation_sender.dart';
+import '../../../core/theme/kart_type.dart';
 
 /// Onglet « Invitations » d'un événement : compteurs, envoi au suivant,
 /// liste filtrable, ajout (à la main ou depuis les contacts), envoi par
@@ -439,7 +440,7 @@ class _EventInvitationsTabState extends State<EventInvitationsTab>
                           ? 'Aucun invité ne correspond'
                           : 'Aucun invité pour le moment',
                       style: TextStyle(
-                          fontWeight: FontWeight.w700, color: colors.onSurface),
+                          fontWeight: FontWeight.w600, color: colors.onSurface),
                     ),
                     if (!hasFilters) ...[
                       const SizedBox(height: 6),
@@ -481,7 +482,7 @@ class _EventInvitationsTabState extends State<EventInvitationsTab>
               'Le message des invitations se personnalise depuis le site, dans le détail de l\'événement.',
               textAlign: TextAlign.center,
               style: TextStyle(
-                  fontSize: 11.5,
+                  fontSize: KartType.label,
                   color: colors.onSurface.withValues(alpha: 0.45)),
             ),
           ],
@@ -502,7 +503,7 @@ class _EventInvitationsTabState extends State<EventInvitationsTab>
             const SizedBox(width: 10),
             Expanded(
                 child: Text(_staleError!,
-                    style: TextStyle(fontSize: 13, color: colors.onSurface))),
+                    style: TextStyle(fontSize: KartType.secondary, color: colors.onSurface))),
             TextButton(onPressed: _refresh, child: const Text('Réessayer')),
           ],
         ),
@@ -521,7 +522,7 @@ class _EventInvitationsTabState extends State<EventInvitationsTab>
       ),
       child: Text(
         'Cet événement est terminé : la liste reste consultable, mais plus aucune invitation ne peut être ajoutée ni envoyée.',
-        style: TextStyle(fontSize: 13, height: 1.35, color: colors.onSurface),
+        style: TextStyle(fontSize: KartType.secondary, height: 1.35, color: colors.onSurface),
       ),
     );
   }
@@ -576,7 +577,7 @@ class _EventInvitationsTabState extends State<EventInvitationsTab>
                 : const Icon(Icons.send_rounded, size: 18),
             label: Text('Envoyer au suivant ($_remaining)',
                 style:
-                    const TextStyle(fontWeight: FontWeight.w800, fontSize: 15)),
+                    const TextStyle(fontWeight: FontWeight.w600, fontSize: KartType.body)),
           ),
         ),
         const SizedBox(height: 6),
@@ -587,7 +588,7 @@ class _EventInvitationsTabState extends State<EventInvitationsTab>
                 ? 'Prochain : ${_next!.name}'
                 : 'Toutes les invitations ont été envoyées.',
             style: TextStyle(
-                fontSize: 12, color: colors.onSurface.withValues(alpha: 0.55)),
+                fontSize: KartType.label, color: colors.onSurface.withValues(alpha: 0.55)),
           ),
         ),
       ],

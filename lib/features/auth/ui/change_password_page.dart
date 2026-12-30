@@ -5,6 +5,7 @@ import '../../../core/ui/feedback/feedback_overlay.dart';
 import '../../../shared/widgets/auth_text_field.dart';
 import '../../../shared/widgets/auth_primary_button.dart';
 import '../../../shared/utils/status_bar_style.dart';
+import '../../../core/theme/kart_type.dart';
 
 /// Écran de changement de mot de passe volontaire, accessible depuis
 /// Profil > Réglages. Contrairement à [ForceChangePasswordPage], l'utilisateur
@@ -83,8 +84,9 @@ class _ChangePasswordPageState extends State<ChangePasswordPage> {
               Text(
                 'Changer le mot de passe',
                 style: TextStyle(
-                  fontSize: 28,
-                  fontWeight: FontWeight.w700,
+                  fontFamily: KartType.titles,
+                  fontSize: KartType.tabTitle,
+                  fontWeight: FontWeight.w600,
                   color: colors.onSurface,
                   letterSpacing: -0.5,
                 ),
@@ -92,7 +94,7 @@ class _ChangePasswordPageState extends State<ChangePasswordPage> {
               const SizedBox(height: 8),
               Text(
                 'Saisissez votre mot de passe actuel puis choisissez-en un nouveau.',
-                style: TextStyle(color: colors.onSurface.withValues(alpha: 0.6), fontSize: 15),
+                style: TextStyle(color: colors.onSurface.withValues(alpha: 0.6), fontSize: KartType.body),
               ),
               const SizedBox(height: 32),
               AuthTextField(

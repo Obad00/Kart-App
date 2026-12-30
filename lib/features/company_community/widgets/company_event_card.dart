@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../models/company_event_summary.dart';
+import '../../../core/theme/kart_type.dart';
 
 const _themeBlue = Color(0xFF3B82F6);
 
@@ -63,8 +64,8 @@ class CompanyEventCard extends StatelessWidget {
                     child: Text(
                       ended ? 'Terminé' : 'Actif',
                       style: TextStyle(
-                        fontSize: 10,
-                        fontWeight: FontWeight.w700,
+                        fontSize: KartType.smallest,
+                        fontWeight: FontWeight.w600,
                         color: ended ? Colors.grey.shade600 : _themeBlue,
                       ),
                     ),
@@ -74,7 +75,7 @@ class CompanyEventCard extends StatelessWidget {
                     Text(
                       _formatDate(event.startsAt),
                       style: TextStyle(
-                        fontSize: 11,
+                        fontSize: KartType.label,
                         fontWeight: FontWeight.w600,
                         color: colors.onSurface.withValues(alpha: 0.5),
                       ),
@@ -85,9 +86,9 @@ class CompanyEventCard extends StatelessWidget {
               Text(
                 event.name,
                 style: TextStyle(
-                  fontFamily: 'Syne',
-                  fontSize: 14,
-                  fontWeight: FontWeight.w800,
+                  fontFamily: KartType.titles,
+                  fontSize: KartType.cardTitle,
+                  fontWeight: FontWeight.w600,
                   color: colors.onSurface,
                   height: 1.15,
                 ),
@@ -99,7 +100,7 @@ class CompanyEventCard extends StatelessWidget {
                 Text(
                   event.location!,
                   style: TextStyle(
-                    fontSize: 11.5,
+                    fontSize: KartType.label,
                     color: colors.onSurface.withValues(alpha: 0.55),
                   ),
                   maxLines: 1,
@@ -115,7 +116,7 @@ class CompanyEventCard extends StatelessWidget {
                   Text(
                     '${event.participantsCount} inscrit${event.participantsCount > 1 ? 's' : ''}',
                     style: TextStyle(
-                      fontSize: 11,
+                      fontSize: KartType.label,
                       fontWeight: FontWeight.w600,
                       color: colors.onSurface.withValues(alpha: 0.6),
                     ),

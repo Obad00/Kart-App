@@ -6,6 +6,7 @@ import '../../../shared/widgets/auth_primary_button.dart';
 import '../../../shared/widgets/legal_consent_checkbox.dart';
 import '../providers/auth_provider.dart';
 import '../../../core/ui/feedback/feedback_overlay.dart';
+import '../../../core/theme/kart_type.dart';
 
 /// Affiché à la connexion quand /me renvoie consent_required : comptes
 /// créés avant la case, par l'admin ou la commande NFC, par Google/Apple,
@@ -59,9 +60,9 @@ class _ConsentPageState extends State<ConsentPage> {
                 Text(
                   'Avant de continuer',
                   style: TextStyle(
-                    fontFamily: 'Syne',
-                    fontSize: 26,
-                    fontWeight: FontWeight.w700,
+                    fontFamily: KartType.titles,
+                    fontSize: KartType.tabTitle,
+                    fontWeight: FontWeight.w600,
                     color: t.textPrimary,
                   ),
                 ),
@@ -69,7 +70,7 @@ class _ConsentPageState extends State<ConsentPage> {
                 Text(
                   'Pour utiliser KART, merci de lire et d\'accepter notre '
                   'politique de confidentialité et nos conditions d\'utilisation.',
-                  style: TextStyle(color: t.textSecondary, fontSize: 15, height: 1.5),
+                  style: TextStyle(color: t.textSecondary, fontSize: KartType.body, height: 1.5),
                 ),
                 const SizedBox(height: 28),
                 LegalConsentCheckbox(

@@ -6,6 +6,7 @@ import '../../../shared/widgets/auth_text_field.dart';
 import '../../../shared/widgets/auth_primary_button.dart';
 import '../../../shared/widgets/auth_outline_button.dart';
 import '../../../shared/widgets/legal_consent_checkbox.dart';
+import '../../../core/theme/kart_type.dart';
 
 class RegisterPage extends StatefulWidget {
   const RegisterPage({super.key});
@@ -231,7 +232,7 @@ class _RegisterPageState extends State<RegisterPage>
                               auth.error!,
                               style: TextStyle(
                                 color: Colors.red[isDark ? 300 : 700],
-                                fontSize: 14,
+                                fontSize: KartType.body,
                               ),
                             ),
                           ),
@@ -301,6 +302,7 @@ class _RegisterPageState extends State<RegisterPage>
         Text(
           'KART',
           style: TextStyle(
+ fontFamily: 'Syne',
             fontSize: 18,
             fontWeight: FontWeight.w700,
             letterSpacing: 3,
@@ -317,7 +319,6 @@ class _RegisterPageState extends State<RegisterPage>
     return Row(
       children: List.generate(3, (i) {
         final isActive = i <= _currentPage;
-        final isCurrent = i == _currentPage;
 
         return Expanded(
           child: AnimatedContainer(
@@ -329,14 +330,6 @@ class _RegisterPageState extends State<RegisterPage>
                   ? colors.onSurface
                   : colors.onSurface.withValues(alpha: 0.15),
               borderRadius: BorderRadius.circular(2),
-              boxShadow: isCurrent
-                  ? [
-                      BoxShadow(
-                        color: colors.onSurface.withValues(alpha: 0.3),
-                        blurRadius: 8,
-                      ),
-                    ]
-                  : [],
             ),
           ),
         );
@@ -355,14 +348,7 @@ class _RegisterPageState extends State<RegisterPage>
             width: 56,
             height: 56,
             decoration: BoxDecoration(
-              gradient: LinearGradient(
-                colors: [
-                  colors.onSurface.withValues(alpha: isDark ? 0.12 : 0.08),
-                  colors.onSurface.withValues(alpha: isDark ? 0.04 : 0.03),
-                ],
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-              ),
+              color: colors.onSurface.withValues(alpha: isDark ? 0.1 : 0.06),
               borderRadius: BorderRadius.circular(16),
             ),
             child: Icon(
@@ -382,8 +368,9 @@ class _RegisterPageState extends State<RegisterPage>
             _getStepTitle(),
             key: ValueKey('title$_currentPage'),
             style: TextStyle(
-              fontSize: 28,
-              fontWeight: FontWeight.w700,
+              fontFamily: KartType.titles,
+              fontSize: KartType.tabTitle,
+              fontWeight: FontWeight.w600,
               color: colors.onSurface,
               letterSpacing: -0.5,
             ),
@@ -400,7 +387,7 @@ class _RegisterPageState extends State<RegisterPage>
             key: ValueKey('sub$_currentPage'),
             style: TextStyle(
               color: colors.onSurface.withValues(alpha: 0.6),
-              fontSize: 15,
+              fontSize: KartType.body,
             ),
           ),
         ),
@@ -545,7 +532,7 @@ class _RegisterPageState extends State<RegisterPage>
           'Force du mot de passe : $label',
           style: TextStyle(
             color: color.withValues(alpha: 0.8),
-            fontSize: 12,
+            fontSize: KartType.label,
             fontWeight: FontWeight.w500,
           ),
         ),
@@ -592,7 +579,7 @@ class _RegisterPageState extends State<RegisterPage>
           'Déjà un compte ? ',
           style: TextStyle(
             color: colors.onSurface.withValues(alpha: 0.5),
-            fontSize: 15,
+            fontSize: KartType.body,
           ),
         ),
         GestureDetector(
@@ -609,9 +596,10 @@ class _RegisterPageState extends State<RegisterPage>
             child: Text(
               'Se connecter',
               style: TextStyle(
+                fontFamily: KartType.titles,
                 color: colors.onSurface,
                 fontWeight: FontWeight.w600,
-                fontSize: 15,
+                fontSize: KartType.cardTitle,
               ),
             ),
           ),

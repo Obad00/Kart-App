@@ -15,6 +15,7 @@ import '../models/public_card_settings.dart';
 import '../providers/public_card_settings_provider.dart';
 import '../public_card_styles.dart';
 import '../widgets/public_card_thumbnail.dart';
+import '../../../core/theme/kart_type.dart';
 
 /// Écran « Ma carte publique » (maquette 01) : présentation de la page
 /// `kart.business/card/{slug}` — disposition, thème, couleur d'accent,
@@ -146,10 +147,9 @@ class _Ui {
   final Color primary;
 
   TextStyle body(double size, Color color, {FontWeight weight = FontWeight.w400}) =>
-      TextStyle(fontFamily: 'Archivo', fontSize: size, color: color, fontWeight: weight, height: 1.25);
+      TextStyle(fontFamily: KartType.text, fontSize: size, color: color, fontWeight: weight, height: 1.25);
 
-  TextStyle title(double size) => TextStyle(
-      fontFamily: 'Syne', fontSize: size, color: strong, fontWeight: FontWeight.w700, height: 1.2);
+  TextStyle title(double size) => TextStyle(fontFamily: KartType.titles, fontSize: size, color: strong, fontWeight: FontWeight.w600, height: 1.2);
 }
 
 class _SettingsView extends StatelessWidget {

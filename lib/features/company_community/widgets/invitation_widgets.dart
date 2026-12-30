@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../../shared/widgets/glass_menu.dart';
 import '../models/event_invitation.dart';
 import '../utils/phone_display.dart';
+import '../../../core/theme/kart_type.dart';
 
 const _themeBlue = Color(0xFF3B82F6);
 const whatsappGreen = Color(0xFF25D366);
@@ -42,7 +43,7 @@ class InvitationStatusPill extends StatelessWidget {
       child: Text(
         status.label,
         style:
-            TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: color),
+            TextStyle(fontSize: KartType.label, fontWeight: FontWeight.w600, color: color),
       ),
     );
   }
@@ -76,9 +77,8 @@ class InvitationCountTile extends StatelessWidget {
           Text(
             '$value',
             style: TextStyle(
-                fontFamily: 'Syne',
-                fontSize: 20,
-                fontWeight: FontWeight.w800,
+                fontSize: KartType.sectionTitle,
+                fontWeight: FontWeight.w600,
                 color: color),
           ),
           const SizedBox(height: 2),
@@ -87,7 +87,7 @@ class InvitationCountTile extends StatelessWidget {
             child: Text(
               label,
               style: TextStyle(
-                  fontSize: 11,
+                  fontSize: KartType.label,
                   color: colors.onSurface.withValues(alpha: 0.55)),
             ),
           ),
@@ -148,8 +148,8 @@ class InvitationListTile extends StatelessWidget {
             child: Text(
               invitation.initials,
               style: const TextStyle(
-                  fontFamily: 'Syne',
-                  fontWeight: FontWeight.w800,
+                  fontFamily: KartType.titles,
+                  fontWeight: FontWeight.w600,
                   fontSize: 13,
                   color: _themeBlue),
             ),
@@ -164,16 +164,16 @@ class InvitationListTile extends StatelessWidget {
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
-                      fontFamily: 'Syne',
-                      fontSize: 14.5,
-                      fontWeight: FontWeight.w700,
+                      fontFamily: KartType.titles,
+                      fontSize: KartType.cardTitle,
+                      fontWeight: FontWeight.w600,
                       color: colors.onSurface),
                 ),
                 if (invitation.type == 'honneur')
                   Text('Invitation d’honneur',
                       style: TextStyle(
-                          fontSize: 11,
-                          fontWeight: FontWeight.w700,
+                          fontSize: KartType.label,
+                          fontWeight: FontWeight.w600,
                           color: Theme.of(context).brightness == Brightness.dark
                               ? Colors.amber.shade200
                               : Colors.amber.shade900)),
@@ -184,7 +184,7 @@ class InvitationListTile extends StatelessWidget {
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
-                        fontSize: 12,
+                        fontSize: KartType.label,
                         color: colors.onSurface.withValues(alpha: 0.55)),
                   ),
                 ],
@@ -200,7 +200,7 @@ class InvitationListTile extends StatelessWidget {
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: TextStyle(
-                              fontSize: 11,
+                              fontSize: KartType.label,
                               color: colors.onSurface.withValues(alpha: 0.5)),
                         ),
                       ),
@@ -287,8 +287,8 @@ class _SendChip extends StatelessWidget {
               Text(
                 label,
                 style: TextStyle(
-                  fontSize: 12,
-                  fontWeight: FontWeight.w800,
+                  fontSize: KartType.label,
+                  fontWeight: FontWeight.w600,
                   color: filled ? const Color(0xFF072E16) : outlineText,
                 ),
               ),
@@ -395,7 +395,7 @@ class InvitationPrimaryButton extends StatelessWidget {
             : Text(label,
                 textAlign: TextAlign.center,
                 style:
-                    const TextStyle(fontWeight: FontWeight.w700, fontSize: 15)),
+                    const TextStyle(fontWeight: FontWeight.w600, fontSize: KartType.body)),
       ),
     );
   }
@@ -435,7 +435,7 @@ class InvitationOutlineButton extends StatelessWidget {
               child: Text(label,
                   textAlign: TextAlign.center,
                   style: const TextStyle(
-                      fontWeight: FontWeight.w700, fontSize: 14)),
+                      fontWeight: FontWeight.w600, fontSize: KartType.body)),
             ),
           ],
         ),

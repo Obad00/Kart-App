@@ -17,6 +17,7 @@ import '../models/event_space_models.dart';
 import '../services/event_space_service.dart';
 import '../widgets/report_sheet.dart';
 import 'event_visibility_sheet.dart';
+import '../../../core/theme/kart_type.dart';
 
 /// Participants d'un événement : règle réciproque appliquée par le serveur
 /// (seuls les participants visibles se voient ; l'organisateur voit tout le
@@ -142,17 +143,17 @@ class _EventParticipantsPageState extends State<EventParticipantsPage> {
               children: [
                 Center(child: _Avatar(person: person, radius: 36)),
                 const SizedBox(height: 12),
-                Text(person.name, textAlign: TextAlign.center, style: TextStyle(fontSize: 20, fontWeight: FontWeight.w700, color: tokens.textPrimary)),
+                Text(person.name, textAlign: TextAlign.center, style: TextStyle(fontFamily: KartType.titles, fontSize: KartType.sectionTitle, fontWeight: FontWeight.w600, color: tokens.textPrimary)),
                 if (person.subtitle.isNotEmpty)
                   Text(person.subtitle, textAlign: TextAlign.center, style: TextStyle(color: tokens.textSecondary)),
                 if (person.category != null)
-                  Text(person.category!, textAlign: TextAlign.center, style: TextStyle(color: tokens.textSecondary, fontSize: 12)),
+                  Text(person.category!, textAlign: TextAlign.center, style: TextStyle(color: tokens.textSecondary, fontSize: KartType.label)),
                 if (_last?.teamView == true && person.networkingVisible != null) ...[
                   const SizedBox(height: 6),
                   Text(
                     [person.networkingVisible! ? 'Visible pour le networking' : 'Non visible des autres participants', if (person.entrySourceLabel != null) person.entrySourceLabel!].join(' · '),
                     textAlign: TextAlign.center,
-                    style: TextStyle(color: tokens.textSecondary, fontSize: 12),
+                    style: TextStyle(color: tokens.textSecondary, fontSize: KartType.label),
                   ),
                 ],
                 const SizedBox(height: 12),
@@ -280,7 +281,7 @@ class _EventParticipantsPageState extends State<EventParticipantsPage> {
                     : _people.isEmpty
                         ? "Aucun participant visible pour l'instant."
                         : 'Participants qui ont activé leur visibilité.',
-                style: TextStyle(fontSize: 12, color: tokens.textSecondary),
+                style: TextStyle(fontSize: KartType.label, color: tokens.textSecondary),
               ),
             );
           }
@@ -292,8 +293,8 @@ class _EventParticipantsPageState extends State<EventParticipantsPage> {
             contentPadding: const EdgeInsets.symmetric(vertical: 2),
             leading: _Avatar(person: person, radius: 22),
             // Même taille et même graisse que dans « Mes demandes ».
-            title: Text(person.name, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 14.5, fontWeight: FontWeight.w700, color: tokens.textPrimary)),
-            subtitle: person.subtitle.isEmpty ? null : Text(person.subtitle, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 12, color: tokens.textSecondary)),
+            title: Text(person.name, maxLines: 2, overflow: TextOverflow.ellipsis, style: TextStyle(fontFamily: KartType.titles, fontSize: KartType.cardTitle, fontWeight: FontWeight.w600, color: tokens.textPrimary)),
+            subtitle: person.subtitle.isEmpty ? null : Text(person.subtitle, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: KartType.label, color: tokens.textSecondary)),
             trailing: ListenableBuilder(
               listenable: ConnectionStore.instance,
               builder: (_, __) => ConnectionStore.instance.linkOf(person.id, fallback: person.connectionStatus).status == ConnectionStatus.contact
@@ -364,7 +365,7 @@ class _Avatar extends StatelessWidget {
     final fallback = CircleAvatar(
       radius: radius,
       backgroundColor: tokens.activeBlueBackground,
-      child: Text(initial, style: TextStyle(color: tokens.activeBlue, fontWeight: FontWeight.w800)),
+      child: Text(initial, style: TextStyle(color: tokens.activeBlue, fontWeight: FontWeight.w600)),
     );
     if (person.avatar == null) return fallback;
     return ClipOval(

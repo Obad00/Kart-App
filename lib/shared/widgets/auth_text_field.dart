@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import '../../core/theme/kart_type.dart';
+import 'touch_target.dart';
 
 class AuthTextField extends StatefulWidget {
   final String label;
@@ -133,7 +135,8 @@ class _AuthTextFieldState extends State<AuthTextField>
             AnimatedDefaultTextStyle(
               duration: const Duration(milliseconds: 200),
               style: TextStyle(
-                fontSize: isFocused || hasText ? 12 : 14,
+                fontFamily: KartType.text,
+                fontSize: isFocused || hasText ? KartType.label : KartType.body,
                 color: isFocused ? primaryColor : hintColor,
                 fontWeight: isFocused ? FontWeight.w600 : FontWeight.w500,
                 letterSpacing: 0.5,
@@ -153,15 +156,6 @@ class _AuthTextFieldState extends State<AuthTextField>
                       : borderColor,
                   width: isFocused ? 1.5 : 1,
                 ),
-                boxShadow: isFocused
-                    ? [
-                        BoxShadow(
-                          color: primaryColor.withValues(alpha: 0.1),
-                          blurRadius: 20,
-                          offset: const Offset(0, 4),
-                        ),
-                      ]
-                    : [],
               ),
               child: TextField(
                 controller: widget.controller,
@@ -183,7 +177,7 @@ class _AuthTextFieldState extends State<AuthTextField>
                 },
                 style: TextStyle(
                   color: textColor,
-                  fontSize: 16,
+                  fontSize: KartType.body,
                   fontWeight: FontWeight.w500,
                   letterSpacing: 0.3,
                 ),
@@ -195,7 +189,7 @@ class _AuthTextFieldState extends State<AuthTextField>
                     color: hintColor,
                     fontWeight: FontWeight.w400,
                   ),
-                  counterStyle: TextStyle(color: hintColor, fontSize: 11),
+                  counterStyle: TextStyle(color: hintColor, fontSize: KartType.label),
                   contentPadding: const EdgeInsets.symmetric(
                     horizontal: 18,
                     vertical: 18,
@@ -226,7 +220,7 @@ class _AuthTextFieldState extends State<AuthTextField>
                   widget.errorText!,
                   style: TextStyle(
                     color: Colors.red[isDark ? 300 : 600],
-                    fontSize: 12,
+                    fontSize: KartType.label,
                     fontWeight: FontWeight.w500,
                   ),
                 ),
@@ -279,8 +273,9 @@ class _AuthTextFieldState extends State<AuthTextField>
           ),
         if (widget.obscureText)
           Padding(
-            padding: const EdgeInsets.only(right: 8),
-            child: GestureDetector(
+            padding: const EdgeInsets.only(right: 4),
+            child: TouchTarget(
+              label: _obscure ? 'Afficher le mot de passe' : 'Masquer le mot de passe',
               onTap: () => setState(() => _obscure = !_obscure),
               child: AnimatedSwitcher(
                 duration: const Duration(milliseconds: 200),

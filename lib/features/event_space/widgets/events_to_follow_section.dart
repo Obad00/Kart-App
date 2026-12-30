@@ -10,6 +10,7 @@ import '../services/event_space_service.dart';
 import '../ui/event_space_page.dart';
 import '../ui/my_events_page.dart';
 import '../utils/event_space_logic.dart';
+import '../../../core/theme/kart_type.dart';
 
 /// Explorer, « Événements » : événements publiés et non bloqués pour tous
 /// les comptes (ceux de sa propre entreprise compris, « Votre événement »),
@@ -196,11 +197,11 @@ class SpaceEventCard extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(event.name, maxLines: 2, overflow: TextOverflow.ellipsis, style: TextStyle(fontWeight: FontWeight.w800, color: tokens.textPrimary)),
+                      Text(event.name, maxLines: 2, overflow: TextOverflow.ellipsis, style: TextStyle(fontWeight: FontWeight.w600, color: tokens.textPrimary)),
                       const Spacer(),
-                      Text(eventDatesLabel(event.startsAtDate, event.endsAt), maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 12, color: tokens.textSecondary)),
+                      Text(eventDatesLabel(event.startsAtDate, event.endsAt), maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: KartType.label, color: tokens.textSecondary)),
                       if (event.place != null)
-                        Text(event.place!, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 12, color: tokens.textSecondary)),
+                        Text(event.place!, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: KartType.label, color: tokens.textSecondary)),
                     ],
                   ),
                 ),
@@ -225,6 +226,6 @@ class EventTag extends StatelessWidget {
   Widget build(BuildContext context) => Container(
         padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
         decoration: BoxDecoration(color: background, borderRadius: BorderRadius.circular(10)),
-        child: Text(label, style: TextStyle(color: foreground, fontSize: 11, fontWeight: FontWeight.w800)),
+        child: Text(label, style: TextStyle(color: foreground, fontSize: KartType.label, fontWeight: FontWeight.w600)),
       );
 }

@@ -5,6 +5,7 @@ import 'package:mobile_scanner/mobile_scanner.dart';
 import '../../../core/ui/feedback/feedback_overlay.dart';
 import '../../../shared/services/card_service.dart';
 import '../../scan/services/event_checkin_service.dart';
+import '../../../core/theme/kart_type.dart';
 
 /// Scan des cartes personnelles des participants par un collaborateur de
 /// l'entreprise (icône visible uniquement pour eux sur
@@ -213,8 +214,8 @@ class _EventParticipantScanPageState extends State<EventParticipantScanPage> {
             Text(
               label,
               style: TextStyle(
-                fontSize: 12.5,
-                fontWeight: FontWeight.w700,
+                fontSize: KartType.secondary,
+                fontWeight: FontWeight.w600,
                 color: selectedFg,
               ),
             ),
@@ -355,9 +356,9 @@ class _EventParticipantScanPageState extends State<EventParticipantScanPage> {
                   textAlign: TextAlign.center,
                   style: TextStyle(
                     color: overlayColor,
-                    fontFamily: 'Syne',
-                    fontSize: 17,
-                    fontWeight: FontWeight.w800,
+                    fontFamily: KartType.titles,
+                    fontSize: KartType.sectionTitle,
+                    fontWeight: FontWeight.w600,
                   ),
                 ),
                 const SizedBox(height: 6),
@@ -368,7 +369,7 @@ class _EventParticipantScanPageState extends State<EventParticipantScanPage> {
                   textAlign: TextAlign.center,
                   style: TextStyle(
                     color: overlayColor.withValues(alpha: 0.75),
-                    fontSize: 13.5,
+                    fontSize: KartType.body,
                   ),
                 ),
               ],
