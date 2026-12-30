@@ -112,7 +112,7 @@ class _EmailVerificationBannerState extends State<EmailVerificationBanner> {
                       _notice ?? user.email,
                       style: TextStyle(
                         fontSize: KartType.label,
-                        color: colors.onSurface.withValues(alpha: 0.55),
+                        color: colors.onSurface.withValues(alpha: 0.65),
                         fontWeight: FontWeight.w500,
                       ),
                     ),

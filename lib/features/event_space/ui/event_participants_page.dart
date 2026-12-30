@@ -360,12 +360,11 @@ class _Avatar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final tokens = KartTokens.of(context);
     final initial = person.name.isEmpty ? '?' : person.name[0].toUpperCase();
     final fallback = CircleAvatar(
       radius: radius,
-      backgroundColor: tokens.activeBlueBackground,
-      child: Text(initial, style: TextStyle(color: tokens.activeBlue, fontWeight: FontWeight.w600)),
+      backgroundColor: KartTokens.initialsBackground(context),
+      child: Text(initial, style: TextStyle(color: Colors.white, fontWeight: FontWeight.w600)),
     );
     if (person.avatar == null) return fallback;
     return ClipOval(

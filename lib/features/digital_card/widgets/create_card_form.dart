@@ -328,7 +328,7 @@ class _CreateCardFormState extends State<CreateCardForm> {
                 Text(
                   'Remplissez vos informations professionnelles',
                   style: TextStyle(
-                    color: colors.onSurface.withValues(alpha: 0.5),
+                    color: colors.onSurface.withValues(alpha: 0.65),
                     fontSize: KartType.body,
                   ),
                 ),
@@ -595,7 +595,7 @@ class _CreateCardFormState extends State<CreateCardForm> {
                   fontWeight: FontWeight.w600,
                   color: selected
                       ? const Color(0xFF3B82F6)
-                      : colors.onSurface.withValues(alpha: 0.6),
+                      : colors.onSurface.withValues(alpha: 0.65),
                 ),
               ),
             ),
@@ -670,7 +670,7 @@ class _CreateCardFormState extends State<CreateCardForm> {
                   Text(
                     subtitle,
                     style: TextStyle(
-                      color: colors.onSurface.withValues(alpha: 0.5),
+                      color: colors.onSurface.withValues(alpha: 0.65),
                       fontSize: KartType.label,
                     ),
                   ),

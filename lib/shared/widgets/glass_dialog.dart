@@ -4,6 +4,7 @@ import '../../core/theme/app_theme.dart';
 import 'auth_text_field.dart';
 import 'glass_sheet.dart';
 import '../../core/theme/kart_type.dart';
+import '../../core/theme/kart_tokens.dart';
 
 /// Popup en verre dépoli — remplace les AlertDialog/Dialog à fond plat
 /// disséminés dans l'app (suppression, déconnexion, erreurs...), pour la
@@ -82,7 +83,7 @@ class GlassDialog extends StatelessWidget {
                     child: Text(
                       cancelLabel,
                       style: TextStyle(
-                        color: dialogColors.onSurface.withValues(alpha: 0.6),
+                        color: dialogColors.onSurface.withValues(alpha: 0.65),
                         fontWeight: FontWeight.w600,
                       ),
                     ),
@@ -93,7 +94,7 @@ class GlassDialog extends StatelessWidget {
                     child: Text(
                       confirmLabel,
                       style: TextStyle(
-                        color: isDestructive ? Colors.redAccent : dialogColors.primary,
+                        color: KartTokens.textColor(context, isDestructive ? Colors.redAccent : dialogColors.primary),
                         fontWeight: FontWeight.w600,
                       ),
                     ),
@@ -153,7 +154,7 @@ class GlassDialog extends StatelessWidget {
                   child: Text(
                     buttonLabel,
                     style: TextStyle(
-                      color: dialogColors.primary,
+                      color: KartTokens.textColor(context, dialogColors.primary),
                       fontWeight: FontWeight.w600,
                     ),
                   ),
@@ -268,13 +269,13 @@ class _GlassInputDialogState extends State<_GlassInputDialog> {
             children: [
               TextButton(
                 onPressed: () => Navigator.pop(context),
-                child: Text(widget.cancelLabel, style: TextStyle(color: colors.onSurface.withValues(alpha: 0.6), fontWeight: FontWeight.w600)),
+                child: Text(widget.cancelLabel, style: TextStyle(color: colors.onSurface.withValues(alpha: 0.65), fontWeight: FontWeight.w600)),
               ),
               const SizedBox(width: 8),
               TextButton(
                 key: const Key('glass-input-confirm'),
                 onPressed: () => Navigator.pop(context, _controller.text.trim()),
-                child: Text(widget.confirmLabel, style: TextStyle(color: colors.primary, fontWeight: FontWeight.w600)),
+                child: Text(widget.confirmLabel, style: TextStyle(color: KartTokens.textColor(context, colors.primary), fontWeight: FontWeight.w600)),
               ),
             ],
           ),

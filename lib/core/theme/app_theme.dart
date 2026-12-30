@@ -26,7 +26,7 @@ class AppTheme {
   static final Color _lightSurface = KartTokens.light.pageBackground;
   static const Color _lightCardBg = Color(0xFFFFFFFF);
   static const Color _lightTextPrimary = Color(0xFF1A1A2E);
-  static const Color _lightTextSecondary = Color(0xFF6B7280);
+  static const Color _lightTextSecondary = Color(0xFF5B6270);
   static const Color _accentBlue = Color(0xFF3B82F6);
   static const Color _outlineLight = Color(0xFFE5E7EB);
 

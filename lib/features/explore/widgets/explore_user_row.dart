@@ -45,9 +45,9 @@ class ExploreUserRow extends StatelessWidget {
     );
   }
 
-  Widget _avatarFallback() {
+  Widget _avatarFallback(BuildContext context) {
     return Container(
-      color: KartTokens.night,
+      color: KartTokens.initialsBackground(context),
       child: Center(
         child: Text(
           getInitials(user.name),
@@ -84,10 +84,10 @@ class ExploreUserRow extends StatelessWidget {
                     fit: BoxFit.cover,
                     filterQuality: FilterQuality.high,
                     fadeInDuration: const Duration(milliseconds: 200),
-                    placeholder: (context, url) => _avatarFallback(),
-                    errorWidget: (context, url, error) => _avatarFallback(),
+                    placeholder: (context, url) => _avatarFallback(context),
+                    errorWidget: (context, url, error) => _avatarFallback(context),
                   )
-                : _avatarFallback(),
+                : _avatarFallback(context),
           ),
         ),
         const SizedBox(width: 12),
@@ -138,7 +138,7 @@ class ExploreUserRow extends StatelessWidget {
                   company,
                   style: TextStyle(
                     fontSize: KartType.label,
-                    color: colors.onSurface.withValues(alpha: 0.55),
+                    color: colors.onSurface.withValues(alpha: 0.65),
                   ),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,

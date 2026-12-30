@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 
 import '../../../core/theme/kart_tokens.dart';
-import '../../../core/theme/kart_type.dart';
 import '../../../shared/widgets/glass_dialog.dart';
 import '../../../shared/widgets/glass_menu.dart';
 import '../../../shared/widgets/touch_target.dart';
@@ -12,15 +11,13 @@ import 'connect_action_button.dart';
 /// Mise en relation dans la page d'une communauté. Même état et mêmes
 /// messages que [ConnectActionButton], dessinés en aplats.
 ///
-/// Rond (posé sur la photo) : plus, horloge, enveloppe ou coche.
-/// Avec [showLabel] : « Se connecter » en toutes lettres, ou l'état.
+/// Rond posé sur la photo : plus, horloge, enveloppe ou coche.
 class MemberConnectButton extends StatelessWidget {
   static const double _round = 36;
 
   final ExploreUser user;
-  final bool showLabel;
 
-  const MemberConnectButton({super.key, required this.user, this.showLabel = false});
+  const MemberConnectButton({super.key, required this.user});
 
   @override
   Widget build(BuildContext context) => ListenableBuilder(
@@ -40,16 +37,16 @@ class MemberConnectButton extends StatelessWidget {
         return TouchTarget(
           label: 'Se connecter avec ${user.name}',
           onTap: busy ? null : () => sendConnectionRequest(context, userId: user.id, userName: user.name),
-          child: _face(context, Icons.add_rounded, 'Se connecter', busy: busy, filled: true),
+          child: _face(context, Icons.add_rounded, busy: busy, filled: true),
         );
       case ConnectionStatus.pendingSent:
         return TouchTarget(
           label: 'Demande envoyée à ${user.name}, annuler',
           onTap: busy || requestId == null ? null : () => _confirmCancel(context, requestId),
-          child: _face(context, Icons.schedule_rounded, 'En attente', busy: busy),
+          child: _face(context, Icons.schedule_rounded, busy: busy),
         );
       case ConnectionStatus.pendingReceived:
-        final face = _face(context, Icons.mail_rounded, 'Répondre', busy: busy, filled: true);
+        final face = _face(context, Icons.mail_rounded, busy: busy, filled: true);
         if (busy || requestId == null) return ConstrainedBox(constraints: _touch, child: Center(widthFactor: 1, heightFactor: 1, child: face));
         return Semantics(
           button: true,
@@ -78,7 +75,7 @@ class MemberConnectButton extends StatelessWidget {
             child: Center(
               widthFactor: 1,
               heightFactor: 1,
-              child: _face(context, Icons.check_rounded, 'Contact', state: true),
+              child: _face(context, Icons.check_rounded, state: true),
             ),
           ),
         );
@@ -100,36 +97,10 @@ class MemberConnectButton extends StatelessWidget {
     }
   }
 
-  /// [filled] : action, en bleu. Sinon un état ; [state] : sans fond en liste.
-  Widget _face(BuildContext context, IconData icon, String text,
+  /// [filled] : action, en bleu. Sinon un état, sur blanc.
+  Widget _face(BuildContext context, IconData icon,
       {bool busy = false, bool filled = false, bool state = false}) {
     final tokens = KartTokens.of(context);
-    if (showLabel) {
-      final color = filled ? tokens.onActiveBlue : tokens.textSecondary;
-      return ExcludeSemantics(
-        child: Container(
-          constraints: const BoxConstraints(minHeight: 34),
-          padding: EdgeInsets.symmetric(horizontal: state ? 0 : 14, vertical: 7),
-          decoration: BoxDecoration(
-            color: filled ? tokens.activeBlue : (state ? null : Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.08)),
-            borderRadius: BorderRadius.circular(999),
-          ),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              if (busy)
-                SizedBox.square(dimension: 14, child: CircularProgressIndicator(strokeWidth: 2, color: color))
-              else ...[
-                if (!filled) ...[Icon(icon, size: 16, color: color), const SizedBox(width: 5)],
-                Text(text,
-                    maxLines: 1,
-                    style: TextStyle(fontSize: KartType.secondary, fontWeight: KartType.bold, color: color)),
-              ],
-            ],
-          ),
-        ),
-      );
-    }
     // Liseré blanc : le rond bleu se détache aussi d'un fond bleu.
     final color = filled ? Colors.white : (state ? tokens.activeBlue : KartTokens.night);
     return Container(

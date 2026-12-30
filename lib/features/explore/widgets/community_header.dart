@@ -77,9 +77,9 @@ class CommunityHeader extends StatelessWidget {
   }
 
   Widget _people(Community community) {
-    final photos = members.where((m) => m.avatar?.isNotEmpty == true).take(5).toList();
+    final photos = members.where((m) => m.avatar?.isNotEmpty == true).take(community.isJoined ? 4 : 5).toList();
     const size = 36.0;
-    const step = 26.0;
+    const step = 22.0;
     final count = community.membersCount;
     return Row(
       mainAxisSize: MainAxisSize.min,
@@ -110,10 +110,12 @@ class CommunityHeader extends StatelessWidget {
               ]),
             ),
           ),
-          const SizedBox(width: 10),
+          const SizedBox(width: 8),
         ],
-        Text('$count ${count > 1 ? 'membres' : 'membre'}',
+        Flexible(
+          child: Text('$count ${count > 1 ? 'membres' : 'membre'}${community.isJoined && count > 1 ? ', dont vous' : ''}',
             style: const TextStyle(fontSize: KartType.body, fontWeight: KartType.bold, color: Colors.white)),
+        ),
       ],
     );
   }

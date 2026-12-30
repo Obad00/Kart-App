@@ -246,7 +246,7 @@ class _EmailVerificationPageState extends State<EmailVerificationPage> {
                       ? (widget.blocking ? 'Création de votre carte digitale...' : '')
                       : 'Saisissez le code à 6 chiffres envoyé à\n$email\n\nVous pouvez aussi ouvrir le lien du même email.',
                   textAlign: TextAlign.center,
-                  style: TextStyle(color: colors.onSurface.withValues(alpha: 0.6), fontSize: KartType.body, height: 1.45),
+                  style: TextStyle(color: colors.onSurface.withValues(alpha: 0.65), fontSize: KartType.body, height: 1.45),
                 ),
                 if (!_proceeding) ...[
                   const SizedBox(height: 28),
@@ -285,7 +285,7 @@ class _EmailVerificationPageState extends State<EmailVerificationPage> {
                           : 'Renvoyer le code',
                       style: TextStyle(
                         color: _resendCooldown > 0
-                            ? colors.onSurface.withValues(alpha: 0.35)
+                            ? colors.onSurface.withValues(alpha: 0.65)
                             : colors.onSurface.withValues(alpha: 0.8),
                         fontWeight: FontWeight.w600,
                         fontSize: KartType.body,
@@ -296,7 +296,7 @@ class _EmailVerificationPageState extends State<EmailVerificationPage> {
                     onPressed: () => _changeEmail(auth),
                     child: Text(
                       'Ce n\'est pas la bonne adresse ? La corriger',
-                      style: TextStyle(color: colors.onSurface.withValues(alpha: 0.55), fontSize: KartType.secondary),
+                      style: TextStyle(color: colors.onSurface.withValues(alpha: 0.65), fontSize: KartType.secondary),
                     ),
                   ),
                   if (widget.blocking)
@@ -308,7 +308,7 @@ class _EmailVerificationPageState extends State<EmailVerificationPage> {
                       },
                       child: Text(
                         'Se déconnecter',
-                        style: TextStyle(color: colors.onSurface.withValues(alpha: 0.4), fontSize: KartType.secondary),
+                        style: TextStyle(color: colors.onSurface.withValues(alpha: 0.65), fontSize: KartType.secondary),
                       ),
                     ),
                 ],

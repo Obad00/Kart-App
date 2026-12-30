@@ -277,18 +277,21 @@ class _SparseProfileViewState extends State<SparseProfileView> {
 class RoundWhiteButton extends StatelessWidget {
   final Widget child;
 
-  const RoundWhiteButton({super.key, required this.child});
+  final Color color;
+  final Color iconColor;
+
+  const RoundWhiteButton({super.key, required this.child, this.color = Colors.white, this.iconColor = KartTokens.night});
 
   @override
   Widget build(BuildContext context) => SizedBox.square(
         dimension: 44,
         child: Material(
-          color: Colors.white,
+          color: color,
           shape: const CircleBorder(),
           clipBehavior: Clip.antiAlias,
           elevation: 1,
           shadowColor: Colors.black26,
-          child: IconTheme.merge(data: const IconThemeData(color: KartTokens.night), child: child),
+          child: IconTheme.merge(data: IconThemeData(color: iconColor), child: child),
         ),
       );
 }

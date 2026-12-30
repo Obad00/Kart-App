@@ -250,7 +250,7 @@ class _SkillEditorSheetState extends State<SkillEditorSheet> {
                       style: TextStyle(
                         fontSize: KartType.label,
                         fontWeight: FontWeight.w600,
-                        color: colors.onSurface.withValues(alpha: 0.5),
+                        color: colors.onSurface.withValues(alpha: 0.65),
                       ),
                     ),
                     const SizedBox(height: 10),
@@ -259,7 +259,7 @@ class _SkillEditorSheetState extends State<SkillEditorSheet> {
                         'Aucune compétence sélectionnée pour le moment',
                         style: TextStyle(
                           fontSize: KartType.secondary,
-                          color: colors.onSurface.withValues(alpha: 0.4),
+                          color: colors.onSurface.withValues(alpha: 0.65),
                         ),
                       )
                     else
@@ -323,7 +323,7 @@ class _SkillEditorSheetState extends State<SkillEditorSheet> {
                 style: TextStyle(
                   fontSize: KartType.label,
                   fontWeight: FontWeight.w600,
-                  color: colors.onSurface.withValues(alpha: 0.5),
+                  color: colors.onSurface.withValues(alpha: 0.65),
                 ),
               ),
               const SizedBox(height: 8),
@@ -454,7 +454,7 @@ Future<String?> _pickLevel(BuildContext context) {
                                   style: TextStyle(
                                     fontSize: KartType.label,
                                     color:
-                                        colors.onSurface.withValues(alpha: 0.5),
+                                        colors.onSurface.withValues(alpha: 0.65),
                                   ),
                                 ),
                               ],

@@ -36,7 +36,7 @@ class CompaniesDiscoverPage extends StatelessWidget {
                       child: Text(
                         'Aucune entreprise à découvrir pour le moment',
                         style: TextStyle(
-                          color: colors.onSurface.withValues(alpha: 0.5),
+                          color: colors.onSurface.withValues(alpha: 0.65),
                         ),
                       ),
                     ),

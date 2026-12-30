@@ -745,7 +745,7 @@ class _ProfilePageState extends State<ProfilePage>
               fontSize: KartType.smallest,
               fontWeight: FontWeight.w600,
               letterSpacing: 0.2,
-              color: colors.onSurface.withValues(alpha: 0.45),
+              color: colors.onSurface.withValues(alpha: 0.65),
             ),
             // Sur les écrans étroits (iPhone mini/SE), 3 colonnes dans la
             // largeur de carte ne laissent qu'une soixantaine de pixels par
@@ -902,7 +902,7 @@ class _ProfilePageState extends State<ProfilePage>
               'Ajoutez vos diplômes, attestations ou certificats pour renforcer votre profil.',
               style: TextStyle(
                 fontSize: KartType.secondary,
-                color: colors.onSurface.withValues(alpha: 0.5),
+                color: colors.onSurface.withValues(alpha: 0.65),
               ),
             ),
           )
@@ -1060,7 +1060,7 @@ class _ProfilePageState extends State<ProfilePage>
                       label,
                       style: TextStyle(
                         fontSize: KartType.label,
-                        color: colors.onSurface.withValues(alpha: 0.5),
+                        color: colors.onSurface.withValues(alpha: 0.65),
                         fontWeight: FontWeight.w500,
                         letterSpacing: 0.3,
                       ),
@@ -1119,7 +1119,7 @@ class _ProfilePageState extends State<ProfilePage>
                   'Couleur et logo',
                   style: TextStyle(
                     fontSize: KartType.label,
-                    color: colors.onSurface.withValues(alpha: 0.5),
+                    color: colors.onSurface.withValues(alpha: 0.65),
                     fontWeight: FontWeight.w500,
                   ),
                 ),
@@ -1212,7 +1212,7 @@ class _ProfilePageState extends State<ProfilePage>
           _appVersion.isNotEmpty ? 'KART v$_appVersion' : 'KART',
           style: TextStyle(
             fontSize: KartType.label,
-            color: colors.onSurface.withValues(alpha: 0.3),
+            color: colors.onSurface.withValues(alpha: 0.65),
             fontWeight: FontWeight.w500,
             letterSpacing: 1,
           ),
@@ -1284,7 +1284,7 @@ class _ProfilePageState extends State<ProfilePage>
                   color: Theme.of(context)
                       .colorScheme
                       .onSurface
-                      .withValues(alpha: 0.5),
+                      .withValues(alpha: 0.65),
                   letterSpacing: 1,
                 ),
               ),
@@ -1304,7 +1304,7 @@ class _ProfilePageState extends State<ProfilePage>
                   color: Theme.of(context)
                       .colorScheme
                       .onSurface
-                      .withValues(alpha: 0.5),
+                      .withValues(alpha: 0.65),
                   letterSpacing: 1,
                 ),
               ),
@@ -1402,7 +1402,7 @@ class _ProfilePageState extends State<ProfilePage>
                   color: Theme.of(context)
                       .colorScheme
                       .onSurface
-                      .withValues(alpha: 0.5),
+                      .withValues(alpha: 0.65),
                   letterSpacing: 1,
                 ),
               ),
@@ -1589,7 +1589,7 @@ class _ProfilePageState extends State<ProfilePage>
                           color: Theme.of(context)
                               .colorScheme
                               .onSurface
-                              .withValues(alpha: 0.5),
+                              .withValues(alpha: 0.65),
                         ),
                       ),
                     ],

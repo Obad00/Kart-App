@@ -10,6 +10,7 @@ import '../providers/candidate_skills_provider.dart';
 import '../ui/completion_form_page.dart';
 import 'package:provider/provider.dart';
 import '../../../core/theme/kart_type.dart';
+import '../../../core/theme/kart_tokens.dart';
 
 /// Carte « Complétez votre profil » (Profil) : le score du serveur
 /// (ProfileScoreService, la même source que l'admin et l'Explorer) et
@@ -122,7 +123,7 @@ class CompletionBanner extends StatelessWidget {
                         '${percent.toInt()}% complété',
                         style: TextStyle(
                           fontSize: KartType.label,
-                          color: colors.onSurface.withValues(alpha: 0.5),
+                          color: colors.onSurface.withValues(alpha: 0.65),
                           fontWeight: FontWeight.w500,
                         ),
                       ),
@@ -161,7 +162,7 @@ class CompletionBanner extends StatelessWidget {
                   ),
                   Text(
                     '+${next.weight} %',
-                    style: const TextStyle(fontSize: KartType.secondary, fontWeight: FontWeight.w600, color: accentColor),
+                    style: TextStyle(fontSize: KartType.secondary, fontWeight: FontWeight.w600, color: KartTokens.textColor(context, accentColor)),
                   ),
                 ],
               ),
@@ -188,7 +189,7 @@ class CompletionBanner extends StatelessWidget {
                             style: TextStyle(
                               fontSize: KartType.label,
                               fontWeight: FontWeight.w500,
-                              color: colors.onSurface.withValues(alpha: 0.6),
+                              color: colors.onSurface.withValues(alpha: 0.65),
                             ),
                           ),
                         ))
@@ -380,21 +381,21 @@ class CompletionBanner extends StatelessWidget {
                 runSpacing: 8,
                 children: [
                   if (model.experiences.isNotEmpty)
-                    _buildBadge(
+                    _buildBadge(context, 
                       colors,
                       Icons.work_outline,
                       '${model.experiences.length} exp.',
                       blueColor,
                     ),
                   if (model.educations.isNotEmpty)
-                    _buildBadge(
+                    _buildBadge(context, 
                       colors,
                       Icons.school_outlined,
                       '${model.educations.length} formation${model.educations.length > 1 ? 's' : ''}',
                       const Color(0xFF8B5CF6),
                     ),
                   if (skillsCount > 0)
-                    _buildBadge(
+                    _buildBadge(context, 
                       colors,
                       Icons.psychology_outlined,
                       '$skillsCount compétence${skillsCount > 1 ? 's' : ''}',
@@ -436,7 +437,7 @@ class CompletionBanner extends StatelessWidget {
   }
 
   Widget _buildBadge(
-      ColorScheme colors, IconData icon, String label, Color color) {
+      BuildContext context, ColorScheme colors, IconData icon, String label, Color color) {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
       decoration: BoxDecoration(
@@ -453,7 +454,7 @@ class CompletionBanner extends StatelessWidget {
             style: TextStyle(
               fontSize: KartType.label,
               fontWeight: FontWeight.w600,
-              color: color,
+              color: KartTokens.textColor(context, color),
             ),
           ),
         ],

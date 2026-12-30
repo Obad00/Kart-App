@@ -98,7 +98,7 @@ class CommunityCard extends StatelessWidget {
                 style: TextStyle(
                   fontSize: KartType.label,
                   fontWeight: FontWeight.w500,
-                  color: colors.onSurface.withValues(alpha: 0.55),
+                  color: colors.onSurface.withValues(alpha: 0.65),
                 ),
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,

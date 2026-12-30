@@ -313,7 +313,7 @@ class _ExplorePageState extends State<ExplorePage> {
                               'Accepter ou refuser une mise en relation',
                               style: TextStyle(
                                 fontSize: KartType.secondary,
-                                color: colors.onSurface.withValues(alpha: 0.55),
+                                color: colors.onSurface.withValues(alpha: 0.65),
                               ),
                             ),
                           ],
@@ -389,7 +389,7 @@ class _ExplorePageState extends State<ExplorePage> {
                                 style: TextStyle(
                                   fontSize: KartType.secondary,
                                   color:
-                                      colors.onSurface.withValues(alpha: 0.55),
+                                      colors.onSurface.withValues(alpha: 0.65),
                                 ),
                               ),
                             ],
@@ -805,7 +805,7 @@ class _ExplorePageState extends State<ExplorePage> {
                       color: Theme.of(context)
                           .colorScheme
                           .onSurface
-                          .withValues(alpha: 0.6),
+                          .withValues(alpha: 0.65),
                     ),
                   ),
                 ],
@@ -1379,7 +1379,7 @@ class _CreateNetworkBanner extends StatelessWidget {
                         "Rassemblez votre communauté autour de vos centres d'intérêt",
                         style: TextStyle(
                           fontSize: KartType.secondary,
-                          color: colors.onSurface.withValues(alpha: 0.55),
+                          color: colors.onSurface.withValues(alpha: 0.65),
                         ),
                       ),
                     ],

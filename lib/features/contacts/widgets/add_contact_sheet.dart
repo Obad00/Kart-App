@@ -131,7 +131,7 @@ class _AddContactSheetState extends State<_AddContactSheet> {
               'Pratique quand vous n\'avez pas pu scanner sa carte.',
               style: TextStyle(
                 fontSize: KartType.secondary,
-                color: colors.onSurface.withValues(alpha: 0.55),
+                color: colors.onSurface.withValues(alpha: 0.65),
               ),
             ),
             const SizedBox(height: 20),
@@ -220,7 +220,7 @@ class _AddContactSheetState extends State<_AddContactSheet> {
       style: TextStyle(color: colors.onSurface, fontSize: KartType.body),
       decoration: InputDecoration(
         labelText: label,
-        labelStyle: TextStyle(color: colors.onSurface.withValues(alpha: 0.5)),
+        labelStyle: TextStyle(color: colors.onSurface.withValues(alpha: 0.65)),
         filled: true,
         fillColor: colors.onSurface.withValues(alpha: 0.05),
         contentPadding:

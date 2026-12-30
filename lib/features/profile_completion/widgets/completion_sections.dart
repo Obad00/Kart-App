@@ -12,6 +12,7 @@ import '../ui/skill_editor_sheet.dart';
 import '../ui/interests_editor_sheet.dart';
 import '../../../core/theme/kart_type.dart';
 import '../../../shared/widgets/touch_target.dart';
+import '../../../core/theme/kart_tokens.dart';
 
 // Bleu (indigo) partout dans "Centres d'intérêt" — bouton "+", puces de
 // l'éditeur ET puces en lecture seule — même structure de puce (SkillChip)
@@ -268,7 +269,7 @@ class _CompletionSectionsState extends State<CompletionSections> {
                                 style: TextStyle(
                                   fontSize: KartType.label,
                                   color:
-                                      colors.onSurface.withValues(alpha: 0.5),
+                                      colors.onSurface.withValues(alpha: 0.65),
                                   fontWeight: FontWeight.w500,
                                 ),
                               ),
@@ -279,7 +280,7 @@ class _CompletionSectionsState extends State<CompletionSections> {
                                   fontSize: KartType.body,
                                   color: hasValue
                                       ? colors.onSurface
-                                      : colors.onSurface.withValues(alpha: 0.3),
+                                      : colors.onSurface.withValues(alpha: 0.65),
                                   fontWeight: FontWeight.w500,
                                 ),
                               ),
@@ -387,7 +388,7 @@ class _CompletionSectionsState extends State<CompletionSections> {
                     style: TextStyle(
                         fontSize: KartType.secondary,
                         fontWeight: FontWeight.w600,
-                        color: accentColor),
+                        color: KartTokens.textColor(context, accentColor)),
                   ),
                 ),
               ],
@@ -407,7 +408,7 @@ class _CompletionSectionsState extends State<CompletionSections> {
                     'Ajoutez votre première expérience',
                     style: TextStyle(
                       fontSize: KartType.body,
-                      color: colors.onSurface.withValues(alpha: 0.4),
+                      color: colors.onSurface.withValues(alpha: 0.65),
                     ),
                   ),
                 ),
@@ -589,7 +590,7 @@ class _CompletionSectionsState extends State<CompletionSections> {
                       'Ajoutez votre formation',
                       style: TextStyle(
                         fontSize: KartType.body,
-                        color: colors.onSurface.withValues(alpha: 0.4),
+                        color: colors.onSurface.withValues(alpha: 0.65),
                       ),
                     ),
                   ),
@@ -658,8 +659,8 @@ class _CompletionSectionsState extends State<CompletionSections> {
                                   school,
                                   style: TextStyle(
                                     fontSize: KartType.secondary,
-                                    color: _accent(
-                                        context, const Color(0xFF8B5CF6)),
+                                    color: KartTokens.textColor(context, _accent(
+                                        context, const Color(0xFF8B5CF6))),
                                     fontWeight: FontWeight.w500,
                                   ),
                                 ),
@@ -690,8 +691,8 @@ class _CompletionSectionsState extends State<CompletionSections> {
                                           field,
                                           style: TextStyle(
                                             fontSize: KartType.label,
-                                            color: _accent(context,
-                                                const Color(0xFF8B5CF6)),
+                                            color: KartTokens.textColor(context, _accent(context,
+                                                const Color(0xFF8B5CF6))),
                                             fontWeight: FontWeight.w500,
                                           ),
                                           maxLines: 1,
@@ -703,7 +704,7 @@ class _CompletionSectionsState extends State<CompletionSections> {
                                       style: TextStyle(
                                         fontSize: KartType.label,
                                         color: colors.onSurface
-                                            .withValues(alpha: 0.45),
+                                            .withValues(alpha: 0.65),
                                       ),
                                     ),
                                   ],
@@ -760,7 +761,7 @@ class _CompletionSectionsState extends State<CompletionSections> {
                       'Ajoutez vos compétences',
                       style: TextStyle(
                         fontSize: KartType.body,
-                        color: colors.onSurface.withValues(alpha: 0.4),
+                        color: colors.onSurface.withValues(alpha: 0.65),
                       ),
                     ),
                   ),
@@ -830,7 +831,7 @@ class _CompletionSectionsState extends State<CompletionSections> {
                       "Ajoutez vos centres d'intérêt",
                       style: TextStyle(
                         fontSize: KartType.body,
-                        color: colors.onSurface.withValues(alpha: 0.4),
+                        color: colors.onSurface.withValues(alpha: 0.65),
                       ),
                     ),
                   ),
@@ -960,7 +961,7 @@ class _ExperienceTimelineItem extends StatelessWidget {
                                 style: TextStyle(
                                   fontSize: KartType.secondary,
                                   fontWeight: FontWeight.w600,
-                                  color: accentColor,
+                                  color: KartTokens.textColor(context, accentColor),
                                 ),
                               ),
                             ],
@@ -969,7 +970,7 @@ class _ExperienceTimelineItem extends StatelessWidget {
                               period,
                               style: TextStyle(
                                 fontSize: KartType.label,
-                                color: colors.onSurface.withValues(alpha: 0.45),
+                                color: colors.onSurface.withValues(alpha: 0.65),
                               ),
                             ),
                             if (description.isNotEmpty) ...[
@@ -982,7 +983,7 @@ class _ExperienceTimelineItem extends StatelessWidget {
                                   fontSize: KartType.label,
                                   height: 1.4,
                                   color:
-                                      colors.onSurface.withValues(alpha: 0.6),
+                                      colors.onSurface.withValues(alpha: 0.65),
                                 ),
                               ),
                             ],

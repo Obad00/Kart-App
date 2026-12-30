@@ -36,7 +36,7 @@ class FavoritesStrip extends StatelessWidget {
               fontSize: KartType.label,
               fontWeight: FontWeight.w600,
               letterSpacing: 1.2,
-              color: colors.onSurface.withValues(alpha: 0.4),
+              color: colors.onSurface.withValues(alpha: 0.65),
             ),
           ),
         ),
@@ -67,7 +67,7 @@ class FavoritesStrip extends StatelessWidget {
                         height: 56,
                         decoration: BoxDecoration(
                           shape: BoxShape.circle,
-                          color: avatarUrl == null ? KartTokens.night : null,
+                          color: avatarUrl == null ? KartTokens.initialsBackground(context) : null,
                           image: avatarUrl != null
                               ? DecorationImage(
                                   image: CachedNetworkImageProvider(avatarUrl),

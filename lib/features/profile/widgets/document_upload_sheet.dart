@@ -167,7 +167,7 @@ class _DocumentUploadSheetState extends State<DocumentUploadSheet> {
               'Diplôme, attestation ou certificat — vérifié par notre équipe après envoi.',
               style: TextStyle(
                 fontSize: KartType.secondary,
-                color: colors.onSurface.withValues(alpha: 0.6),
+                color: colors.onSurface.withValues(alpha: 0.65),
               ),
             ),
             const SizedBox(height: 20),
@@ -286,7 +286,7 @@ class _DocumentUploadSheetState extends State<DocumentUploadSheet> {
                           fontSize: KartType.body,
                           fontWeight: FontWeight.w600,
                           color: _fileBytes == null
-                              ? colors.onSurface.withValues(alpha: 0.5)
+                              ? colors.onSurface.withValues(alpha: 0.65)
                               : colors.onSurface,
                         ),
                         maxLines: 1,
@@ -315,7 +315,7 @@ class _DocumentUploadSheetState extends State<DocumentUploadSheet> {
                 child: Text(
                   'Annuler',
                   style:
-                      TextStyle(color: colors.onSurface.withValues(alpha: 0.6)),
+                      TextStyle(color: colors.onSurface.withValues(alpha: 0.65)),
                 ),
               ),
             ),

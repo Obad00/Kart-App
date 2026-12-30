@@ -5,6 +5,7 @@ import '../models/explore_user.dart';
 import '../providers/connection_store.dart';
 import '../../../shared/widgets/text_scale_clamp.dart';
 import '../../../core/theme/kart_type.dart';
+import '../../../core/theme/kart_tokens.dart';
 
 const _themeBlue = Color(0xFF3B82F6);
 
@@ -505,7 +506,7 @@ class _SlideToConnectButtonState extends State<_SlideToConnectButton>
                       child: Padding(
                         padding: EdgeInsets.symmetric(
                             horizontal: _thumbSize + _padding * 2),
-                        child: const FittedBox(
+                        child: FittedBox(
                           fit: BoxFit.scaleDown,
                           // "Se connecter" plutôt que "Glisser pour
                           // connecter" : plus court et plus lisible dans la
@@ -518,7 +519,7 @@ class _SlideToConnectButtonState extends State<_SlideToConnectButton>
                             style: TextStyle(
                               fontSize: KartType.sectionTitle,
                               fontWeight: FontWeight.w600,
-                              color: _themeBlue,
+                              color: KartTokens.textColor(context, _themeBlue),
                             ),
                           ),
                         ),
@@ -585,7 +586,7 @@ class _Badge extends StatelessWidget {
         style: TextStyle(
             fontSize: KartType.label,
             fontWeight: FontWeight.w600,
-            color: color),
+            color: KartTokens.textColor(context, color)),
       ),
     );
   }

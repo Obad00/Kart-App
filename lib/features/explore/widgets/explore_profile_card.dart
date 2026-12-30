@@ -87,9 +87,9 @@ class ExploreProfileCard extends StatelessWidget {
     );
   }
 
-  Widget _avatarFallback() {
+  Widget _avatarFallback(BuildContext context) {
     return Container(
-      color: KartTokens.night,
+      color: KartTokens.initialsBackground(context),
       child: Center(
         child: Text(
           getInitials(user.name),
@@ -159,11 +159,11 @@ class ExploreProfileCard extends StatelessWidget {
                                 fadeInDuration:
                                     const Duration(milliseconds: 200),
                                 placeholder: (context, url) =>
-                                    _avatarFallback(),
+                                    _avatarFallback(context),
                                 errorWidget: (context, url, error) =>
-                                    _avatarFallback(),
+                                    _avatarFallback(context),
                               )
-                            : _avatarFallback(),
+                            : _avatarFallback(context),
                       ),
                     ),
                     if (user.isNew)
@@ -242,7 +242,7 @@ class ExploreProfileCard extends StatelessWidget {
                                   style: TextStyle(
                                     fontSize: KartType.label,
                                     color: colors.onSurface
-                                        .withValues(alpha: 0.55),
+                                        .withValues(alpha: 0.65),
                                   ),
                                   maxLines: 1,
                                   overflow: TextOverflow.ellipsis,

@@ -20,9 +20,6 @@ import '../services/community_service.dart';
 import '../widgets/community_header.dart';
 import '../widgets/community_member_views.dart';
 
-/// Présentation des membres. Provisoire : une seule sera gardée.
-enum CommunityLayout { grid, list }
-
 enum _Filter {
   all('Tous'),
   discover('À découvrir'),
@@ -37,7 +34,6 @@ enum _Filter {
 class CommunityMembersPage extends StatefulWidget {
   final int communityId;
   final String communityName;
-  final CommunityLayout layout;
 
   /// Adhésion ou départ enregistré : la carte d'Explorer se met à jour.
   final ValueChanged<Community>? onMembershipChanged;
@@ -46,7 +42,6 @@ class CommunityMembersPage extends StatefulWidget {
     super.key,
     required this.communityId,
     required this.communityName,
-    this.layout = CommunityLayout.grid,
     this.onMembershipChanged,
   });
 
@@ -153,6 +148,21 @@ class _CommunityMembersPageState extends State<CommunityMembersPage> {
         _filter = _Filter.all;
       });
 
+  bool get _isDark => Theme.of(context).brightness == Brightness.dark;
+
+  /// Feuille des membres : blanche, ou le fond de page en thème sombre.
+  Color get _sheet {
+    final tokens = KartTokens.of(context);
+    return _isDark ? tokens.pageBackground : tokens.sheetBackground;
+  }
+
+  /// Rond blanc à icône bleu nuit, ou sombre à icône blanche.
+  Widget _roundButton(Widget child) => RoundWhiteButton(
+        color: _isDark ? KartTokens.of(context).pageBackground : Colors.white,
+        iconColor: _isDark ? Colors.white : KartTokens.night,
+        child: child,
+      );
+
   @override
   Widget build(BuildContext context) {
     final tokens = KartTokens.of(context);
@@ -160,7 +170,7 @@ class _CommunityMembersPageState extends State<CommunityMembersPage> {
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: SystemUiOverlayStyle.light,
       child: Scaffold(
-        backgroundColor: tokens.sheetBackground,
+        backgroundColor: _sheet,
         body: Stack(
           children: [
             // Rebond d'iOS en haut de page : le bleu continue au-dessus.
@@ -195,7 +205,6 @@ class _CommunityMembersPageState extends State<CommunityMembersPage> {
 
   /// Bloc bleu nuit, puis le haut arrondi de la feuille par-dessus.
   Widget _top(double topInset) {
-    final tokens = KartTokens.of(context);
     return ColoredBox(
       color: KartTokens.night,
       child: Column(
@@ -214,7 +223,7 @@ class _CommunityMembersPageState extends State<CommunityMembersPage> {
           Container(
             padding: const EdgeInsets.only(top: 20),
             decoration: BoxDecoration(
-              color: tokens.sheetBackground,
+              color: _sheet,
               borderRadius: const BorderRadius.vertical(top: Radius.circular(28)),
             ),
             child: _members.isEmpty ? const SizedBox(height: 8) : _tools(),
@@ -269,10 +278,7 @@ class _CommunityMembersPageState extends State<CommunityMembersPage> {
 
     final visible = _visibleMembers();
     if (visible.isNotEmpty) {
-      return switch (widget.layout) {
-        CommunityLayout.grid => CommunityMembersGrid(members: visible),
-        CommunityLayout.list => CommunityMembersList(members: visible),
-      };
+      return CommunityMembersGrid(members: visible);
     }
     final query = _search.text.trim();
     if (query.isNotEmpty) {
@@ -299,7 +305,7 @@ class _CommunityMembersPageState extends State<CommunityMembersPage> {
                 TextButton(
                   onPressed: onAction,
                   style: TextButton.styleFrom(
-                      minimumSize: const Size(0, 44), foregroundColor: tokens.activeBlue),
+                      minimumSize: const Size(0, 44), foregroundColor: KartTokens.textColor(context, tokens.activeBlue)),
                   child: Text(action,
                       style: const TextStyle(fontSize: KartType.body, fontWeight: KartType.bold)),
                 ),
@@ -323,8 +329,8 @@ class _CommunityMembersPageState extends State<CommunityMembersPage> {
           color: collapsed ? KartTokens.night : null,
           child: Row(
             children: [
-              RoundWhiteButton(
-                child: IconButton(
+              _roundButton(
+                IconButton(
                   tooltip: 'Retour',
                   padding: EdgeInsets.zero,
                   icon: const Icon(Icons.arrow_back_rounded, size: 22),
@@ -355,8 +361,8 @@ class _CommunityMembersPageState extends State<CommunityMembersPage> {
                 ),
               ),
               if (menu)
-                RoundWhiteButton(
-                  child: GlassMenuButton<void Function()>(
+                _roundButton(
+                  GlassMenuButton<void Function()>(
                     tooltip: "Plus d'options",
                     itemBuilder: (_) => [
                       GlassMenuItem(

@@ -68,7 +68,7 @@ class CategoryTile extends StatelessWidget {
                       _countLabel(category.count),
                       style: TextStyle(
                         fontSize: KartType.label,
-                        color: colors.onSurface.withValues(alpha: 0.5),
+                        color: colors.onSurface.withValues(alpha: 0.65),
                       ),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,

@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../shared/utils/color_contrast.dart';
+
 /// Couleurs de l'écran Carte (et des composants qui le reprennent), en
 /// clair et en sombre — les widgets les lisent via
 /// `Theme.of(context).extension<KartTokens>()!` (ou [KartTokens.of]) au lieu
@@ -8,6 +10,20 @@ import 'package:flutter/material.dart';
 class KartTokens extends ThemeExtension<KartTokens> {
   /// Bleu nuit de la marque : fond uni des initiales et des en-têtes.
   static const Color night = Color(0xFF002842);
+
+  /// Bleu nuit éclairci pour le thème sombre, où [night] se perd dans le fond.
+  static const Color nightOnDark = Color(0xFF1D4E73);
+
+  /// [color] éclaircie ou foncée juste assez pour un texte lisible (4,5:1) sur
+  /// la page, une carte ou une pastille légèrement teintée de cette couleur.
+  static Color textColor(BuildContext context, Color color) => ColorContrast.readableOn(
+        color,
+        ColorContrast.composite(color.withValues(alpha: 0.14), of(context).softFill),
+      );
+
+  /// Fond des initiales, visible sur la page dans les deux thèmes.
+  static Color initialsBackground(BuildContext context) =>
+      Theme.of(context).brightness == Brightness.dark ? nightOnDark : night;
 
   /// Fond de page — identique à scaffoldBackgroundColor/colorScheme.surface.
   final Color pageBackground;
@@ -117,7 +133,7 @@ class KartTokens extends ThemeExtension<KartTokens> {
   static const light = KartTokens(
     pageBackground: Color(0xFFF5F4F0),
     textPrimary: Color(0xFF002842),
-    textSecondary: Color(0xFF6B7280),
+    textSecondary: Color(0xFF5B6270),
     sheetBackground: Color(0xFFFFFFFF),
     softFill: Color(0xFFEDECE8),
     softBorder: Color(0xFFE0DFDA),

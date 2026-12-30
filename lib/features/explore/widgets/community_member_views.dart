@@ -12,9 +12,10 @@ import '../models/explore_user.dart';
 import '../providers/connection_store.dart';
 import 'member_connect_button.dart';
 
-/// Fonds unis des membres sans photo : jamais deux voisins de la même
-/// couleur, à côté comme au-dessus, dans la grille comme dans la liste.
-const _flatColors = [KartTokens.night, Color(0xFF3B82F6), Color(0xFF6B7280)];
+/// Fond uni d'un membre sans photo : jamais deux voisins de la même couleur,
+/// à côté comme au-dessus.
+Color _flatColor(BuildContext context, int index) =>
+    [KartTokens.initialsBackground(context), const Color(0xFF3B82F6), const Color(0xFF6B7280)][index % 3];
 
 void _openProfile(BuildContext context, ExploreUser user) {
   final slug = user.cardSlug;
@@ -76,7 +77,7 @@ class MemberPhoto extends StatelessWidget {
   }
 }
 
-/// Variante 1 : deux colonnes, grande photo carrée.
+/// Membres sur deux colonnes, grande photo carrée.
 class CommunityMembersGrid extends StatelessWidget {
   final List<ExploreUser> members;
 
@@ -124,7 +125,7 @@ class CommunityMembersGrid extends StatelessWidget {
                   child: MemberPhoto(
                     avatar: user.avatar,
                     name: user.name,
-                    color: _flatColors[index % _flatColors.length],
+                    color: _flatColor(context, index),
                     initialsSize: 44,
                   ),
                 ),
@@ -160,83 +161,6 @@ class CommunityMembersGrid extends StatelessWidget {
           ],
         ],
       ),
-    );
-  }
-}
-
-/// Variante 2 : lignes blanches séparées par de l'espace.
-class CommunityMembersList extends StatelessWidget {
-  final List<ExploreUser> members;
-
-  const CommunityMembersList({super.key, required this.members});
-
-  @override
-  Widget build(BuildContext context) => SliverPadding(
-        padding: const EdgeInsets.symmetric(horizontal: 20),
-        sliver: SliverList.separated(
-          itemCount: members.length,
-          separatorBuilder: (_, __) => const SizedBox(height: 18),
-          itemBuilder: _line,
-        ),
-      );
-
-  Widget _line(BuildContext context, int index) {
-    final user = members[index];
-    final tokens = KartTokens.of(context);
-    final work = [filledText(user.jobTitle), filledText(user.company)].nonNulls.join(' · ');
-    return GestureDetector(
-      key: ValueKey('member-${user.id}'),
-      behavior: HitTestBehavior.opaque,
-      onTap: () => _openProfile(context, user),
-      child: LayoutBuilder(builder: (context, constraints) {
-        // Petit écran ou texte agrandi : le rond remplace « Se connecter »,
-        // sinon il ne resterait pas assez de place pour le nom.
-        final scale = MediaQuery.textScalerOf(context).scale(100) / 100;
-        final roomy = constraints.maxWidth - 56 - 14 - 12 - 114 * scale >= 120 * scale;
-        return Row(
-          children: [
-            ClipOval(
-              child: SizedBox.square(
-                dimension: 56,
-                child: MemberPhoto(
-                  avatar: user.avatar,
-                  name: user.name,
-                  color: _flatColors[index % _flatColors.length],
-                  initialsSize: 19,
-                ),
-              ),
-            ),
-            const SizedBox(width: 14),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  FitWordsText(
-                    user.name,
-                    maxLines: 2,
-                    minFontSize: KartType.label,
-                    style: TextStyle(
-                        fontFamily: KartType.titles,
-                        fontSize: KartType.cardTitle,
-                        fontWeight: KartType.bold,
-                        height: 1.25,
-                        color: tokens.textPrimary),
-                  ),
-                  if (work.isNotEmpty) ...[
-                    const SizedBox(height: 3),
-                    Text(work,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: TextStyle(fontSize: KartType.secondary, color: tokens.textSecondary)),
-                  ],
-                ],
-              ),
-            ),
-            const SizedBox(width: 12),
-            MemberConnectButton(user: user, showLabel: roomy),
-          ],
-        );
-      }),
     );
   }
 }

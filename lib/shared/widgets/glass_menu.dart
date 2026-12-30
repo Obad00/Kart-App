@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 
 import 'glass_sheet.dart';
 import '../../core/theme/kart_type.dart';
+import '../../core/theme/kart_tokens.dart';
 
 const _themeBlue = Color(0xFF3B82F6);
 
@@ -169,7 +170,7 @@ class _GlassMenu<T> extends StatelessWidget {
                           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
                           child: Row(
                             children: [
-                              Icon(item.icon, size: 20, color: item.destructive ? Colors.redAccent : _themeBlue),
+                              Icon(item.icon, size: 20, color: item.destructive ? KartTokens.textColor(context, Colors.redAccent) : _themeBlue),
                               const SizedBox(width: 12),
                               Flexible(
                                 child: Column(
@@ -182,7 +183,7 @@ class _GlassMenu<T> extends StatelessWidget {
                                         fontFamily: KartType.titles,
                                         fontSize: KartType.cardTitle,
                                         fontWeight: FontWeight.w600,
-                                        color: item.destructive ? Colors.redAccent : colors.onSurface,
+                                        color: item.destructive ? KartTokens.textColor(context, Colors.redAccent) : colors.onSurface,
                                       ),
                                     ),
                                     if (item.subtitle != null && item.subtitle!.isNotEmpty)
@@ -190,7 +191,7 @@ class _GlassMenu<T> extends StatelessWidget {
                                         item.subtitle!,
                                         maxLines: 1,
                                         overflow: TextOverflow.ellipsis,
-                                        style: TextStyle(fontSize: KartType.label, color: colors.onSurface.withValues(alpha: 0.55)),
+                                        style: TextStyle(fontSize: KartType.label, color: colors.onSurface.withValues(alpha: 0.65)),
                                       ),
                                   ],
                                 ),

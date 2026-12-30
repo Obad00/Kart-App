@@ -40,7 +40,7 @@ class NoCardCta extends StatelessWidget {
           textAlign: TextAlign.center,
           style: TextStyle(
             fontSize: KartType.secondary,
-            color: colors.onSurface.withValues(alpha: 0.5),
+            color: colors.onSurface.withValues(alpha: 0.65),
           ),
         ),
         const SizedBox(height: 24),

@@ -92,7 +92,7 @@ class CompanyDiscoverCard extends StatelessWidget {
                 : 'Entreprise',
             style: TextStyle(
               fontSize: KartType.label,
-              color: colors.onSurface.withValues(alpha: 0.55),
+              color: colors.onSurface.withValues(alpha: 0.65),
             ),
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
@@ -107,7 +107,7 @@ class CompanyDiscoverCard extends StatelessWidget {
               fontWeight: FontWeight.w600,
               color: company.opportunitiesCount > 0
                   ? _themeBlue
-                  : colors.onSurface.withValues(alpha: 0.4),
+                  : colors.onSurface.withValues(alpha: 0.65),
             ),
             maxLines: 1,
             overflow: TextOverflow.ellipsis,

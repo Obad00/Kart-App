@@ -146,7 +146,7 @@ class ContactRow extends StatelessWidget {
                 height: 48,
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
-                  color: avatarUrl == null ? KartTokens.night : null,
+                  color: avatarUrl == null ? KartTokens.initialsBackground(context) : null,
                   image: avatarUrl != null
                       ? DecorationImage(
                           image: CachedNetworkImageProvider(avatarUrl),
@@ -199,7 +199,7 @@ class ContactRow extends StatelessWidget {
                             .join(' · '),
                         style: TextStyle(
                           fontSize: KartType.secondary,
-                          color: colors.onSurface.withValues(alpha: 0.55),
+                          color: colors.onSurface.withValues(alpha: 0.65),
                         ),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
@@ -233,10 +233,10 @@ class ContactRow extends StatelessWidget {
                                   Flexible(
                                     child: Text(
                                       contact.highlightName!,
-                                      style: const TextStyle(
+                                      style: TextStyle(
                                         fontSize: KartType.smallest,
                                         fontWeight: FontWeight.w600,
-                                        color: _themeBlue,
+                                        color: KartTokens.textColor(context, _themeBlue),
                                       ),
                                       maxLines: 1,
                                       overflow: TextOverflow.ellipsis,
@@ -250,7 +250,7 @@ class ContactRow extends StatelessWidget {
                               _formatFrenchDate(contact.capturedAt!),
                               style: TextStyle(
                                 fontSize: KartType.label,
-                                color: colors.onSurface.withValues(alpha: 0.4),
+                                color: colors.onSurface.withValues(alpha: 0.65),
                               ),
                             ),
                         ],
@@ -273,7 +273,7 @@ class ContactRow extends StatelessWidget {
                         : Icons.star_outline_rounded,
                     color: contact.isFavorite
                         ? _themeBlue
-                        : colors.onSurface.withValues(alpha: 0.35),
+                        : colors.onSurface.withValues(alpha: 0.5),
                   ),
                 ),
 

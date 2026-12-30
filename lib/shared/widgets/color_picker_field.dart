@@ -321,7 +321,7 @@ class _ColorPickerFieldState extends State<ColorPickerField> {
         Text(
           widget.label,
           style: TextStyle(
-            color: colors.onSurface.withValues(alpha: 0.5),
+            color: colors.onSurface.withValues(alpha: 0.65),
             fontSize: KartType.secondary,
             fontWeight: FontWeight.w500,
           ),
@@ -395,7 +395,7 @@ class _ColorPickerFieldState extends State<ColorPickerField> {
                             '#',
                             style: TextStyle(
                               fontFamily: KartType.titles,
-                              color: colors.onSurface.withValues(alpha: 0.4),
+                              color: colors.onSurface.withValues(alpha: 0.65),
                               fontSize: KartType.sectionTitle,
                               fontWeight: FontWeight.w600,
                             ),
@@ -657,7 +657,7 @@ class _AdvancedColorPickerState extends State<_AdvancedColorPicker> {
         Text(
           label,
           style: TextStyle(
-            color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.5),
+            color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.65),
             fontSize: KartType.label,
             fontWeight: FontWeight.w500,
           ),

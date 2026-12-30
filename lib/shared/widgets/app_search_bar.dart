@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../core/theme/kart_tokens.dart';
 import '../../core/theme/kart_type.dart';
 
 /// Barre de recherche standard de l'app — utilisée telle quelle par
@@ -21,13 +22,16 @@ class AppSearchBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    // En sombre, un cran plus clair que la page : le champ reste visible.
+    final fill = isDark ? KartTokens.of(context).softFill : colors.surface;
 
     return ValueListenableBuilder<TextEditingValue>(
       valueListenable: controller,
       builder: (context, value, _) {
         return Container(
           decoration: BoxDecoration(
-            color: colors.surface,
+            color: fill,
             borderRadius: BorderRadius.circular(16),
             boxShadow: [
               BoxShadow(
@@ -46,12 +50,12 @@ class AppSearchBar extends StatelessWidget {
             decoration: InputDecoration(
               hintText: hintText,
               hintStyle: TextStyle(
-                color: colors.onSurface.withValues(alpha: 0.4),
+                color: colors.onSurface.withValues(alpha: 0.65),
                 fontSize: KartType.body,
               ),
               prefixIcon: Icon(
                 Icons.search_rounded,
-                color: accentColor.withValues(alpha: 0.6),
+                color: accentColor,
                 size: 22,
               ),
               suffixIcon: value.text.isNotEmpty
@@ -69,7 +73,7 @@ class AppSearchBar extends StatelessWidget {
                     )
                   : null,
               filled: true,
-              fillColor: colors.surface,
+              fillColor: fill,
               border: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(16),
                 borderSide: BorderSide.none,

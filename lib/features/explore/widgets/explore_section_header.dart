@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../../../core/theme/kart_type.dart';
 import '../../../shared/widgets/touch_target.dart';
+import '../../../core/theme/kart_tokens.dart';
 
 const exploreThemeBlue = Color(0xFF3B82F6);
 
@@ -52,7 +53,7 @@ class ExploreSectionHeader extends StatelessWidget {
                   subtitle,
                   style: TextStyle(
                     fontSize: KartType.label,
-                    color: colors.onSurface.withValues(alpha: 0.55),
+                    color: colors.onSurface.withValues(alpha: 0.65),
                   ),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
@@ -65,14 +66,14 @@ class ExploreSectionHeader extends StatelessWidget {
             TouchTarget(
               onTap: onSeeAll,
               alignment: Alignment.topRight,
-              child: const Padding(
-                padding: EdgeInsets.only(top: 2),
+              child: Padding(
+                padding: const EdgeInsets.only(top: 2),
                 child: Text(
                   'Voir tout',
                   style: TextStyle(
                     fontSize: KartType.body,
                     fontWeight: FontWeight.w600,
-                    color: exploreThemeBlue,
+                    color: KartTokens.textColor(context, exploreThemeBlue),
                   ),
                 ),
               ),

@@ -137,7 +137,7 @@ class DocumentRow extends StatelessWidget {
                         _subtitle,
                         style: TextStyle(
                           fontSize: KartType.label,
-                          color: colors.onSurface.withValues(alpha: 0.55),
+                          color: colors.onSurface.withValues(alpha: 0.65),
                         ),
                       ),
                     ],

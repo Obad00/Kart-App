@@ -1,5 +1,5 @@
 // Page d'une communauté : en-tête, recherche, filtres, adhésion et mise en
-// relation, dans les deux présentations. Données fictives.
+// relation, sur la grille des membres. Données fictives.
 import 'dart:convert';
 import 'dart:typed_data';
 
@@ -20,8 +20,13 @@ class _Api implements HttpClientAdapter {
   bool failJoin = false;
 
   Map<String, dynamic> _member(int id, String name, String job, String company, [String status = 'none']) => {
-        'id': id, 'name': name, 'jobTitle': job, 'company': company, 'avatar': null,
-        'cardSlug': 'p$id', 'connectionStatus': status,
+        'id': id,
+        'name': name,
+        'jobTitle': job,
+        'company': company,
+        'avatar': null,
+        'cardSlug': 'p$id',
+        'connectionStatus': status,
         'connectionRequestId': status.startsWith('pending') ? id * 10 : null,
       };
 
@@ -35,7 +40,14 @@ class _Api implements HttpClientAdapter {
     Object body = {'membersCount': 13};
     if (o.path.endsWith('/members')) {
       body = {
-        'community': {'id': 1, 'name': 'Créatifs Fictifs', 'description': 'Entre créateurs.', 'color': '#002842', 'membersCount': 12, 'isJoined': joined},
+        'community': {
+          'id': 1,
+          'name': 'Créatifs Fictifs',
+          'description': 'Entre créateurs.',
+          'color': '#002842',
+          'membersCount': 12,
+          'isJoined': joined
+        },
         'data': [
           _member(1, 'Aïssatou Démo', 'Avocate', 'néant'),
           _member(2, 'Moussa Exemple', '-', 'Aucun', 'contact'),
@@ -46,8 +58,9 @@ class _Api implements HttpClientAdapter {
     } else if (o.path.endsWith('/join') && failJoin) {
       code = 500;
     }
-    return ResponseBody.fromString(jsonEncode(body), code,
-        headers: {Headers.contentTypeHeader: ['application/json']});
+    return ResponseBody.fromString(jsonEncode(body), code, headers: {
+      Headers.contentTypeHeader: ['application/json']
+    });
   }
 }
 
@@ -70,14 +83,13 @@ void main() {
     }
   }
 
-  Future<void> open(WidgetTester t, {CommunityLayout layout = CommunityLayout.grid, ValueChanged<Community>? changed}) async {
+  Future<void> open(WidgetTester t, {ValueChanged<Community>? changed}) async {
     t.view.devicePixelRatio = 1;
     t.view.physicalSize = const Size(412, 1400);
     addTearDown(t.view.reset);
     await t.pumpWidget(MaterialApp(
       theme: AppTheme.light(),
-      home: CommunityMembersPage(
-          communityId: 1, communityName: 'Créatifs Fictifs', layout: layout, onMembershipChanged: changed),
+      home: CommunityMembersPage(communityId: 1, communityName: 'Créatifs Fictifs', onMembershipChanged: changed),
     ));
     await settle(t);
   }
@@ -87,56 +99,54 @@ void main() {
     await t.pump(const Duration(seconds: 5));
   }
 
-  for (final layout in CommunityLayout.values) {
-    testWidgets('${layout.name} : recherche sans accent et filtres', (t) async {
-      await open(t, layout: layout);
-      expect(find.text('Léa Essai'), findsOneWidget);
+  testWidgets('recherche sans accent et filtres', (t) async {
+    await open(t);
+    expect(find.text('Léa Essai'), findsOneWidget);
 
-      await t.enterText(find.byType(TextField), 'aissatou');
-      await t.pump();
-      expect(find.text('Aïssatou Démo'), findsOneWidget);
-      expect(find.text('Léa Essai'), findsNothing);
+    await t.enterText(find.byType(TextField), 'aissatou');
+    await t.pump();
+    expect(find.text('Aïssatou Démo'), findsOneWidget);
+    expect(find.text('Léa Essai'), findsNothing);
 
-      await t.enterText(find.byType(TextField), 'zoologue');
-      await t.pump();
-      expect(find.text('Aucun membre trouvé pour « zoologue ».'), findsOneWidget);
-      await t.tap(find.text('Voir tous les membres'));
-      await t.pump();
+    await t.enterText(find.byType(TextField), 'zoologue');
+    await t.pump();
+    expect(find.text('Aucun membre trouvé pour « zoologue ».'), findsOneWidget);
+    await t.tap(find.text('Voir tous les membres'));
+    await t.pump();
 
-      await t.tap(find.text('Mes contacts'));
-      await t.pump();
-      expect(find.text('Moussa Exemple'), findsOneWidget);
-      expect(find.text('Fatou Modèle'), findsNothing);
-      await t.tap(find.text('À découvrir'));
-      await t.pump();
-      expect(find.text('Moussa Exemple'), findsNothing);
-      expect(find.text('Fatou Modèle'), findsOneWidget);
-      await close(t);
-    });
+    await t.tap(find.text('Mes contacts'));
+    await t.pump();
+    expect(find.text('Moussa Exemple'), findsOneWidget);
+    expect(find.text('Fatou Modèle'), findsNothing);
+    await t.tap(find.text('À découvrir'));
+    await t.pump();
+    expect(find.text('Moussa Exemple'), findsNothing);
+    expect(find.text('Fatou Modèle'), findsOneWidget);
+    await close(t);
+  });
 
-    testWidgets('${layout.name} : valeurs vides masquées, boutons nommés, 44 px', (t) async {
-      final semantics = t.ensureSemantics();
-      await open(t, layout: layout);
-      expect(find.textContaining('néant'), findsNothing);
-      expect(find.textContaining('Aucun'), findsNothing);
-      expect(find.text('-'), findsNothing);
-      expect(find.bySemanticsLabel('Se connecter avec Aïssatou Démo'), findsOneWidget);
-      expect(find.bySemanticsLabel('Répondre à la demande de Léa Essai'), findsOneWidget);
-      await expectLater(t, meetsGuideline(iOSTapTargetGuideline));
-      semantics.dispose();
-      await close(t);
-    });
+  testWidgets('valeurs vides masquées, boutons nommés, 44 px', (t) async {
+    final semantics = t.ensureSemantics();
+    await open(t);
+    expect(find.textContaining('néant'), findsNothing);
+    expect(find.textContaining('Aucun'), findsNothing);
+    expect(find.text('-'), findsNothing);
+    expect(find.bySemanticsLabel('Se connecter avec Aïssatou Démo'), findsOneWidget);
+    expect(find.bySemanticsLabel('Répondre à la demande de Léa Essai'), findsOneWidget);
+    await expectLater(t, meetsGuideline(iOSTapTargetGuideline));
+    semantics.dispose();
+    await close(t);
+  });
 
-    testWidgets('${layout.name} : un changement fait ailleurs se voit ici', (t) async {
-      await open(t, layout: layout);
-      final store = ConnectionStore.instance;
-      store.absorb(store.stamp(), {1: ConnectionLink.contact});
-      await t.tap(find.text('Mes contacts'));
-      await t.pump();
-      expect(find.text('Aïssatou Démo'), findsOneWidget);
-      await close(t);
-    });
-  }
+  testWidgets('un changement fait ailleurs se voit ici', (t) async {
+    await open(t);
+    final store = ConnectionStore.instance;
+    store.absorb(store.stamp(), {1: ConnectionLink.contact});
+    await t.tap(find.text('Mes contacts'));
+    await t.pump();
+    expect(find.text('Aïssatou Démo'), findsOneWidget);
+    await close(t);
+  });
 
   testWidgets('voisins sans photo : jamais la même couleur', (t) async {
     await open(t);
@@ -155,7 +165,7 @@ void main() {
     await t.tap(find.text('Rejoindre'));
     await settle(t);
     expect(find.text('Membre'), findsOneWidget);
-    expect(find.text('13 membres'), findsOneWidget);
+    expect(find.text('13 membres, dont vous'), findsOneWidget);
     expect(told?.isJoined, isTrue);
     await close(t);
   });

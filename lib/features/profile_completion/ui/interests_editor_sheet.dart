@@ -281,7 +281,7 @@ class _InterestsEditorSheetState extends State<InterestsEditorSheet> {
                       style: TextStyle(
                         fontSize: KartType.label,
                         fontWeight: FontWeight.w600,
-                        color: colors.onSurface.withValues(alpha: 0.5),
+                        color: colors.onSurface.withValues(alpha: 0.65),
                       ),
                     ),
                     const SizedBox(height: 10),
@@ -290,7 +290,7 @@ class _InterestsEditorSheetState extends State<InterestsEditorSheet> {
                         "Aucun centre d'intérêt ajouté pour le moment.",
                         style: TextStyle(
                           fontSize: KartType.secondary,
-                          color: colors.onSurface.withValues(alpha: 0.4),
+                          color: colors.onSurface.withValues(alpha: 0.65),
                         ),
                       )
                     else
@@ -347,7 +347,7 @@ class _InterestsEditorSheetState extends State<InterestsEditorSheet> {
                 style: TextStyle(
                   fontSize: KartType.label,
                   fontWeight: FontWeight.w600,
-                  color: colors.onSurface.withValues(alpha: 0.5),
+                  color: colors.onSurface.withValues(alpha: 0.65),
                 ),
               ),
               const SizedBox(height: 8),

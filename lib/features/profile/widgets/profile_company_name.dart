@@ -18,7 +18,7 @@ class ProfileCompanyName extends StatelessWidget {
       style: TextStyle(
         fontSize: KartType.secondary,
         fontWeight: FontWeight.w500,
-        color: colors.onSurface.withValues(alpha: 0.6),
+        color: colors.onSurface.withValues(alpha: 0.65),
       ),
       maxLines: 2,
       overflow: TextOverflow.ellipsis,

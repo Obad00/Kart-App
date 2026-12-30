@@ -93,7 +93,7 @@ class _BlockedUsersPageState extends State<BlockedUsersPage> {
                         radius: 20,
                         backgroundColor: tokens.activeBlueBackground,
                         backgroundImage: row.avatar != null ? CachedNetworkImageProvider(row.avatar!) : null,
-                        child: row.avatar == null ? Text(row.name.isEmpty ? '?' : row.name[0].toUpperCase(), style: TextStyle(color: tokens.activeBlue)) : null,
+                        child: row.avatar == null ? Text(row.name.isEmpty ? '?' : row.name[0].toUpperCase(), style: TextStyle(color: KartTokens.textColor(context, tokens.activeBlue))) : null,
                       ),
                       title: Text(row.name, style: TextStyle(color: tokens.textPrimary, fontWeight: FontWeight.w600)),
                       trailing: TextButton(onPressed: () => _unblock(row), child: const Text('Débloquer')),
