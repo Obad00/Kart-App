@@ -12,6 +12,7 @@ import '../../../shared/widgets/glass_sheet.dart';
 import '../data/product_catalog_service.dart';
 import '../../../core/theme/kart_type.dart';
 import '../../../core/theme/kart_tokens.dart';
+import '../../../shared/widgets/glass_menu.dart';
 
 class ProductCatalogPage extends StatefulWidget {
   const ProductCatalogPage({super.key});
@@ -712,12 +713,14 @@ class _ProductTile extends StatelessWidget {
             ),
           ],
         ),
-        trailing: PopupMenuButton<String>(
+        trailing: GlassMenuButton<String>(
+          tooltip: 'Plus',
           onSelected: (value) => value == 'edit' ? onEdit() : onDelete(),
           itemBuilder: (_) => const [
-            PopupMenuItem(value: 'edit', child: Text('Modifier')),
-            PopupMenuItem(value: 'delete', child: Text('Supprimer')),
+            GlassMenuItem(value: 'edit', icon: Icons.edit_outlined, title: 'Modifier'),
+            GlassMenuItem(value: 'delete', icon: Icons.delete_outline_rounded, title: 'Supprimer', destructive: true, dividerBefore: true),
           ],
+          child: const SizedBox.square(dimension: 44, child: Icon(Icons.more_horiz_rounded)),
         ),
       ),
     );

@@ -127,7 +127,36 @@ class _EventParticipantsPageState extends State<EventParticipantsPage> {
     if (activated && mounted) _load();
   }
 
+  /// Profil complet si la carte est publique ; sinon, et pour l'équipe qui
+  /// organise, la petite fiche. Le profil ne reçoit aucune coordonnée d'ici.
   void _openPerson(SpacePerson person) {
+    // Sinon le clavier revient avec la liste.
+    FocusManager.instance.primaryFocus?.unfocus();
+    if (person.hasPublicCard && _last?.teamView != true) {
+      _openCard(person);
+    } else {
+      _openSheet(person);
+    }
+  }
+
+  Future<void> _openCard(SpacePerson person) async {
+    final link = ConnectionStore.instance.linkOf(person.id, fallback: person.connectionStatus, fallbackRequestId: person.connectionRequestId);
+    final result = await Navigator.of(context).push<Object?>(MaterialPageRoute(
+      builder: (_) => PublicCardPage(
+        slug: person.cardSlug!,
+        initialConnectionStatus: link.status,
+        initialConnectionRequestId: link.requestId,
+        eventCategory: person.category,
+      ),
+    ));
+    if (result == PublicCardPage.blocked) _remove(person);
+  }
+
+  void _remove(SpacePerson person) {
+    if (mounted) setState(() => _people.removeWhere((p) => p.id == person.id));
+  }
+
+  void _openSheet(SpacePerson person) {
     final tokens = KartTokens.of(context);
     final links = socialLinks(person.fields);
     showModalBottomSheet(
@@ -181,7 +210,7 @@ class _EventParticipantsPageState extends State<EventParticipantsPage> {
                   fullWidth: true,
                 ),
               ),
-              if (person.cardSlug != null) ...[
+              if (person.hasPublicCard) ...[
                 const SizedBox(height: 8),
                 OutlinedButton(
                   style: OutlinedButton.styleFrom(
@@ -189,13 +218,7 @@ class _EventParticipantsPageState extends State<EventParticipantsPage> {
                   ),
                   onPressed: () {
                     Navigator.of(sheetContext).pop();
-                    Navigator.of(context).push(MaterialPageRoute(
-                      builder: (_) => PublicCardPage(
-                        slug: person.cardSlug!,
-                        initialConnectionStatus: person.connectionStatus,
-                        initialConnectionRequestId: person.connectionRequestId,
-                      ),
-                    ));
+                    _openCard(person);
                   },
                   child: const Text('Voir la carte'),
                 ),
@@ -219,7 +242,7 @@ class _EventParticipantsPageState extends State<EventParticipantsPage> {
                       onPressed: () async {
                         Navigator.of(sheetContext).pop();
                         final blocked = await confirmAndBlock(context, userId: person.id, name: person.name);
-                        if (blocked && mounted) setState(() => _people.removeWhere((p) => p.id == person.id));
+                        if (blocked) _remove(person);
                       },
                       child: const Text('Bloquer'),
                     ),

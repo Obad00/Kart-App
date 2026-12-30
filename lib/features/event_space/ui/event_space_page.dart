@@ -21,6 +21,7 @@ import 'event_participants_page.dart';
 import 'event_program_viewer.dart';
 import 'event_visibility_sheet.dart';
 import '../../../core/theme/kart_type.dart';
+import '../../../shared/widgets/glass_menu.dart';
 
 /// Espace d'un événement. Sans accès : aperçu (affiche, nom, dates, ville,
 /// organisateur, description) et demande du code tout de suite. Avec accès :
@@ -137,14 +138,17 @@ class _EventSpacePageState extends State<EventSpacePage> {
       title: Text(detail?.event.name ?? widget.preview?.name ?? 'Événement'),
       actions: [
         if (detail != null)
-          PopupMenuButton<String>(
+          GlassMenuButton<String>(
             tooltip: 'Plus',
             onSelected: (value) {
               if (value == 'report') {
                 showReportSheet(context, targetType: 'event', targetId: widget.eventId, targetName: detail.event.name);
               }
             },
-            itemBuilder: (_) => const [PopupMenuItem(value: 'report', child: Text("Signaler l'événement"))],
+            itemBuilder: (_) => const [
+              GlassMenuItem(value: 'report', icon: Icons.flag_outlined, title: "Signaler l'événement", subtitle: reportHint),
+            ],
+            child: const SizedBox.square(dimension: 48, child: Icon(Icons.more_horiz_rounded)),
           ),
       ],
     );

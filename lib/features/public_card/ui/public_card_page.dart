@@ -22,7 +22,6 @@ import '../../../core/network/api_error.dart';
 import '../../../core/theme/kart_tokens.dart';
 import '../data/public_card_service.dart';
 import '../models/profile_content.dart';
-import '../../../shared/services/card_service.dart';
 import '../widgets/lead_capture_sheet.dart';
 import '../widgets/sparse_profile_view.dart';
 import '../../../shared/widgets/photo_viewer.dart';
@@ -44,6 +43,9 @@ import '../../../core/ui/feedback/feedback_overlay.dart';
 import '../../../core/theme/kart_type.dart';
 import '../../../shared/widgets/touch_target.dart';
 import '../../../core/theme/kart_buttons.dart';
+import '../../../shared/widgets/glass_menu.dart';
+import '../widgets/contact_lines.dart';
+import '../widgets/group_pin.dart';
 
 // Même bleu (indigo) que CompletionSections._interestsAccentColor côté
 // profil — cohérence entre l'affichage lecture seule ici et l'éditeur.
@@ -76,6 +78,12 @@ class PublicCardPage extends StatefulWidget {
   final String? organizerContactEmail;
   final String? organizerContactPhone;
 
+  /// Catégorie dans l'événement d'où l'on ouvre ce profil (« Exposant »…).
+  final String? eventCategory;
+
+  /// Rendu à l'écran précédent quand la personne vient d'être bloquée.
+  static const blocked = 'blocked';
+
   const PublicCardPage({
     super.key,
     required this.slug,
@@ -84,6 +92,7 @@ class PublicCardPage extends StatefulWidget {
     this.initialConnectionRequestId,
     this.organizerContactEmail,
     this.organizerContactPhone,
+    this.eventCategory,
   });
 
   @override
@@ -213,9 +222,6 @@ class _PublicCardPageState extends State<PublicCardPage>
         card = data;
         isLoading = false;
       });
-
-      // Enregistrer automatiquement la vue
-      _registerView();
     } catch (e) {
       // Carte introuvable (404 — profil sans carte publique valide) ou
       // erreur réseau : sans ce catch, l'exception n'était jamais
@@ -229,51 +235,26 @@ class _PublicCardPageState extends State<PublicCardPage>
     }
   }
 
-  Future<void> _registerView() async {
-    // Le propriétaire qui consulte sa propre carte (aperçu, ou après avoir
-    // été redirigé ici par erreur) ne doit jamais compter comme un scan.
-    final viewerId = context.read<AuthProvider>().user?.id;
-    final ownerId = int.tryParse(card?['user_id']?.toString() ?? '');
-    if (viewerId != null && ownerId != null && viewerId == ownerId) return;
-
-    try {
-      await CardService.registerCardView(
-        slug: widget.slug,
-        source: 'qr_scan',
-        // Permet au backend de dédupliquer : sans ça, un même visiteur
-        // connecté qui rouvre plusieurs fois la carte (ex: navigue plusieurs
-        // fois vers un même contact/profil) faisait remonter le compteur de
-        // scans à chaque réouverture, au lieu d'une fois par visiteur.
-        userId: viewerId,
-      );
-    } catch (_) {
-      // Ignorer les erreurs silencieusement
-    }
-  }
-
   /// Signaler ou bloquer la personne (jamais sur sa propre carte).
-  Widget _buildSafetyMenu(String fullName, {Widget? icon}) {
+  Widget _buildSafetyMenu(String fullName) {
     final viewerId = context.read<AuthProvider>().user?.id;
     final ownerId = int.tryParse(card?['user_id']?.toString() ?? '');
     if (ownerId == null || viewerId == null || viewerId == ownerId) {
       return const SizedBox.shrink();
     }
     final name = fullName.isEmpty ? 'cette personne' : fullName;
-    return PopupMenuButton<String>(
+    return GlassMenuButton<String>(
       tooltip: 'Plus',
-      icon: icon,
       onSelected: (value) async {
         if (value == 'report') {
           showReportSheet(context, targetType: 'user', targetId: ownerId, targetName: name);
         } else if (value == 'block') {
           final blocked = await confirmAndBlock(context, userId: ownerId, name: name);
-          if (blocked && mounted && Navigator.of(context).canPop()) Navigator.of(context).pop();
+          if (blocked && mounted && Navigator.of(context).canPop()) Navigator.of(context).pop(PublicCardPage.blocked);
         }
       },
-      itemBuilder: (_) => const [
-        PopupMenuItem(value: 'report', child: Text('Signaler')),
-        PopupMenuItem(value: 'block', child: Text('Bloquer')),
-      ],
+      itemBuilder: (_) => safetyMenuItems(),
+      child: const SizedBox.square(dimension: 44, child: Icon(Icons.more_horiz_rounded)),
     );
   }
 
@@ -657,7 +638,7 @@ class _PublicCardPageState extends State<PublicCardPage>
             bio: content.bio,
             city: city,
             connections: int.tryParse('${card?['connections_count']}') ?? 0,
-            menu: ownerId == null || viewerId == null ? null : _buildSafetyMenu(fullName, icon: const Icon(Icons.more_horiz_rounded)),
+            menu: ownerId == null || viewerId == null ? null : _buildSafetyMenu(fullName),
             action: connected
                 ? _sparseContactActions(email)
                 : ownerId == null
@@ -671,17 +652,12 @@ class _PublicCardPageState extends State<PublicCardPage>
                       ),
             showHint: !connected && _link.status == ConnectionStatus.none,
             contactLines: [
-              if (connected && email.isNotEmpty) (icon: Icons.email_outlined, value: email, onTap: () => _openEmail(email)),
-              if (connected && phone.isNotEmpty) (icon: Icons.phone_outlined, value: phone, onTap: () => _openPhone(phone)),
+              if (connected && email.isNotEmpty) ContactLine.email(email, onTap: () => _openEmail(email)),
+              if (connected && phone.isNotEmpty) ContactLine.phone(phone, onTap: () => _openPhone(phone)),
             ],
+            eventCategory: widget.eventCategory,
+            pin: _groupPin(),
             extra: [
-              if (widget.contactId != null)
-                TextButton.icon(
-                  onPressed: _showHighlightPicker,
-                  icon: const Icon(Icons.bookmark_outline_rounded, size: 18),
-                  label: Text(_currentHighlightName(), maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontFamily: KartType.text)),
-                  style: TextButton.styleFrom(foregroundColor: KartTokens.of(context).textPrimary),
-                ),
               if (widget.organizerContactEmail != null || widget.organizerContactPhone != null)
                 _buildOrganizerContactBlock(colors),
             ],
@@ -760,6 +736,7 @@ class _PublicCardPageState extends State<PublicCardPage>
     final avatarBackground =
         isDark ? const Color(0xFF1E293B) : const Color(0xFFEFF6FF);
     final experienceYears = _computeExperienceYears(experiences);
+    final pin = _groupPin();
 
     // Plus de carte (fond dégradé + bordure) autour de l'en-tête — même
     // traitement que ProfilePage._buildProfileHeader : avatar/nom/stats/
@@ -798,18 +775,30 @@ class _PublicCardPageState extends State<PublicCardPage>
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(
-                      fullName.isEmpty ? 'Utilisateur' : fullName,
-                      style: TextStyle(
-                        fontFamily: KartType.titles,
-                        fontSize: KartType.sectionTitle,
-                        fontWeight: FontWeight.w600,
-                        color: colors.onSurface,
+                    SizedBox(
+                      width: double.infinity,
+                      // À droite du nom, ou dessous si la place manque.
+                      child: Wrap(
+                        alignment: WrapAlignment.spaceBetween,
+                        crossAxisAlignment: WrapCrossAlignment.center,
+                        spacing: 10,
+                        children: [
+                          Text(
+                            fullName.isEmpty ? 'Utilisateur' : fullName,
+                            style: TextStyle(
+                              fontFamily: KartType.titles,
+                              fontSize: KartType.sectionTitle,
+                              fontWeight: FontWeight.w600,
+                              color: colors.onSurface,
+                            ),
+                            // 2 lignes plutôt que la troncature à 1 ligne — un nom
+                            // long passe à la ligne au lieu d'être coupé par "...".
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                          if (pin != null) pin,
+                        ],
                       ),
-                      // 2 lignes plutôt que la troncature à 1 ligne — un nom
-                      // long passe à la ligne au lieu d'être coupé par "...".
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
                     ),
                     if (jobTitle.isNotEmpty) ...[
                       const SizedBox(height: 2),
@@ -841,6 +830,16 @@ class _PublicCardPageState extends State<PublicCardPage>
                         // Conseil (EEX) ») était coupé par "...".
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
+                      ),
+                    ],
+                    if (widget.eventCategory != null) ...[
+                      const SizedBox(height: 2),
+                      Text(
+                        widget.eventCategory!,
+                        style: TextStyle(
+                          fontSize: KartType.secondary,
+                          color: colors.onSurface.withValues(alpha: 0.65),
+                        ),
                       ),
                     ],
                   ],
@@ -1126,29 +1125,6 @@ class _PublicCardPageState extends State<PublicCardPage>
             ),
           ),
         ),
-        if (widget.contactId != null) ...[
-          const SizedBox(width: 12),
-          Expanded(
-            child: OutlinedButton.icon(
-              onPressed: _showHighlightPicker,
-              icon: const Icon(Icons.bookmark_outline_rounded, size: 18),
-              label: Text(
-                _currentHighlightName(),
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: const TextStyle(
-                  fontSize: KartType.body,
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
-              style: OutlinedButton.styleFrom(
-                foregroundColor: const Color(0xFFF59E0B),
-                side: BorderSide(
-                    color: const Color(0xFFF59E0B).withValues(alpha: 0.4)),
-              ),
-            ),
-          ),
-        ],
       ],
     );
   }
@@ -1177,11 +1153,28 @@ class _PublicCardPageState extends State<PublicCardPage>
     );
   }
 
-  /// Nom du highlight actuellement assigné à ce contact, ou "Highlight" (le
-  /// bouton fait alors office d'invitation à en choisir un) si aucun.
-  String _currentHighlightName() {
-    final contactId = widget.contactId;
-    if (contactId == null) return 'Highlight';
+  /// Fiche de cette personne dans mes contacts, d'où que vienne l'ouverture.
+  int? _contactIdIn(ContactsProvider contacts) {
+    final id = widget.contactId;
+    if (id != null) return id;
+    final owner = _ownerId;
+    if (owner == null || !_isConnected) return null;
+    for (final c in contacts.groups.expand((g) => g.contacts)) {
+      if (c.linkedUserId == owner) return c.id;
+    }
+    return null;
+  }
+
+  /// Étiquette du groupe ; null si cette personne n'est pas un contact.
+  Widget? _groupPin() {
+    if (_contactIdIn(context.watch<ContactsProvider>()) == null) return null;
+    return GroupPin(group: _currentHighlightName(), onTap: _showHighlightPicker);
+  }
+
+  /// Nom du groupe (highlight) de ce contact, null s'il n'en a pas.
+  String? _currentHighlightName() {
+    final contactId = _contactIdIn(context.read<ContactsProvider>());
+    if (contactId == null) return null;
 
     // watch() pour que le libellé se mette à jour immédiatement après un
     // changement de highlight (sans watch, le texte resterait figé jusqu'au
@@ -1194,14 +1187,13 @@ class _PublicCardPageState extends State<PublicCardPage>
         }
       }
     }
-    return 'Highlight';
+    return null;
   }
 
   /// Ouvre un sélecteur permettant de déplacer ce contact vers un highlight
-  /// (ou de l'en retirer). Uniquement disponible quand `widget.contactId`
-  /// est renseigné (page ouverte depuis la liste des contacts).
+  /// (ou de l'en retirer). Seulement pour un contact.
   void _showHighlightPicker() {
-    final contactId = widget.contactId;
+    final contactId = _contactIdIn(context.read<ContactsProvider>());
     if (contactId == null) return;
 
     HapticFeedback.lightImpact();
@@ -1232,7 +1224,7 @@ class _PublicCardPageState extends State<PublicCardPage>
         return GlassSheet(
           borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
           child: SafeArea(
-            child: Padding(
+            child: SingleChildScrollView(
               padding: const EdgeInsets.fromLTRB(20, 12, 20, 24),
               child: Column(
                 mainAxisSize: MainAxisSize.min,
@@ -1250,7 +1242,7 @@ class _PublicCardPageState extends State<PublicCardPage>
                     ),
                   ),
                   Text(
-                    'Déplacer vers un highlight',
+                    'Choisir un groupe',
                     style: TextStyle(
                       fontFamily: KartType.titles,
                       fontSize: KartType.sectionTitle,
@@ -1263,7 +1255,7 @@ class _PublicCardPageState extends State<PublicCardPage>
                     Padding(
                       padding: const EdgeInsets.symmetric(vertical: 12),
                       child: Text(
-                        'Aucun highlight créé pour le moment.',
+                        'Aucun groupe créé pour le moment.',
                         style: TextStyle(
                           color: colors.onSurface.withValues(alpha: 0.65),
                         ),
@@ -1273,7 +1265,7 @@ class _PublicCardPageState extends State<PublicCardPage>
                     contentPadding: EdgeInsets.zero,
                     leading: Icon(Icons.remove_circle_outline_rounded,
                         color: colors.onSurface.withValues(alpha: 0.5)),
-                    title: const Text('Sans highlight'),
+                    title: const Text('Sans groupe'),
                     trailing: currentHighlightId == null
                         ? Icon(Icons.check_rounded, color: colors.primary)
                         : null,
@@ -1283,8 +1275,8 @@ class _PublicCardPageState extends State<PublicCardPage>
                   for (final h in highlightProvider.highlights)
                     ListTile(
                       contentPadding: EdgeInsets.zero,
-                      leading: const Icon(Icons.bookmark_rounded,
-                          color: Color(0xFFF59E0B)),
+                      leading: Icon(Icons.push_pin_outlined,
+                          color: colors.onSurface.withValues(alpha: 0.65)),
                       title: Text(h.name),
                       trailing: currentHighlightId == h.id
                           ? Icon(Icons.check_rounded, color: colors.primary)
@@ -1470,60 +1462,6 @@ class _PublicCardPageState extends State<PublicCardPage>
     );
   }
 
-  Widget _buildInfoRow(
-    ColorScheme colors, {
-    required IconData icon,
-    required String label,
-    required String value,
-    VoidCallback? onTap,
-  }) {
-    return Material(
-      color: Colors.transparent,
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(12),
-        child: Padding(
-          padding: const EdgeInsets.symmetric(vertical: 12),
-          child: Row(
-            children: [
-              Icon(icon,
-                  size: 20, color: colors.onSurface.withValues(alpha: 0.4)),
-              const SizedBox(width: 14),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      label,
-                      style: TextStyle(
-                        fontSize: KartType.label,
-                        color: colors.onSurface.withValues(alpha: 0.65),
-                        fontWeight: FontWeight.w500,
-                        letterSpacing: 0.3,
-                      ),
-                    ),
-                    const SizedBox(height: 2),
-                    Text(
-                      value,
-                      style: TextStyle(
-                        fontSize: KartType.body,
-                        color: colors.onSurface,
-                        fontWeight: FontWeight.w500,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              if (onTap != null)
-                Icon(Icons.chevron_right,
-                    size: 20, color: colors.onSurface.withValues(alpha: 0.3)),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-
   Widget _buildDivider(ColorScheme colors) {
     return Divider(height: 1, color: colors.onSurface.withValues(alpha: 0.06));
   }
@@ -1539,32 +1477,17 @@ class _PublicCardPageState extends State<PublicCardPage>
     required String phone,
     required String location,
   }) {
-    final rows = <Widget>[];
-    void addRow(IconData icon, String label, String value,
-        {VoidCallback? onTap}) {
-      if (rows.isNotEmpty) rows.add(_buildDivider(colors));
-      rows.add(_buildInfoRow(colors,
-          icon: icon, label: label, value: value, onTap: onTap));
-    }
-
-    if (location.isNotEmpty) {
-      addRow(Icons.location_on_outlined, 'Localisation', location);
-    }
-    if (email.isNotEmpty && _isConnected) {
-      addRow(Icons.email_outlined, 'Adresse email', email,
-          onTap: () => _openEmail(email));
-    }
-    if (phone.isNotEmpty && _isConnected) {
-      addRow(Icons.phone_outlined, 'Téléphone', phone,
-          onTap: () => _openPhone(phone));
-    }
-
-    if (rows.isEmpty) return null;
+    final lines = [
+      if (location.isNotEmpty) ContactLine.place(location),
+      if (email.isNotEmpty && _isConnected) ContactLine.email(email, onTap: () => _openEmail(email)),
+      if (phone.isNotEmpty && _isConnected) ContactLine.phone(phone, onTap: () => _openPhone(phone)),
+    ];
+    if (lines.isEmpty) return null;
     return _buildSection(
       colors: colors,
       icon: Icons.person_outline,
       title: _isOwner ? 'Mes coordonnées' : 'Coordonnées',
-      children: rows,
+      children: [ContactLines(lines: lines)],
     );
   }
 

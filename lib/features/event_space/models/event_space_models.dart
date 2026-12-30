@@ -379,6 +379,8 @@ class SpacePerson {
   }
 
   String get subtitle => [jobTitle, company].whereType<String>().join(' · ');
+
+  bool get hasPublicCard => cardIsPublic && cardSlug != null;
 }
 
 class ParticipantsPage {

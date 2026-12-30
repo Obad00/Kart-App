@@ -128,6 +128,15 @@ class SocialRow extends StatelessWidget {
   final List<SocialLink> links;
   final AlignmentGeometry alignment;
 
+  /// Rond d'un logo, repris par les autres icônes de même rang.
+  static ShapeDecoration circle(BuildContext context) {
+    final dark = Theme.of(context).brightness == Brightness.dark;
+    return ShapeDecoration(
+      color: dark ? const Color(0xFF303030) : Colors.white,
+      shape: CircleBorder(side: dark ? BorderSide.none : BorderSide(color: KartTokens.light.softBorder)),
+    );
+  }
+
   const SocialRow({super.key, required this.links, this.alignment = Alignment.centerLeft});
 
   Future<void> _open(BuildContext context, SocialLink link) async {
@@ -146,6 +155,7 @@ class SocialRow extends StatelessWidget {
   Widget build(BuildContext context) {
     if (links.isEmpty) return const SizedBox.shrink();
     final dark = Theme.of(context).brightness == Brightness.dark;
+    final circle = SocialRow.circle(context);
     return Align(
       alignment: alignment,
       heightFactor: 1,
@@ -164,8 +174,8 @@ class SocialRow extends StatelessWidget {
                 child: SizedBox.square(
                   dimension: size,
                   child: Material(
-                    color: dark ? const Color(0xFF303030) : Colors.white,
-                    shape: CircleBorder(side: dark ? BorderSide.none : BorderSide(color: KartTokens.light.softBorder)),
+                    color: circle.color,
+                    shape: circle.shape,
                     clipBehavior: Clip.antiAlias,
                     child: InkWell(
                       onTap: () => _open(context, link),

@@ -189,7 +189,7 @@ class _GlassMenu<T> extends StatelessWidget {
                                     if (item.subtitle != null && item.subtitle!.isNotEmpty)
                                       Text(
                                         item.subtitle!,
-                                        maxLines: 1,
+                                        maxLines: 2,
                                         overflow: TextOverflow.ellipsis,
                                         style: TextStyle(fontSize: KartType.label, color: colors.onSurface.withValues(alpha: 0.65)),
                                       ),

@@ -21,6 +21,8 @@ class _Adapter implements HttpClientAdapter {
         'data': [_person],
         'meta': {'current_page': 1, 'last_page': 1},
         'participants_access': 'list',
+        // La petite fiche reste celle de l'équipe et des cartes privées.
+        'team_view': true,
         'categories': [],
       }),
       200,
@@ -37,7 +39,7 @@ Future<void> _settle(WidgetTester t) async {
 }
 
 Future<void> _open(WidgetTester t, int id, Map<String, dynamic> more) async {
-  _person = {'id': id, 'name': 'Fatou Modèle', 'job_title': 'Commerciale', 'company': 'Société Test', 'card_slug': 'fatou', ...more};
+  _person = {'id': id, 'name': 'Fatou Modèle', 'job_title': 'Commerciale', 'company': 'Société Test', 'card_slug': 'fatou', 'card_is_public': true, ...more};
   await t.pumpWidget(MaterialApp(key: UniqueKey(), theme: AppTheme.light(), home: const EventParticipantsPage(eventId: 1, eventName: 'Rencontres')));
   await _settle(t);
   await t.tap(find.text('Fatou Modèle'));

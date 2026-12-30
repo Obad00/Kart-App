@@ -9,6 +9,8 @@ import '../../../core/theme/kart_type.dart';
 import '../../../shared/widgets/expandable_text.dart';
 import '../../../shared/widgets/social_row.dart';
 import '../../../core/theme/kart_buttons.dart';
+import 'contact_lines.dart';
+import 'group_pin.dart';
 
 /// Profil d'une autre personne qui a peu de rubriques (voir
 /// [ProfileContent.usesLargePhoto]). Aplats seulement : pas de dégradé, de
@@ -44,7 +46,13 @@ class SparseProfileView extends StatefulWidget {
   final bool showHint;
 
   /// Déjà un contact : coordonnées activées.
-  final List<({IconData icon, String value, VoidCallback onTap})> contactLines;
+  final List<ContactLine> contactLines;
+
+  /// Catégorie de la personne dans l'événement d'où l'on vient.
+  final String? eventCategory;
+
+  /// Étiquette du groupe, à cheval sur le bord haut de la feuille.
+  final Widget? pin;
   final List<Widget> extra;
 
   /// Rubriques remplies (parcours, compétences…), après l'identité.
@@ -66,6 +74,8 @@ class SparseProfileView extends StatefulWidget {
     this.action,
     this.showHint = false,
     this.contactLines = const [],
+    this.eventCategory,
+    this.pin,
     this.extra = const [],
     this.sections = const [],
   });
@@ -98,7 +108,10 @@ class _SparseProfileViewState extends State<SparseProfileView> {
   bool _onMetrics(ScrollMetrics metrics) {
     final slot = _sheetKey.currentContext?.findRenderObject()?.parentData;
     if (metrics.axis != Axis.vertical || slot is! _SlotData) return false;
-    final collapsed = slot.offset.dy - metrics.pixels < MediaQuery.paddingOf(context).top + _barHeight;
+    // L'étiquette dépasse de la feuille : la barre arrive avant qu'elle touche
+    // les boutons du haut.
+    final above = widget.pin == null ? 0 : GroupPin.touchHeight / 2;
+    final collapsed = slot.offset.dy - metrics.pixels < MediaQuery.paddingOf(context).top + _barHeight + above;
     final more = metrics.extentAfter > 1;
     if (collapsed != _collapsed || more != _more) {
       setState(() {
@@ -136,7 +149,7 @@ class _SparseProfileViewState extends State<SparseProfileView> {
                                 available: constraints.maxHeight,
                                 minPhoto: MediaQuery.sizeOf(context).height * SparseProfileView.minPhotoShare,
                                 overlap: _corner,
-                                children: [_photo(statusBar), KeyedSubtree(key: _sheetKey, child: _sheet(context, surface))],
+                                children: [_photo(statusBar), KeyedSubtree(key: _sheetKey, child: _sheet(context, surface)), if (widget.pin != null) widget.pin!],
                               ),
                             ),
                           ],
@@ -197,8 +210,6 @@ class _SparseProfileViewState extends State<SparseProfileView> {
   }
 
   Widget _bottomAction(BuildContext context) {
-    final theme = Theme.of(context);
-    const family = TextStyle(fontFamily: KartType.text);
     return DecoratedBox(
       decoration: BoxDecoration(border: _more ? Border(top: BorderSide(color: KartTokens.of(context).softBorder)) : null),
       child: SafeArea(
@@ -208,13 +219,7 @@ class _SparseProfileViewState extends State<SparseProfileView> {
           padding: const EdgeInsets.fromLTRB(20, 12, 20, 0),
           child: SizedBox(
             height: KartButtons.heightOf(context),
-            child: Theme(
-              data: theme.copyWith(
-                elevatedButtonTheme: ElevatedButtonThemeData(style: ElevatedButton.styleFrom(textStyle: family)),
-                outlinedButtonTheme: OutlinedButtonThemeData(style: OutlinedButton.styleFrom(textStyle: family)),
-              ),
-              child: widget.action!,
-            ),
+            child: widget.action!,
           ),
         ),
       ),
@@ -247,7 +252,7 @@ class _SparseProfileViewState extends State<SparseProfileView> {
       if (widget.connections > 0) (Icons.people_alt_outlined, '${widget.connections}', widget.connections > 1 ? 'Connexions' : 'Connexion'),
     ];
     return Container(
-      padding: const EdgeInsets.fromLTRB(20, 24, 20, 4),
+      padding: EdgeInsets.fromLTRB(20, widget.pin == null ? 24 : 28, 20, 4),
       decoration: BoxDecoration(color: surface, borderRadius: const BorderRadius.vertical(top: Radius.circular(_corner))),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -263,6 +268,10 @@ class _SparseProfileViewState extends State<SparseProfileView> {
           if (widget.company.isNotEmpty) ...[
             const SizedBox(height: 2),
             Text(widget.company, style: TextStyle(fontSize: KartType.body, height: 1.35, color: tokens.textSecondary)),
+          ],
+          if (widget.eventCategory != null) ...[
+            const SizedBox(height: 2),
+            Text(widget.eventCategory!, style: TextStyle(fontSize: KartType.secondary, height: 1.35, color: tokens.textSecondary)),
           ],
           if (widget.networks.isNotEmpty) ...[const SizedBox(height: 14), SocialRow(links: widget.networks)],
           if (widget.bio.isNotEmpty) ...[
@@ -283,7 +292,7 @@ class _SparseProfileViewState extends State<SparseProfileView> {
               ),
             ),
           ],
-          if (widget.contactLines.isNotEmpty) ...[const SizedBox(height: 10), _contacts(context)],
+          if (widget.contactLines.isNotEmpty) ...[const SizedBox(height: 10), ContactLines(lines: widget.contactLines)],
           if (widget.showHint) ...[
             const SizedBox(height: 14),
             Text(SparseProfileView.connectHint, style: TextStyle(fontSize: KartType.secondary, height: 1.35, color: tokens.textSecondary)),
@@ -311,36 +320,9 @@ class _SparseProfileViewState extends State<SparseProfileView> {
       ),
     );
   }
-
-  Widget _contacts(BuildContext context) {
-    final tokens = KartTokens.of(context);
-    return Material(
-      color: _blockColor(context),
-      borderRadius: BorderRadius.circular(16),
-      clipBehavior: Clip.antiAlias,
-      child: Column(
-        children: [
-          for (final line in widget.contactLines)
-            InkWell(
-              onTap: line.onTap,
-              child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-                child: Row(
-                  children: [
-                    Icon(line.icon, size: 20, color: tokens.textPrimary),
-                    const SizedBox(width: 12),
-                    Expanded(child: Text(line.value, style: TextStyle(fontSize: KartType.body, fontWeight: FontWeight.w500, color: tokens.textPrimary))),
-                  ],
-                ),
-              ),
-            ),
-        ],
-      ),
-    );
-  }
 }
 
-/// Photo puis feuille. La feuille est mesurée d'abord ; la photo prend ce qui
+/// Photo, feuille, puis étiquette éventuelle à cheval sur le bord. La feuille est mesurée d'abord ; la photo prend ce qui
 /// reste de la hauteur visible, avec un minimum, et passe sous ses coins.
 class _PhotoAboveSheet extends MultiChildRenderObjectWidget {
   final double available;
@@ -383,12 +365,17 @@ class _RenderPhotoAboveSheet extends RenderBox
   void performLayout() {
     final width = constraints.maxWidth;
     final photo = firstChild!;
-    final sheet = lastChild!;
+    final sheet = childAfter(photo)!;
+    final pin = childAfter(sheet);
     sheet.layout(BoxConstraints.tightFor(width: width), parentUsesSize: true);
     final rest = _available - sheet.size.height;
     final photoHeight = rest > _minPhoto ? rest : _minPhoto;
     photo.layout(BoxConstraints.tightFor(width: width, height: photoHeight + _overlap));
     (sheet.parentData! as _SlotData).offset = Offset(0, photoHeight);
+    if (pin != null) {
+      pin.layout(BoxConstraints(maxWidth: width - 40), parentUsesSize: true);
+      (pin.parentData! as _SlotData).offset = Offset(width - 20 - pin.size.width, photoHeight - pin.size.height / 2);
+    }
     size = constraints.constrain(Size(width, photoHeight + sheet.size.height));
   }
 

@@ -4,6 +4,7 @@ import '../../../core/network/api_error.dart';
 import '../../../core/theme/kart_tokens.dart';
 import '../../../core/ui/feedback/feedback_overlay.dart';
 import '../../../shared/widgets/glass_dialog.dart';
+import '../../../shared/widgets/glass_menu.dart';
 import '../../../shared/widgets/glass_sheet.dart';
 import '../../../shared/widgets/legal_consent_checkbox.dart' show kSupportEmail;
 import '../services/event_space_service.dart';
@@ -27,13 +28,25 @@ Future<void> showReportSheet(
   );
 }
 
+/// Ce que le blocage fait vraiment (UserBlock côté serveur) : il ne masque ni
+/// les contacts déjà enregistrés, ni les communautés, ni un lien de carte.
+const blockEffect = "Vous ne vous verrez plus dans Explorer ni dans les événements";
+
+/// Entrées communes du menu « … » d'une personne.
+List<GlassMenuItem<String>> safetyMenuItems() => const [
+      GlassMenuItem(value: 'report', icon: Icons.flag_outlined, title: 'Signaler', subtitle: reportHint),
+      GlassMenuItem(value: 'block', icon: Icons.block_rounded, title: 'Bloquer', subtitle: blockEffect, destructive: true, dividerBefore: true),
+    ];
+
+const reportHint = "Prévenir l'équipe KART";
+
 /// Bloquer une personne : confirmation, puis elle disparaît des listes,
 /// dans les deux sens, sans être prévenue.
 Future<bool> confirmAndBlock(BuildContext context, {required int userId, required String name}) async {
   final ok = await GlassDialog.confirm(
     context,
     title: 'Bloquer $name ?',
-    message: "Vous ne verrez plus cette personne dans Explorer ni dans les listes d'événements, et elle ne vous verra plus. "
+    message: "$blockEffect. "
         "Les demandes en attente entre vous sont annulées. Elle n'est pas prévenue. Vous pourrez la débloquer depuis votre profil.",
     confirmLabel: 'Bloquer',
   );
@@ -41,7 +54,7 @@ Future<bool> confirmAndBlock(BuildContext context, {required int userId, require
   try {
     await SafetyService().block(userId);
     if (context.mounted) {
-      FeedbackOverlay.showSuccess(context, title: 'Personne bloquée', subtitle: '$name ne vous verra plus.');
+      FeedbackOverlay.showSuccess(context, title: 'Personne bloquée', subtitle: '$blockEffect.');
     }
     return true;
   } catch (e) {

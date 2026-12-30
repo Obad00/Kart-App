@@ -486,15 +486,16 @@ class CardService {
     }
   }
 
-  /// Enregistre une vue/lead sur une carte publique
-  /// Appelé depuis la page publique quand quelqu'un scanne le QR
+  /// Enregistre un visiteur sur une carte publique. [source] : « qr_scan »
+  /// seulement après un vrai scan, « contact_form » pour le formulaire. Ouvrir
+  /// un profil depuis l'app n'est pas un scan : ne rien envoyer.
   /// Collecte automatiquement les informations de l'appareil
   static Future<Map<String, dynamic>> registerCardView({
     required String slug,
     String? name,
     String? email,
     String? phone,
-    String source = 'qr_scan',
+    required String source,
     int? userId,
   }) async {
     try {
