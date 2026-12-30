@@ -267,7 +267,7 @@ class _LogoPickerFieldState extends State<LogoPickerField> {
                   'Le logo est gardé en entier, sans être coupé.',
                   textAlign: TextAlign.center,
                   style: TextStyle(
-                    color: colors.onSurface.withValues(alpha: 0.5),
+                    color: colors.onSurface.withValues(alpha: 0.65),
                     fontSize: KartType.label,
                   ),
                 ),
@@ -295,7 +295,7 @@ class _LogoPickerFieldState extends State<LogoPickerField> {
                   'Pour couper des marges ou choisir une zone.',
                   textAlign: TextAlign.center,
                   style: TextStyle(
-                    color: colors.onSurface.withValues(alpha: 0.5),
+                    color: colors.onSurface.withValues(alpha: 0.65),
                     fontSize: KartType.label,
                   ),
                 ),
@@ -378,7 +378,7 @@ class _LogoPickerFieldState extends State<LogoPickerField> {
           Text(
             'Logo',
             style: TextStyle(
-              color: colors.onSurface.withValues(alpha: 0.4),
+              color: colors.onSurface.withValues(alpha: 0.65),
               fontSize: KartType.label,
             ),
           ),
@@ -421,7 +421,7 @@ class _LogoPickerFieldState extends State<LogoPickerField> {
         Text(
           widget.label,
           style: TextStyle(
-            color: colors.onSurface.withValues(alpha: 0.5),
+            color: colors.onSurface.withValues(alpha: 0.65),
             fontSize: KartType.secondary,
             fontWeight: FontWeight.w500,
           ),
@@ -468,7 +468,7 @@ class _LogoPickerFieldState extends State<LogoPickerField> {
                           ? 'Appuyez pour modifier'
                           : 'Format PNG ou JPG recommandé',
                       style: TextStyle(
-                        color: colors.onSurface.withValues(alpha: 0.4),
+                        color: colors.onSurface.withValues(alpha: 0.65),
                         fontSize: KartType.label,
                       ),
                     ),

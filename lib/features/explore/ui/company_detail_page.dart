@@ -145,7 +145,7 @@ class _CompanyDetailPageState extends State<CompanyDetailPage> {
             children: [
               Text(_error ?? 'Entreprise introuvable',
                   style: TextStyle(
-                      color: colors.onSurface.withValues(alpha: 0.6))),
+                      color: colors.onSurface.withValues(alpha: 0.65))),
               const SizedBox(height: 12),
               ElevatedButton(onPressed: _load, child: const Text('Réessayer')),
             ],
@@ -198,7 +198,7 @@ class _CompanyDetailPageState extends State<CompanyDetailPage> {
                       detail.industry!,
                       style: TextStyle(
                         fontSize: KartType.secondary,
-                        color: colors.onSurface.withValues(alpha: 0.55),
+                        color: colors.onSurface.withValues(alpha: 0.65),
                       ),
                     ),
                   ],
@@ -245,7 +245,7 @@ class _CompanyDetailPageState extends State<CompanyDetailPage> {
             style: TextStyle(
               fontSize: KartType.secondary,
               fontWeight: FontWeight.w600,
-              color: colors.onSurface.withValues(alpha: 0.5),
+              color: colors.onSurface.withValues(alpha: 0.65),
               letterSpacing: 0.3,
             ),
           ),

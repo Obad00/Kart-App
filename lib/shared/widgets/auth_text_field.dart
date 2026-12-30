@@ -107,7 +107,7 @@ class _AuthTextFieldState extends State<AuthTextField>
     // Couleurs adaptatives selon le theme
     final primaryColor = colors.primary;
     final textColor = colors.onSurface;
-    final hintColor = colors.onSurface.withValues(alpha: 0.5);
+    final hintColor = colors.onSurface.withValues(alpha: 0.65);
 
     final borderColor = isFocused
         ? primaryColor

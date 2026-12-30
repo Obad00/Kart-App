@@ -75,7 +75,7 @@ class _AllProfilesPageState extends State<AllProfilesPage> {
                       child: Text(
                         'Aucun profil à découvrir pour le moment',
                         style: TextStyle(
-                          color: colors.onSurface.withValues(alpha: 0.5),
+                          color: colors.onSurface.withValues(alpha: 0.65),
                         ),
                       ),
                     ),

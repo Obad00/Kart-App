@@ -34,7 +34,7 @@ Future<bool> confirmCardDeactivation(BuildContext context) async {
                   child: Text(
                     'Annuler',
                     style: TextStyle(
-                      color: colors.onSurface.withValues(alpha: 0.6),
+                      color: colors.onSurface.withValues(alpha: 0.65),
                       fontWeight: FontWeight.w600,
                     ),
                   ),

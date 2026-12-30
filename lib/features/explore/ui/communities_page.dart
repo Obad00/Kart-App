@@ -32,7 +32,7 @@ class CommunitiesPage extends StatelessWidget {
                     color: Theme.of(context)
                         .colorScheme
                         .onSurface
-                        .withValues(alpha: 0.5),
+                        .withValues(alpha: 0.65),
                   ),
                 ),
               );
@@ -60,6 +60,7 @@ class CommunitiesPage extends StatelessWidget {
                         builder: (_) => CommunityMembersPage(
                           communityId: community.id,
                           communityName: community.name,
+                          onMembershipChanged: provider.applyMembership,
                         ),
                       ),
                     ),

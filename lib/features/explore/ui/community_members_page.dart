@@ -1,25 +1,48 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+
+import '../../../core/theme/kart_tokens.dart';
+import '../../../core/theme/kart_type.dart';
+import '../../../core/ui/feedback/feedback_overlay.dart';
+import '../../../shared/utils/search_key.dart';
+import '../../../shared/widgets/app_search_bar.dart';
+import '../../../shared/widgets/bottom_nav_metrics.dart';
+import '../../../shared/widgets/filter_pill_chip.dart';
+import '../../../shared/widgets/glass_dialog.dart';
+import '../../../shared/widgets/glass_menu.dart';
+import '../../public_card/widgets/sparse_profile_view.dart' show RoundWhiteButton;
 import '../models/community.dart';
 import '../models/explore_user.dart';
+import '../providers/connection_store.dart';
 import '../services/community_service.dart';
-import '../widgets/explore_user_row.dart';
-import '../../../shared/widgets/glass_app_bar.dart';
-import '../../../shared/widgets/bottom_nav_metrics.dart';
-import '../../../core/ui/feedback/feedback_overlay.dart';
-import '../../../core/theme/kart_type.dart';
+import '../widgets/community_header.dart';
+import '../widgets/community_member_views.dart';
 
-/// Membres d'une communauté — ouvert en tapant sur une carte "Réseaux
-/// populaires"/"à rejoindre" (Explorer), y compris avant de l'avoir
-/// rejointe.
+enum _Filter {
+  all('Tous'),
+  discover('À découvrir'),
+  contacts('Mes contacts');
+
+  final String label;
+  const _Filter(this.label);
+}
+
+/// Page d'une communauté, ouverte depuis Explorer, y compris avant de
+/// l'avoir rejointe : bloc bleu nuit, puis feuille avec les membres.
 class CommunityMembersPage extends StatefulWidget {
   final int communityId;
   final String communityName;
+
+  /// Adhésion ou départ enregistré : la carte d'Explorer se met à jour.
+  final ValueChanged<Community>? onMembershipChanged;
 
   const CommunityMembersPage({
     super.key,
     required this.communityId,
     required this.communityName,
+    this.onMembershipChanged,
   });
 
   @override
@@ -27,11 +50,17 @@ class CommunityMembersPage extends StatefulWidget {
 }
 
 class _CommunityMembersPageState extends State<CommunityMembersPage> {
+  static const double _barHeight = 60;
+
   final _service = CommunityService();
+  final _scroll = ScrollController();
+  final _search = TextEditingController();
   Community? _community;
   List<ExploreUser> _members = [];
+  _Filter _filter = _Filter.all;
   bool _isLoading = true;
-  String? _error;
+  bool _failed = false;
+  bool _joining = false;
 
   @override
   void initState() {
@@ -39,10 +68,17 @@ class _CommunityMembersPageState extends State<CommunityMembersPage> {
     _load();
   }
 
+  @override
+  void dispose() {
+    _scroll.dispose();
+    _search.dispose();
+    super.dispose();
+  }
+
   Future<void> _load() async {
     setState(() {
       _isLoading = true;
-      _error = null;
+      _failed = false;
     });
     try {
       final result = await _service.fetchMembers(widget.communityId);
@@ -52,159 +88,299 @@ class _CommunityMembersPageState extends State<CommunityMembersPage> {
         _members = result.members;
         _isLoading = false;
       });
-    } catch (e) {
+    } catch (_) {
       if (!mounted) return;
       setState(() {
-        _error = 'Impossible de charger ce réseau.';
+        _failed = true;
         _isLoading = false;
       });
     }
   }
 
+  Future<void> _setJoined(bool joined) async {
+    final community = _community;
+    if (community == null || _joining) return;
+    HapticFeedback.selectionClick();
+    setState(() => _joining = true);
+    try {
+      final count = joined ? await _service.join(community.id) : await _service.leave(community.id);
+      final updated = community.copyWith(isJoined: joined, membersCount: count);
+      widget.onMembershipChanged?.call(updated);
+      if (mounted) setState(() => _community = updated);
+    } catch (_) {
+      if (mounted) {
+        FeedbackOverlay.showError(context,
+            title: 'Action impossible', subtitle: 'Une erreur est survenue, réessayez.');
+      }
+    } finally {
+      if (mounted) setState(() => _joining = false);
+    }
+  }
+
+  Future<void> _confirmLeave() async {
+    final confirmed = await GlassDialog.confirm(
+      context,
+      title: 'Quitter la communauté ?',
+      message: 'Vous ne ferez plus partie de « ${_community?.name ?? widget.communityName} ». '
+          'Vos contacts restent dans vos contacts.',
+      confirmLabel: 'Quitter',
+    );
+    if (confirmed && mounted) await _setJoined(false);
+  }
+
+  ConnectionStatus _statusOf(ExploreUser user) => ConnectionStore.instance
+      .linkOf(user.id, fallback: user.connectionStatus, fallbackRequestId: user.connectionRequestId)
+      .status;
+
+  List<ExploreUser> _visibleMembers() {
+    final query = searchKey(_search.text);
+    return _members.where((user) {
+      final isContact = _statusOf(user) == ConnectionStatus.contact;
+      if (_filter == _Filter.contacts && !isContact) return false;
+      if (_filter == _Filter.discover && isContact) return false;
+      return query.isEmpty ||
+          [user.name, user.jobTitle, user.company].any((text) => searchKey(text ?? '').contains(query));
+    }).toList();
+  }
+
+  void _clearSearch() => setState(() {
+        _search.clear();
+        _filter = _Filter.all;
+      });
+
+  bool get _isDark => Theme.of(context).brightness == Brightness.dark;
+
+  /// Feuille des membres : blanche, ou le fond de page en thème sombre.
+  Color get _sheet {
+    final tokens = KartTokens.of(context);
+    return _isDark ? tokens.pageBackground : tokens.sheetBackground;
+  }
+
+  /// Rond blanc à icône bleu nuit, ou sombre à icône blanche.
+  Widget _roundButton(Widget child) => RoundWhiteButton(
+        color: _isDark ? KartTokens.of(context).pageBackground : Colors.white,
+        iconColor: _isDark ? Colors.white : KartTokens.night,
+        child: child,
+      );
+
   @override
   Widget build(BuildContext context) {
-    final colors = Theme.of(context).colorScheme;
-    final glassAppBar = GlassAppBar(title: Text(widget.communityName));
-    final topPadding =
-        glassAppBar.preferredSize.height + MediaQuery.of(context).padding.top;
+    final tokens = KartTokens.of(context);
+    final top = MediaQuery.paddingOf(context).top;
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      value: SystemUiOverlayStyle.light,
+      child: Scaffold(
+        backgroundColor: _sheet,
+        body: Stack(
+          children: [
+            // Rebond d'iOS en haut de page : le bleu continue au-dessus.
+            AnimatedBuilder(
+              animation: _scroll,
+              builder: (_, __) => Container(
+                color: KartTokens.night,
+                height: _scroll.hasClients ? math.max(0, -_scroll.offset) + 1 : 1,
+              ),
+            ),
+            CustomScrollView(
+              controller: _scroll,
+              keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+              slivers: [
+                SliverToBoxAdapter(child: _top(top)),
+                ListenableBuilder(
+                  listenable: ConnectionStore.instance,
+                  builder: (context, _) => _content(tokens),
+                ),
+                SliverToBoxAdapter(
+                  child: SizedBox(
+                      height: 24 + BottomNavMetrics.bottomInset(MediaQuery.paddingOf(context).bottom)),
+                ),
+              ],
+            ),
+            _bar(top),
+          ],
+        ),
+      ),
+    );
+  }
 
-    return Scaffold(
-      backgroundColor: colors.surface,
-      body: Stack(
+  /// Bloc bleu nuit, puis le haut arrondi de la feuille par-dessus.
+  Widget _top(double topInset) {
+    return ColoredBox(
+      color: KartTokens.night,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          SafeArea(
-            top: false,
-            bottom: false,
-            child: _buildBody(colors, topPadding),
+          Padding(
+            padding: EdgeInsets.fromLTRB(20, topInset + _barHeight + 8, 20, 24),
+            child: CommunityHeader(
+              name: _community?.name ?? widget.communityName,
+              community: _community,
+              members: _members,
+              busy: _joining,
+              onJoin: () => _setJoined(true),
+            ),
           ),
-          Positioned(
-            top: 0,
-            left: 0,
-            right: 0,
-            child: SizedBox(height: topPadding, child: glassAppBar),
+          Container(
+            padding: const EdgeInsets.only(top: 20),
+            decoration: BoxDecoration(
+              color: _sheet,
+              borderRadius: const BorderRadius.vertical(top: Radius.circular(28)),
+            ),
+            child: _members.isEmpty ? const SizedBox(height: 8) : _tools(),
           ),
         ],
       ),
     );
   }
 
-  Widget _buildBody(ColorScheme colors, double topPadding) {
+  Widget _tools() => Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 20),
+            child: AppSearchBar(
+              controller: _search,
+              hintText: 'Rechercher un membre',
+              onChanged: (_) => setState(() {}),
+            ),
+          ),
+          const SizedBox(height: 12),
+          SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            padding: const EdgeInsets.symmetric(horizontal: 20),
+            child: Row(
+              children: [
+                for (final filter in _Filter.values) ...[
+                  if (filter != _Filter.all) const SizedBox(width: 8),
+                  FilterPillChip(
+                    label: filter.label,
+                    active: _filter == filter,
+                    onTap: () => setState(() => _filter = filter),
+                  ),
+                ],
+              ],
+            ),
+          ),
+          const SizedBox(height: 16),
+        ],
+      );
+
+  Widget _content(KartTokens tokens) {
     if (_isLoading) {
-      return Padding(
-        padding: EdgeInsets.only(top: topPadding),
-        child: const Center(child: CircularProgressIndicator()),
+      return const SliverToBoxAdapter(
+        child: Padding(padding: EdgeInsets.all(48), child: Center(child: CircularProgressIndicator())),
       );
     }
+    if (_failed) {
+      return _message(tokens, 'Impossible de charger cette communauté.', action: 'Réessayer', onAction: _load);
+    }
+    if (_members.isEmpty) return _message(tokens, 'Aucun autre membre à afficher pour le moment.');
 
-    if (_error != null) {
-      return Padding(
-        padding: EdgeInsets.only(top: topPadding),
-        child: Center(
+    final visible = _visibleMembers();
+    if (visible.isNotEmpty) {
+      return CommunityMembersGrid(members: visible);
+    }
+    final query = _search.text.trim();
+    if (query.isNotEmpty) {
+      return _message(tokens, 'Aucun membre trouvé pour « $query ».',
+          action: 'Voir tous les membres', onAction: _clearSearch);
+    }
+    return _message(
+        tokens,
+        _filter == _Filter.contacts
+            ? 'Aucun de vos contacts dans cette communauté pour le moment.'
+            : 'Tous les membres sont déjà dans vos contacts.');
+  }
+
+  Widget _message(KartTokens tokens, String text, {String? action, VoidCallback? onAction}) => SliverToBoxAdapter(
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(32, 36, 32, 0),
           child: Column(
-            mainAxisSize: MainAxisSize.min,
             children: [
-              Text(_error!,
-                  style: TextStyle(color: colors.onSurface.withValues(alpha: 0.6))),
-              const SizedBox(height: 12),
-              ElevatedButton(onPressed: _load, child: const Text('Réessayer')),
+              Text(text,
+                  textAlign: TextAlign.center,
+                  style: TextStyle(fontSize: KartType.body, height: 1.4, color: tokens.textSecondary)),
+              if (action != null) ...[
+                const SizedBox(height: 8),
+                TextButton(
+                  onPressed: onAction,
+                  style: TextButton.styleFrom(
+                      minimumSize: const Size(0, 44), foregroundColor: KartTokens.textColor(context, tokens.activeBlue)),
+                  child: Text(action,
+                      style: const TextStyle(fontSize: KartType.body, fontWeight: KartType.bold)),
+                ),
+              ],
             ],
           ),
         ),
       );
-    }
 
-    final community = _community;
-
-    return ListView(
-      padding: EdgeInsets.only(
-        top: topPadding + 12,
-        bottom: 24 + BottomNavMetrics.bottomInset(MediaQuery.of(context).padding.bottom),
-      ),
-      children: [
-        if (community != null)
-          Padding(
-            padding: const EdgeInsets.fromLTRB(20, 0, 20, 16),
-            child: Row(
-              children: [
-                Container(
-                  width: 44,
-                  height: 44,
-                  decoration: BoxDecoration(
-                    color: community.color.withValues(alpha: Community.badgeAlpha),
-                    shape: BoxShape.circle,
-                  ),
-                  child: Icon(Icons.groups_rounded, color: community.readableOn(colors.surface), size: 22),
+  /// Boutons toujours en place. Quand le grand nom est passé dessous, une
+  /// barre bleu nuit apparaît derrière eux avec le nom.
+  Widget _bar(double topInset) {
+    return AnimatedBuilder(
+      animation: _scroll,
+      builder: (context, _) {
+        final collapsed = _scroll.hasClients && _scroll.offset > 40;
+        final menu = _community?.isJoined == true;
+        return Container(
+          height: topInset + _barHeight,
+          padding: EdgeInsets.fromLTRB(16, topInset + 8, 16, 8),
+          color: collapsed ? KartTokens.night : null,
+          child: Row(
+            children: [
+              _roundButton(
+                IconButton(
+                  tooltip: 'Retour',
+                  padding: EdgeInsets.zero,
+                  icon: const Icon(Icons.arrow_back_rounded, size: 22),
+                  onPressed: () => Navigator.maybePop(context),
                 ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        '${community.membersCount} membre${community.membersCount > 1 ? 's' : ''}',
-                        style: TextStyle(
-                          fontSize: KartType.body,
-                          fontWeight: FontWeight.w600,
-                          color: colors.onSurface,
-                        ),
-                      ),
-                      if (community.description?.isNotEmpty == true)
-                        Text(
-                          community.description!,
-                          style: TextStyle(
-                            fontSize: KartType.secondary,
-                            color: colors.onSurface.withValues(alpha: 0.55),
-                          ),
-                        ),
-                    ],
-                  ),
-                ),
-                OutlinedButton(
-                  onPressed: () async {
-                    HapticFeedback.selectionClick();
-                    try {
-                      if (community.isJoined) {
-                        await _service.leave(community.id);
-                      } else {
-                        await _service.join(community.id);
-                      }
-                      _load();
-                    } catch (e) {
-                      if (!mounted) return;
-                      FeedbackOverlay.showError(context, title: 'Action impossible', subtitle: 'Une erreur est survenue, réessayez.');
-                    }
-                  },
-                  style: OutlinedButton.styleFrom(
-                    foregroundColor: community.isJoined
-                        ? colors.onSurface.withValues(alpha: 0.6)
-                        : community.color,
-                    side: BorderSide(
-                      color: community.isJoined
-                          ? colors.onSurface.withValues(alpha: 0.15)
-                          : community.color.withValues(alpha: 0.4),
-                    ),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(999),
-                    ),
-                  ),
-                  child: Text(community.isJoined ? 'Quitter' : 'Rejoindre'),
-                ),
-              ],
-            ),
-          ),
-        if (_members.isEmpty)
-          Padding(
-            padding: const EdgeInsets.symmetric(vertical: 40),
-            child: Center(
-              child: Text(
-                'Aucun autre membre à afficher pour le moment',
-                style: TextStyle(color: colors.onSurface.withValues(alpha: 0.5)),
               ),
-            ),
-          )
-        else
-          ..._members.map((member) => ExploreUserRow(user: member)),
-      ],
+              Expanded(
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 12),
+                  child: AnimatedOpacity(
+                    opacity: collapsed ? 1 : 0,
+                    duration: const Duration(milliseconds: 150),
+                    child: ExcludeSemantics(
+                      excluding: !collapsed,
+                      child: Text(
+                        _community?.name ?? widget.communityName,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        textAlign: TextAlign.center,
+                        style: const TextStyle(
+                            fontFamily: KartType.titles,
+                            fontSize: KartType.barTitle,
+                            fontWeight: KartType.bold,
+                            color: Colors.white),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+              if (menu)
+                _roundButton(
+                  GlassMenuButton<void Function()>(
+                    tooltip: "Plus d'options",
+                    itemBuilder: (_) => [
+                      GlassMenuItem(
+                          value: _confirmLeave,
+                          icon: Icons.logout_rounded,
+                          title: 'Quitter la communauté',
+                          destructive: true),
+                    ],
+                    onSelected: (action) => action(),
+                    child: const Center(child: Icon(Icons.more_horiz_rounded, size: 22)),
+                  ),
+                )
+              else
+                const SizedBox(width: 44),
+            ],
+          ),
+        );
+      },
     );
   }
 }

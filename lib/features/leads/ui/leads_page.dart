@@ -308,7 +308,7 @@ class _LeadsPageState extends State<LeadsPage> {
                 height: 48,
                 decoration: BoxDecoration(
                   color: lead.hasContactInfo
-                      ? KartTokens.night
+                      ? KartTokens.initialsBackground(context)
                       : colors.onSurface.withValues(alpha: 0.1),
                   shape: BoxShape.circle,
                 ),

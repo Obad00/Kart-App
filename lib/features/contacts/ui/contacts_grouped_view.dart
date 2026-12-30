@@ -24,6 +24,7 @@ import '../widgets/favorites_strip.dart';
 import '../../public_card/ui/public_card_page.dart';
 import '../../../core/theme/kart_type.dart';
 import '../../../shared/widgets/touch_target.dart';
+import '../../../core/theme/kart_tokens.dart';
 
 // Couleur bleue thème
 const Color _themeBlue = Color(0xFF3B82F6);
@@ -331,7 +332,7 @@ class ContactsGroupedViewState extends State<ContactsGroupedView> {
                                         fontFamily: KartType.text,
                                         fontSize: KartType.secondary,
                                         color: colors.onSurface
-                                            .withValues(alpha: 0.55),
+                                            .withValues(alpha: 0.65),
                                       ),
                                       children: [
                                         TextSpan(
@@ -340,8 +341,8 @@ class ContactsGroupedViewState extends State<ContactsGroupedView> {
                                         TextSpan(
                                           text:
                                               plural(provider.groups.where((g) => g.highlight.id != 0).length, 'highlight'),
-                                          style: const TextStyle(
-                                            color: _themeBlue,
+                                          style: TextStyle(
+                                            color: KartTokens.textColor(context, _themeBlue),
                                             fontWeight: FontWeight.w600,
                                           ),
                                         ),
@@ -464,7 +465,7 @@ class ContactsGroupedViewState extends State<ContactsGroupedView> {
                         Text(
                           'Chargement des contacts...',
                           style: TextStyle(
-                            color: colors.onSurface.withValues(alpha: 0.6),
+                            color: colors.onSurface.withValues(alpha: 0.65),
                             fontSize: KartType.body,
                           ),
                         ),
@@ -561,7 +562,7 @@ class ContactsGroupedViewState extends State<ContactsGroupedView> {
               color: Theme.of(context)
                   .colorScheme
                   .onSurface
-                  .withValues(alpha: 0.5),
+                  .withValues(alpha: 0.65),
             ),
           ),
         ),
@@ -711,7 +712,7 @@ class ContactsGroupedViewState extends State<ContactsGroupedView> {
                 color: Theme.of(context)
                     .colorScheme
                     .onSurface
-                    .withValues(alpha: 0.5),
+                    .withValues(alpha: 0.65),
                 height: 1.6,
               ),
             ),
@@ -793,7 +794,7 @@ class ContactsGroupedViewState extends State<ContactsGroupedView> {
                 color: Theme.of(context)
                     .colorScheme
                     .onSurface
-                    .withValues(alpha: 0.5),
+                    .withValues(alpha: 0.65),
                 height: 1.6,
               ),
             ),

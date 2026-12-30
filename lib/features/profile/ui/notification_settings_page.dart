@@ -103,7 +103,7 @@ class _NotificationSettingsPageState extends State<NotificationSettingsPage> {
                   const SizedBox(height: 4),
                   Text(
                     subtitle,
-                    style: TextStyle(fontSize: KartType.secondary, color: colors.onSurface.withValues(alpha: 0.55)),
+                    style: TextStyle(fontSize: KartType.secondary, color: colors.onSurface.withValues(alpha: 0.65)),
                   ),
                 ],
               ),
@@ -147,7 +147,7 @@ class _NotificationSettingsPageState extends State<NotificationSettingsPage> {
                       : 'Vous ne recevrez plus de notifications sur cet appareil.',
                   style: TextStyle(
                       fontSize: KartType.label,
-                      color: colors.onSurface.withValues(alpha: 0.45)),
+                      color: colors.onSurface.withValues(alpha: 0.65)),
                 ),
                 const SizedBox(height: 20),
                 // Ces rappels sont des notifications push : sans elles, ils

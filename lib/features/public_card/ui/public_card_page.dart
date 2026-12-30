@@ -834,7 +834,7 @@ class _PublicCardPageState extends State<PublicCardPage>
                         style: TextStyle(
                           fontSize: KartType.body,
                           fontWeight: FontWeight.w500,
-                          color: _accentColor,
+                          color: KartTokens.textColor(context, _accentColor),
                         ),
                         // 2 lignes plutôt que la troncature à 1 ligne — même
                         // correctif que pour le nom juste au-dessus, un
@@ -850,7 +850,7 @@ class _PublicCardPageState extends State<PublicCardPage>
                         style: TextStyle(
                           fontSize: KartType.secondary,
                           fontWeight: FontWeight.w500,
-                          color: colors.onSurface.withValues(alpha: 0.6),
+                          color: colors.onSurface.withValues(alpha: 0.65),
                         ),
                         // 2 lignes, comme le nom et le poste au-dessus : un
                         // nom d'entreprise long (« Entreprise Exemple Santé
@@ -962,7 +962,7 @@ class _PublicCardPageState extends State<PublicCardPage>
               fontSize: KartType.smallest,
               fontWeight: FontWeight.w600,
               letterSpacing: 0.2,
-              color: colors.onSurface.withValues(alpha: 0.45),
+              color: colors.onSurface.withValues(alpha: 0.65),
             ),
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
@@ -1031,7 +1031,7 @@ class _PublicCardPageState extends State<PublicCardPage>
                 style: TextStyle(
                   fontSize: KartType.label,
                   fontWeight: FontWeight.w600,
-                  color: _accentColor,
+                  color: KartTokens.textColor(context, _accentColor),
                 ),
               ),
             ],
@@ -1353,7 +1353,7 @@ class _PublicCardPageState extends State<PublicCardPage>
                       child: Text(
                         'Aucun highlight créé pour le moment.',
                         style: TextStyle(
-                          color: colors.onSurface.withValues(alpha: 0.5),
+                          color: colors.onSurface.withValues(alpha: 0.65),
                         ),
                       ),
                     ),
@@ -1609,7 +1609,7 @@ class _PublicCardPageState extends State<PublicCardPage>
                       label,
                       style: TextStyle(
                         fontSize: KartType.label,
-                        color: colors.onSurface.withValues(alpha: 0.5),
+                        color: colors.onSurface.withValues(alpha: 0.65),
                         fontWeight: FontWeight.w500,
                         letterSpacing: 0.3,
                       ),
@@ -1695,7 +1695,7 @@ class _PublicCardPageState extends State<PublicCardPage>
                   'Ajoutez vos compétences depuis l’onglet Profil.',
                   style: TextStyle(
                       fontSize: KartType.body,
-                      color: colors.onSurface.withValues(alpha: 0.4)),
+                      color: colors.onSurface.withValues(alpha: 0.65)),
                 )
               : _buildChipsWithToggle(
                   colors,
@@ -1725,7 +1725,7 @@ class _PublicCardPageState extends State<PublicCardPage>
                   "Ajoutez vos centres d'intérêt depuis l’onglet Profil.",
                   style: TextStyle(
                       fontSize: KartType.body,
-                      color: colors.onSurface.withValues(alpha: 0.4)),
+                      color: colors.onSurface.withValues(alpha: 0.65)),
                 )
               : _buildChipsWithToggle(
                   colors,
@@ -1774,7 +1774,7 @@ class _PublicCardPageState extends State<PublicCardPage>
                     style: TextStyle(
                       fontSize: KartType.secondary,
                       fontWeight: FontWeight.w600,
-                      color: color,
+                      color: KartTokens.textColor(context, color),
                     ),
                   ),
                   AnimatedRotation(
@@ -1821,7 +1821,7 @@ class _PublicCardPageState extends State<PublicCardPage>
                 style: TextStyle(
                     fontSize: KartType.secondary,
                     fontWeight: FontWeight.w600,
-                    color: _accentColor),
+                    color: KartTokens.textColor(context, _accentColor)),
               ),
             ),
       children: [
@@ -1831,7 +1831,7 @@ class _PublicCardPageState extends State<PublicCardPage>
             child: Text(
               'Ajoutez votre première expérience depuis l’onglet Profil.',
               style: TextStyle(
-                  fontSize: KartType.body, color: colors.onSurface.withValues(alpha: 0.4)),
+                  fontSize: KartType.body, color: colors.onSurface.withValues(alpha: 0.65)),
             ),
           )
         else
@@ -1967,7 +1967,7 @@ class _PublicCardPageState extends State<PublicCardPage>
                 style: TextStyle(
                     fontSize: KartType.secondary,
                     fontWeight: FontWeight.w600,
-                    color: _accentColor),
+                    color: KartTokens.textColor(context, _accentColor)),
               ),
             ),
       children: [
@@ -1977,7 +1977,7 @@ class _PublicCardPageState extends State<PublicCardPage>
             child: Text(
               'Ajoutez votre formation depuis l’onglet Profil.',
               style: TextStyle(
-                  fontSize: KartType.body, color: colors.onSurface.withValues(alpha: 0.4)),
+                  fontSize: KartType.body, color: colors.onSurface.withValues(alpha: 0.65)),
             ),
           )
         else
@@ -2031,9 +2031,9 @@ class _PublicCardPageState extends State<PublicCardPage>
                     const SizedBox(height: 2),
                     Text(
                       school,
-                      style: const TextStyle(
+                      style: TextStyle(
                           fontSize: KartType.secondary,
-                          color: Color(0xFF8B5CF6),
+                          color: KartTokens.textColor(context, Color(0xFF8B5CF6)),
                           fontWeight: FontWeight.w500),
                     ),
                     const SizedBox(height: 4),
@@ -2050,9 +2050,9 @@ class _PublicCardPageState extends State<PublicCardPage>
                             ),
                             child: Text(
                               field,
-                              style: const TextStyle(
+                              style: TextStyle(
                                   fontSize: KartType.label,
-                                  color: Color(0xFF8B5CF6),
+                                  color: KartTokens.textColor(context, Color(0xFF8B5CF6)),
                                   fontWeight: FontWeight.w500),
                             ),
                           ),
@@ -2061,7 +2061,7 @@ class _PublicCardPageState extends State<PublicCardPage>
                           '$startYear - $endYear',
                           style: TextStyle(
                               fontSize: KartType.label,
-                              color: colors.onSurface.withValues(alpha: 0.45)),
+                              color: colors.onSurface.withValues(alpha: 0.65)),
                         ),
                       ],
                     ),
@@ -2323,7 +2323,7 @@ class _PublicTimelineItem extends StatelessWidget {
                         style: TextStyle(
                             fontSize: KartType.secondary,
                             fontWeight: FontWeight.w600,
-                            color: accentColor),
+                            color: KartTokens.textColor(context, accentColor)),
                       ),
                     ],
                     const SizedBox(height: 3),
@@ -2331,7 +2331,7 @@ class _PublicTimelineItem extends StatelessWidget {
                       period,
                       style: TextStyle(
                           fontSize: KartType.label,
-                          color: colors.onSurface.withValues(alpha: 0.45)),
+                          color: colors.onSurface.withValues(alpha: 0.65)),
                     ),
                     if (description.isNotEmpty) ...[
                       const SizedBox(height: 6),
@@ -2342,7 +2342,7 @@ class _PublicTimelineItem extends StatelessWidget {
                         style: TextStyle(
                             fontSize: KartType.label,
                             height: 1.4,
-                            color: colors.onSurface.withValues(alpha: 0.6)),
+                            color: colors.onSurface.withValues(alpha: 0.65)),
                       ),
                     ],
                   ],

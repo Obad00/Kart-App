@@ -5,6 +5,7 @@ import '../models/explore_user.dart';
 import '../providers/connection_store.dart';
 import '../../../shared/widgets/text_scale_clamp.dart';
 import '../../../core/theme/kart_type.dart';
+import '../../../core/theme/kart_tokens.dart';
 
 const _themeBlue = Color(0xFF3B82F6);
 
@@ -41,24 +42,14 @@ class ConnectActionButton extends StatelessWidget {
 
   ConnectionStore get _store => ConnectionStore.instance;
 
-  void _send(BuildContext context) {
-    HapticFeedback.mediumImpact();
-    runConnectionAction(
-        context,
-        () => _store.send(userId),
-        (link) => switch (link.status) {
-              ConnectionStatus.pendingReceived =>
-                '$userName vous a déjà envoyé une demande',
-              ConnectionStatus.contact => '$userName est dans vos contacts',
-              _ => 'Demande envoyée à $userName',
-            });
-  }
+  void _send(BuildContext context) =>
+      sendConnectionRequest(context, userId: userId, userName: userName);
 
-  void _cancel(BuildContext context, int requestId) {
-    HapticFeedback.lightImpact();
-    runConnectionAction(context, () => _store.cancel(userId, requestId),
-        (_) => 'Demande à $userName annulée');
-  }
+  void _cancel(BuildContext context, int requestId) => cancelConnectionRequest(
+      context,
+      userId: userId,
+      userName: userName,
+      requestId: requestId);
 
   void _respond(BuildContext context, int requestId, bool accept) {
     HapticFeedback.lightImpact();
@@ -273,6 +264,29 @@ class ConnectActionButton extends StatelessWidget {
         return null;
     }
   }
+}
+
+void sendConnectionRequest(BuildContext context,
+    {required int userId, required String userName}) {
+  HapticFeedback.mediumImpact();
+  runConnectionAction(
+      context,
+      () => ConnectionStore.instance.send(userId),
+      (link) => switch (link.status) {
+            ConnectionStatus.pendingReceived =>
+              '$userName vous a déjà envoyé une demande',
+            ConnectionStatus.contact => '$userName est dans vos contacts',
+            _ => 'Demande envoyée à $userName',
+          });
+}
+
+void cancelConnectionRequest(BuildContext context,
+    {required int userId, required String userName, required int requestId}) {
+  HapticFeedback.lightImpact();
+  runConnectionAction(
+      context,
+      () => ConnectionStore.instance.cancel(userId, requestId),
+      (_) => 'Demande à $userName annulée');
 }
 
 /// Réponse à une demande reçue. Un seul message, quel que soit l'écran.
@@ -492,7 +506,7 @@ class _SlideToConnectButtonState extends State<_SlideToConnectButton>
                       child: Padding(
                         padding: EdgeInsets.symmetric(
                             horizontal: _thumbSize + _padding * 2),
-                        child: const FittedBox(
+                        child: FittedBox(
                           fit: BoxFit.scaleDown,
                           // "Se connecter" plutôt que "Glisser pour
                           // connecter" : plus court et plus lisible dans la
@@ -505,7 +519,7 @@ class _SlideToConnectButtonState extends State<_SlideToConnectButton>
                             style: TextStyle(
                               fontSize: KartType.sectionTitle,
                               fontWeight: FontWeight.w600,
-                              color: _themeBlue,
+                              color: KartTokens.textColor(context, _themeBlue),
                             ),
                           ),
                         ),
@@ -572,7 +586,7 @@ class _Badge extends StatelessWidget {
         style: TextStyle(
             fontSize: KartType.label,
             fontWeight: FontWeight.w600,
-            color: color),
+            color: KartTokens.textColor(context, color)),
       ),
     );
   }

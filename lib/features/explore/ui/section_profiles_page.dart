@@ -93,7 +93,7 @@ class _SectionProfilesPageState extends State<SectionProfilesPage> {
                         child: Text(
                           'Aucun profil à afficher pour le moment',
                           style: TextStyle(
-                            color: colors.onSurface.withValues(alpha: 0.5),
+                            color: colors.onSurface.withValues(alpha: 0.65),
                           ),
                         ),
                       ),

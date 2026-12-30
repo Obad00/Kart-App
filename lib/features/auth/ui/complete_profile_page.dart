@@ -181,7 +181,7 @@ class _CompleteProfilePageState extends State<CompleteProfilePage>
                     'Votre compte a été créé avec succès.\nComplétez vos informations pour continuer.',
                     textAlign: TextAlign.center,
                     style: TextStyle(
-                      color: colors.onSurface.withValues(alpha: 0.6),
+                      color: colors.onSurface.withValues(alpha: 0.65),
                       fontSize: KartType.body,
                       height: 1.4,
                     ),
@@ -231,7 +231,7 @@ class _CompleteProfilePageState extends State<CompleteProfilePage>
                         Text(
                           'Ces informations seront visibles sur votre carte digitale',
                           style: TextStyle(
-                            color: colors.onSurface.withValues(alpha: 0.5),
+                            color: colors.onSurface.withValues(alpha: 0.65),
                             fontSize: KartType.secondary,
                           ),
                         ),
@@ -300,7 +300,7 @@ class _CompleteProfilePageState extends State<CompleteProfilePage>
                             child: Text(
                               'Passer cette étape',
                               style: TextStyle(
-                                color: colors.onSurface.withValues(alpha: 0.5),
+                                color: colors.onSurface.withValues(alpha: 0.65),
                                 fontSize: KartType.body,
                               ),
                             ),
@@ -344,7 +344,7 @@ class _CompleteProfilePageState extends State<CompleteProfilePage>
                 style: TextStyle(
                   color: isActive
                       ? colors.surface
-                      : colors.onSurface.withValues(alpha: 0.5),
+                      : colors.onSurface.withValues(alpha: 0.65),
                   fontWeight: FontWeight.w600,
                   fontSize: KartType.body,
                 ),
@@ -357,7 +357,7 @@ class _CompleteProfilePageState extends State<CompleteProfilePage>
             style: TextStyle(
               color: isActive
                   ? colors.onSurface
-                  : colors.onSurface.withValues(alpha: 0.4),
+                  : colors.onSurface.withValues(alpha: 0.65),
               fontSize: KartType.label,
               fontWeight: isActive ? FontWeight.w600 : FontWeight.w400,
             ),

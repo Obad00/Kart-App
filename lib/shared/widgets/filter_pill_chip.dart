@@ -27,6 +27,8 @@ class FilterPillChip extends StatelessWidget {
   final IconData? icon;
 
   static const _themeBlue = Color(0xFF3B82F6);
+  /// Un cran plus foncé que le bleu des boutons : 4,5:1 avec le blanc.
+  static const _activeBlue = Color(0xFF2563EB);
   static const _verticalPadding = 10.0;
 
   /// Marge transparente au-dessus et au-dessous : 44 à toucher, 36 à voir.
@@ -68,7 +70,7 @@ class FilterPillChip extends StatelessWidget {
       child: Padding(
         padding: const EdgeInsets.symmetric(vertical: _touchMargin),
         child: Material(
-          color: active ? _themeBlue : colors.onSurface.withValues(alpha: 0.06),
+          color: active ? _activeBlue : colors.onSurface.withValues(alpha: 0.06),
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(8),
             side: BorderSide(color: _themeBlue.withValues(alpha: 0.3)),

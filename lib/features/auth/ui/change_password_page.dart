@@ -94,7 +94,7 @@ class _ChangePasswordPageState extends State<ChangePasswordPage> {
               const SizedBox(height: 8),
               Text(
                 'Saisissez votre mot de passe actuel puis choisissez-en un nouveau.',
-                style: TextStyle(color: colors.onSurface.withValues(alpha: 0.6), fontSize: KartType.body),
+                style: TextStyle(color: colors.onSurface.withValues(alpha: 0.65), fontSize: KartType.body),
               ),
               const SizedBox(height: 32),
               AuthTextField(

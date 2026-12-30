@@ -59,7 +59,7 @@ class ThemeToggleWidget extends StatelessWidget {
                       _label(themeProvider.themeMode),
                       style: TextStyle(
                         fontSize: KartType.secondary,
-                        color: colors.onSurface.withValues(alpha: 0.6),
+                        color: colors.onSurface.withValues(alpha: 0.65),
                       ),
                     ),
                   ],
@@ -150,7 +150,7 @@ class ThemeToggleWidget extends StatelessWidget {
                 style: TextStyle(
                   fontSize: KartType.label,
                   fontWeight: FontWeight.w600,
-                  color: active ? colors.onPrimary : colors.onSurface.withValues(alpha: 0.6),
+                  color: active ? colors.onPrimary : colors.onSurface.withValues(alpha: 0.65),
                 ),
               ),
             ],

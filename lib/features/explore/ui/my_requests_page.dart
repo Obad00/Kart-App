@@ -10,6 +10,7 @@ import '../../../shared/widgets/glass_app_bar.dart';
 import '../../../shared/widgets/sticky_header_delegate.dart';
 import '../../../shared/widgets/bottom_nav_metrics.dart';
 import '../../../core/theme/kart_type.dart';
+import '../../../core/theme/kart_tokens.dart';
 
 /// "Mes demandes" — accepter/refuser une demande de connexion reçue,
 /// suivre celles envoyées. Anciennement un onglet de la page Explorer
@@ -142,7 +143,7 @@ class _MyRequestsPageState extends State<MyRequestsPage> {
                                     ? 'Impossible de charger vos demandes.'
                                     : 'Aucune demande pour l\'instant',
                                 style: TextStyle(
-                                  color: colors.onSurface.withValues(alpha: 0.5),
+                                  color: colors.onSurface.withValues(alpha: 0.65),
                                 ),
                               ),
                               if (failed)
@@ -195,7 +196,7 @@ class _MyRequestRow extends StatelessWidget {
 
   Color _statusColor(String status, ColorScheme colors) => switch (status) {
         'accepted' || 'connected' => Colors.green,
-        'declined' => colors.onSurface.withValues(alpha: 0.6),
+        'declined' => colors.onSurface.withValues(alpha: 0.75),
         _ => _blue,
       };
 
@@ -291,7 +292,7 @@ class _MyRequestRow extends StatelessWidget {
                             .join(' · '),
                         style: TextStyle(
                             fontSize: KartType.label,
-                            color: colors.onSurface.withValues(alpha: 0.55)),
+                            color: colors.onSurface.withValues(alpha: 0.65)),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                       ),
@@ -321,7 +322,7 @@ class _MyRequestRow extends StatelessWidget {
                   style: TextStyle(
                       fontSize: KartType.label,
                       fontWeight: FontWeight.w600,
-                      color: _statusColor(status, colors)),
+                      color: KartTokens.textColor(context, _statusColor(status, colors))),
                 ),
               ),
           ],

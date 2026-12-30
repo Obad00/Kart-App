@@ -55,7 +55,7 @@ class SocialAuthButtons extends StatelessWidget {
               child: Text(
                 'ou',
                 style: TextStyle(
-                  color: colors.onSurface.withValues(alpha: 0.5),
+                  color: colors.onSurface.withValues(alpha: 0.65),
                   fontSize: KartType.secondary,
                 ),
               ),

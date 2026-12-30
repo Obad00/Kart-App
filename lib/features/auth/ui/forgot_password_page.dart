@@ -84,7 +84,7 @@ class _ForgotPasswordPageState extends State<ForgotPasswordPage> {
               Text(
                 'Indiquez votre adresse email, nous vous enverrons un lien pour le réinitialiser.',
                 style: TextStyle(
-                  color: colors.onSurface.withValues(alpha: 0.6),
+                  color: colors.onSurface.withValues(alpha: 0.65),
                   fontSize: KartType.body,
                 ),
               ),

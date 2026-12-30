@@ -160,7 +160,7 @@ class _LoginPageState extends State<LoginPage>
                                   'Accédez à votre carte digitale',
                                   style: TextStyle(
                                     color:
-                                        colors.onSurface.withValues(alpha: 0.6),
+                                        colors.onSurface.withValues(alpha: 0.65),
                                     fontSize: KartType.body,
                                   ),
                                 ),
@@ -205,7 +205,7 @@ class _LoginPageState extends State<LoginPage>
                                     'Mot de passe oublié ?',
                                     style: TextStyle(
                                       color: colors.onSurface
-                                          .withValues(alpha: 0.6),
+                                          .withValues(alpha: 0.65),
                                       fontSize: KartType.secondary,
                                       fontWeight: FontWeight.w600,
                                     ),
@@ -353,7 +353,7 @@ class _LoginPageState extends State<LoginPage>
         Text(
           'Votre carte de visite digitale',
           style: TextStyle(
-            color: colors.onSurface.withValues(alpha: 0.5),
+            color: colors.onSurface.withValues(alpha: 0.65),
             fontSize: KartType.body,
             letterSpacing: 0.5,
           ),
@@ -372,7 +372,7 @@ class _LoginPageState extends State<LoginPage>
           child: Text(
             'Pas encore de compte ? ',
             style: TextStyle(
-              color: colors.onSurface.withValues(alpha: 0.5),
+              color: colors.onSurface.withValues(alpha: 0.65),
               fontSize: KartType.body,
             ),
           ),

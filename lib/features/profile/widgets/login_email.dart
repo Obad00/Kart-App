@@ -152,7 +152,7 @@ class LoginEmailNotice extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
     final loginEmail = displayableEmail(context.watch<AuthProvider>().user?.email);
-    final muted = TextStyle(fontSize: KartType.secondary, color: colors.onSurface.withValues(alpha: 0.6));
+    final muted = TextStyle(fontSize: KartType.secondary, color: colors.onSurface.withValues(alpha: 0.65));
 
     return ValueListenableBuilder<TextEditingValue>(
       valueListenable: cardEmail,

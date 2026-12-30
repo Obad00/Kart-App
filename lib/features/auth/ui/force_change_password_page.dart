@@ -98,7 +98,7 @@ class _ForceChangePasswordPageState extends State<ForceChangePasswordPage> {
                 const SizedBox(height: 8),
                 Text(
                   'Choisissez un nouveau mot de passe pour continuer.',
-                  style: TextStyle(color: colors.onSurface.withValues(alpha: 0.6), fontSize: KartType.body),
+                  style: TextStyle(color: colors.onSurface.withValues(alpha: 0.65), fontSize: KartType.body),
                 ),
                 const SizedBox(height: 32),
                 AuthTextField(

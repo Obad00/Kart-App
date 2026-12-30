@@ -386,7 +386,7 @@ class _RegisterPageState extends State<RegisterPage>
             _getStepSubtitle(),
             key: ValueKey('sub$_currentPage'),
             style: TextStyle(
-              color: colors.onSurface.withValues(alpha: 0.6),
+              color: colors.onSurface.withValues(alpha: 0.65),
               fontSize: KartType.body,
             ),
           ),
@@ -578,7 +578,7 @@ class _RegisterPageState extends State<RegisterPage>
         Text(
           'Déjà un compte ? ',
           style: TextStyle(
-            color: colors.onSurface.withValues(alpha: 0.5),
+            color: colors.onSurface.withValues(alpha: 0.65),
             fontSize: KartType.body,
           ),
         ),

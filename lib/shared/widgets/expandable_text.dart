@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../core/theme/kart_type.dart';
+import '../../core/theme/kart_tokens.dart';
 
 /// Texte tronqué à [maxLines] avec un bascule "Voir plus / Voir moins" (et
 /// son chevron qui pivote) quand le texte dépasse — pour les descriptions
@@ -65,7 +66,7 @@ class _ExpandableTextState extends State<ExpandableText> {
                       style: TextStyle(
                         fontSize: KartType.secondary,
                         fontWeight: FontWeight.w600,
-                        color: accent,
+                        color: KartTokens.textColor(context, accent),
                       ),
                     ),
                     AnimatedRotation(

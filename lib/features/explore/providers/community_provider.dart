@@ -28,6 +28,15 @@ class CommunityProvider extends SafeChangeNotifier {
     notifyListeners();
   }
 
+  /// Adhésion changée depuis la page de la communauté.
+  void applyMembership(Community community) {
+    final index = communities.indexWhere((c) => c.id == community.id);
+    if (index == -1) return;
+    communities[index] = communities[index].copyWith(
+        isJoined: community.isJoined, membersCount: community.membersCount);
+    notifyListeners();
+  }
+
   /// Bascule rejoindre/quitter — mise à jour optimiste (le compteur affiché
   /// change tout de suite), corrigée avec le vrai total renvoyé par le
   /// serveur une fois la requête terminée ; en cas d'échec, on revient à

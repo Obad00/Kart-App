@@ -74,7 +74,7 @@ class SecurePinBanner extends StatelessWidget {
                     'Vous utilisez encore le code reçu à l\'inscription — définissez un vrai mot de passe.',
                     style: TextStyle(
                       fontSize: KartType.label,
-                      color: colors.onSurface.withValues(alpha: 0.55),
+                      color: colors.onSurface.withValues(alpha: 0.65),
                       fontWeight: FontWeight.w500,
                     ),
                   ),
