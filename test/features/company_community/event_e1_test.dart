@@ -245,14 +245,14 @@ void main() {
       expect(CompanyEventSummary.fromJson({'id': 2, 'name': 'Sans affiche'}).imageUrl, isNull);
     });
 
-    testWidgets('image entière (contain) sur fond flou (cover) de la même image', (tester) async {
+    testWidgets('image entière (contain) sur fond uni, sans flou', (tester) async {
       await tester.pumpWidget(const MaterialApp(
         home: Scaffold(body: PosterImage(imageUrl: 'https://example.test/affiche-a4.jpg')),
       ));
       final images = tester.widgetList<CachedNetworkImage>(find.byType(CachedNetworkImage)).toList();
-      expect(images.map((i) => i.fit), [BoxFit.cover, BoxFit.contain]);
-      expect(images.map((i) => i.imageUrl).toSet(), {'https://example.test/affiche-a4.jpg'});
-      expect(find.byType(ImageFiltered), findsOneWidget);
+      expect(images.map((i) => i.fit), [BoxFit.contain]);
+      expect(images.single.imageUrl, 'https://example.test/affiche-a4.jpg');
+      expect(find.byType(ImageFiltered), findsNothing);
     });
   });
 

@@ -40,6 +40,7 @@ import '../../../shared/widgets/expandable_text.dart';
 import '../../../shared/widgets/glass_sheet.dart';
 import '../../../core/ui/feedback/feedback_overlay.dart';
 import '../../../core/theme/kart_type.dart';
+import '../../../shared/widgets/touch_target.dart';
 
 // Même bleu (indigo) que CompletionSections._interestsAccentColor côté
 // profil — cohérence entre l'affichage lecture seule ici et l'éditeur.
@@ -73,7 +74,6 @@ class PublicCardPage extends StatefulWidget {
   final String? organizerContactPhone;
 
   /// Disposition d'un profil presque vide (deux à l'essai).
-  final SparseProfileLayout sparseLayout;
 
   const PublicCardPage({
     super.key,
@@ -83,7 +83,6 @@ class PublicCardPage extends StatefulWidget {
     this.initialConnectionRequestId,
     this.organizerContactEmail,
     this.organizerContactPhone,
-    this.sparseLayout = SparseProfileLayout.photo,
   });
 
   @override
@@ -661,10 +660,7 @@ class _PublicCardPageState extends State<PublicCardPage>
     final name = fullName.isEmpty ? 'Utilisateur' : fullName;
 
     return Scaffold(
-      body: AnnotatedRegion(
-        // Photo ou bleu nuit sous l'heure : icônes blanches.
-        value: widget.sparseLayout == SparseProfileLayout.photo ? SystemUiOverlayStyle.light : statusBarStyleFor(context),
-        child: GestureDetector(
+      body: GestureDetector(
           // Même geste de retour que la page complète.
           onHorizontalDragEnd: (details) {
             if ((details.primaryVelocity ?? 0) > 250 && Navigator.of(context).canPop()) {
@@ -672,7 +668,6 @@ class _PublicCardPageState extends State<PublicCardPage>
             }
           },
           child: SparseProfileView(
-            layout: widget.sparseLayout,
             photo: avatarUrl.isEmpty ? null : CachedNetworkImageProvider(avatarUrl),
             onPhotoTap: avatarUrl.isEmpty ? null : () => PhotoViewer.show(context, avatarUrl),
             initials: getInitials(fullName, fallback: '?'),
@@ -711,7 +706,6 @@ class _PublicCardPageState extends State<PublicCardPage>
             ],
           ),
         ),
-      ),
     );
   }
 
@@ -1432,7 +1426,7 @@ class _PublicCardPageState extends State<PublicCardPage>
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Padding(
-          padding: const EdgeInsets.fromLTRB(0, 16, 0, 12),
+          padding: trailing == null ? const EdgeInsets.fromLTRB(0, 16, 0, 12) : const EdgeInsets.fromLTRB(0, 10, 0, 6),
           child: Row(
             children: [
               Container(
@@ -1449,7 +1443,7 @@ class _PublicCardPageState extends State<PublicCardPage>
                   title,
                   style: TextStyle(
                     fontFamily: KartType.titles,
-                    fontSize: KartType.sectionTitle,
+                    fontSize: KartType.profileSection,
                     fontWeight: FontWeight.w600,
                     color: colors.onSurface,
                     letterSpacing: 0.2,
@@ -1820,7 +1814,7 @@ class _PublicCardPageState extends State<PublicCardPage>
       title: 'Expériences',
       trailing: sorted.isEmpty
           ? null
-          : GestureDetector(
+          : TouchTarget(
               onTap: () => _showAllExperiences(colors, sorted),
               child: Text(
                 'Voir tout',
@@ -1966,7 +1960,7 @@ class _PublicCardPageState extends State<PublicCardPage>
       title: 'Formation',
       trailing: sorted.length <= 3
           ? null
-          : GestureDetector(
+          : TouchTarget(
               onTap: () => _showAllEducations(colors, sorted),
               child: Text(
                 'Voir tout',

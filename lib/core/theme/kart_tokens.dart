@@ -6,6 +6,9 @@ import 'package:flutter/material.dart';
 /// de coder des couleurs en dur.
 @immutable
 class KartTokens extends ThemeExtension<KartTokens> {
+  /// Bleu nuit de la marque : fond uni des initiales et des en-têtes.
+  static const Color night = Color(0xFF002842);
+
   /// Fond de page — identique à scaffoldBackgroundColor/colorScheme.surface.
   final Color pageBackground;
 

@@ -53,6 +53,7 @@ import 'notification_settings_page.dart';
 import '../../../shared/utils/status_bar_style.dart';
 import '../../../shared/widgets/glass_sheet.dart';
 import '../../../core/theme/kart_type.dart';
+import '../../../shared/widgets/touch_target.dart';
 
 /// Ouvre la feuille « Couleur et logo » (couleur d'accent et logo de la
 /// carte). Depuis le Profil, et depuis « Personnaliser ma carte publique ».
@@ -503,7 +504,9 @@ class _ProfilePageState extends State<ProfilePage>
                   Positioned(
                     bottom: 0,
                     right: 0,
-                    child: GestureDetector(
+                    child: TouchTarget(
+                      label: 'Changer la photo',
+                      alignment: Alignment.bottomRight,
                       onTap: () => _showAvatarOptions(avatarUrl != null),
                       child: Container(
                         padding: const EdgeInsets.all(5),
@@ -878,7 +881,7 @@ class _ProfilePageState extends State<ProfilePage>
         style: TextButton.styleFrom(
           foregroundColor: companyColor,
           padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-          minimumSize: const Size(0, 0),
+          minimumSize: const Size(TouchTarget.size, TouchTarget.size),
           tapTargetSize: MaterialTapTargetSize.shrinkWrap,
         ),
         child: const Text(
@@ -960,7 +963,7 @@ class _ProfilePageState extends State<ProfilePage>
           onTap: collapsible ? onToggle : null,
           borderRadius: BorderRadius.circular(20),
           child: Padding(
-            padding: EdgeInsets.fromLTRB(0, cardStyle ? 4 : 0, 0, 12),
+            padding: EdgeInsets.fromLTRB(0, cardStyle ? 4 : 0, 0, trailing == null ? 12 : 4),
             child: Row(
               children: [
                 Container(
@@ -981,7 +984,7 @@ class _ProfilePageState extends State<ProfilePage>
                     title,
                     style: TextStyle(
                       fontFamily: KartType.titles,
-                      fontSize: KartType.sectionTitle,
+                      fontSize: KartType.profileSection,
                       fontWeight: FontWeight.w600,
                       color: colors.onSurface,
                       letterSpacing: 0.2,

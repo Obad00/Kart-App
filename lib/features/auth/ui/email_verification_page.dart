@@ -219,14 +219,7 @@ class _EmailVerificationPageState extends State<EmailVerificationPage> {
                   width: 88,
                   height: 88,
                   decoration: BoxDecoration(
-                    gradient: LinearGradient(
-                      colors: [
-                        colors.onSurface.withValues(alpha: isDark ? 0.14 : 0.08),
-                        colors.onSurface.withValues(alpha: isDark ? 0.05 : 0.03),
-                      ],
-                      begin: Alignment.topLeft,
-                      end: Alignment.bottomRight,
-                    ),
+                    color: colors.onSurface.withValues(alpha: isDark ? 0.1 : 0.06),
                     borderRadius: BorderRadius.circular(24),
                   ),
                   child: _proceeding

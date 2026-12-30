@@ -67,11 +67,11 @@ class CommunityCard extends StatelessWidget {
                 width: 40,
                 height: 40,
                 decoration: BoxDecoration(
-                  color: community.color.withValues(alpha: 0.16),
+                  color: community.color.withValues(alpha: Community.badgeAlpha),
                   shape: BoxShape.circle,
                 ),
                 child: Icon(Icons.groups_rounded,
-                    color: community.color, size: 20),
+                    color: community.readableOn(colors.surface), size: 20),
               ),
               const SizedBox(height: 10),
               Text(
@@ -121,10 +121,10 @@ class CommunityCard extends StatelessWidget {
                   style: ElevatedButton.styleFrom(
                     backgroundColor: community.isJoined
                         ? colors.onSurface.withValues(alpha: 0.06)
-                        : community.color.withValues(alpha: 0.16),
+                        : community.color.withValues(alpha: Community.badgeAlpha),
                     foregroundColor: community.isJoined
                         ? colors.onSurface.withValues(alpha: 0.7)
-                        : community.color,
+                        : community.readableOn(colors.surface),
                     elevation: 0,
                     padding: const EdgeInsets.symmetric(vertical: 9),
                     shape: RoundedRectangleBorder(

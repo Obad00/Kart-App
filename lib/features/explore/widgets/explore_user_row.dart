@@ -6,8 +6,7 @@ import '../../public_card/ui/public_card_page.dart';
 import '../models/explore_user.dart';
 import 'connect_action_button.dart';
 import '../../../core/theme/kart_type.dart';
-
-const _accentAmber = Color(0xFFF59E0B);
+import '../../../core/theme/kart_tokens.dart';
 
 /// Rangée compacte d'un profil dans l'annuaire — avatar rond, nom (+
 /// badge "profil complet"), poste, entreprise, bouton "Se connecter"
@@ -48,13 +47,7 @@ class ExploreUserRow extends StatelessWidget {
 
   Widget _avatarFallback() {
     return Container(
-      decoration: const BoxDecoration(
-        gradient: LinearGradient(
-          colors: [Color(0xFF1D4ED8), Color(0xFF6D28D9)],
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-        ),
-      ),
+      color: KartTokens.night,
       child: Center(
         child: Text(
           getInitials(user.name),
@@ -69,13 +62,99 @@ class ExploreUserRow extends StatelessWidget {
     );
   }
 
+  /// Largeur de l'avatar et de sa marge.
+  static const double _textInset = 64;
+
+  Widget _identity(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+    final avatarUrl = _avatarUrl;
+    final jobTitle = user.jobTitle ?? '';
+    final company = user.company ?? '';
+
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.center,
+      children: [
+        ClipOval(
+          child: SizedBox(
+            width: 52,
+            height: 52,
+            child: avatarUrl != null
+                ? CachedNetworkImage(
+                    imageUrl: avatarUrl,
+                    fit: BoxFit.cover,
+                    filterQuality: FilterQuality.high,
+                    fadeInDuration: const Duration(milliseconds: 200),
+                    placeholder: (context, url) => _avatarFallback(),
+                    errorWidget: (context, url, error) => _avatarFallback(),
+                  )
+                : _avatarFallback(),
+          ),
+        ),
+        const SizedBox(width: 12),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  Flexible(
+                    child: Text(
+                      user.name,
+                      style: TextStyle(
+                        fontFamily: KartType.titles,
+                        fontSize: KartType.cardTitle,
+                        fontWeight: FontWeight.w600,
+                        color: colors.onSurface,
+                      ),
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ),
+                  // Le backend trie déjà l'annuaire par complétion
+                  // décroissante — ce badge la rend visible ici.
+                  if (user.hasCompleteProfile) ...[
+                    const SizedBox(width: 4),
+                    const Icon(Icons.verified_rounded,
+                        size: 15, color: Color(0xFF3B82F6)),
+                  ],
+                ],
+              ),
+              if (jobTitle.isNotEmpty) ...[
+                const SizedBox(height: 2),
+                Text(
+                  jobTitle,
+                  style: TextStyle(
+                    fontSize: KartType.secondary,
+                    fontWeight: FontWeight.w500,
+                    color: colors.onSurface.withValues(alpha: 0.7),
+                  ),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ],
+              if (company.isNotEmpty) ...[
+                const SizedBox(height: 1),
+                Text(
+                  company,
+                  style: TextStyle(
+                    fontSize: KartType.label,
+                    color: colors.onSurface.withValues(alpha: 0.55),
+                  ),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ],
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final avatarUrl = _avatarUrl;
-    final jobTitle = user.jobTitle ?? '';
-    final company = user.company ?? '';
 
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
@@ -100,88 +179,12 @@ class ExploreUserRow extends StatelessWidget {
                 ),
               ],
             ),
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.center,
-              children: [
-                ClipOval(
-                  child: SizedBox(
-                    width: 52,
-                    height: 52,
-                    child: avatarUrl != null
-                        ? CachedNetworkImage(
-                            imageUrl: avatarUrl,
-                            fit: BoxFit.cover,
-                            filterQuality: FilterQuality.high,
-                            fadeInDuration: const Duration(milliseconds: 200),
-                            placeholder: (context, url) => _avatarFallback(),
-                            errorWidget: (context, url, error) =>
-                                _avatarFallback(),
-                          )
-                        : _avatarFallback(),
-                  ),
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Row(
-                        children: [
-                          Flexible(
-                            child: Text(
-                              user.name,
-                              style: TextStyle(
-                                fontFamily: KartType.titles,
-                                fontSize: KartType.cardTitle,
-                                fontWeight: FontWeight.w600,
-                                color: colors.onSurface,
-                              ),
-                              maxLines: 2,
-                              overflow: TextOverflow.ellipsis,
-                            ),
-                          ),
-                          // Le backend trie déjà l'annuaire par complétion
-                          // décroissante — ce badge la rend visible ici.
-                          if (user.hasCompleteProfile) ...[
-                            const SizedBox(width: 4),
-                            const Icon(Icons.verified_rounded,
-                                size: 15, color: _accentAmber),
-                          ],
-                        ],
-                      ),
-                      if (jobTitle.isNotEmpty) ...[
-                        const SizedBox(height: 2),
-                        Text(
-                          jobTitle,
-                          style: const TextStyle(
-                            fontSize: KartType.secondary,
-                            fontWeight: FontWeight.w600,
-                            color: _accentAmber,
-                          ),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                        ),
-                      ],
-                      if (company.isNotEmpty) ...[
-                        const SizedBox(height: 1),
-                        Text(
-                          company,
-                          style: TextStyle(
-                            fontSize: KartType.label,
-                            color: colors.onSurface.withValues(alpha: 0.55),
-                          ),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                        ),
-                      ],
-                    ],
-                  ),
-                ),
-                const SizedBox(width: 10),
+            child: LayoutBuilder(
+              builder: (context, constraints) {
                 // compact:true — un simple bouton tap, le geste "glisser
                 // pour se connecter" n'a pas la place de fonctionner dans
                 // une rangée aussi étroite (cf. ConnectActionButton).
-                ConnectActionButton(
+                final button = ConnectActionButton(
                   // Cf. ExploreProfileCard : nécessaire pour que
                   // ExploreProvider.updateUserConnection() (déclenché
                   // depuis cette rangée OU depuis la fiche détail ouverte
@@ -194,8 +197,34 @@ class ExploreUserRow extends StatelessWidget {
                   initialStatus: user.connectionStatus,
                   initialRequestId: user.connectionRequestId,
                   compact: true,
-                ),
-              ],
+                );
+                final identity = _identity(context);
+                // Petit écran et texte agrandi : le bouton passe sous le nom,
+                // qui serait sinon coupé en plein mot.
+                final scale = MediaQuery.textScalerOf(context).scale(100) / 100;
+                final textWidth =
+                    constraints.maxWidth - _textInset - 10 - 102 * scale;
+                if (textWidth < 100 * scale) {
+                  return Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      identity,
+                      const SizedBox(height: 10),
+                      Padding(
+                        padding: const EdgeInsets.only(left: _textInset),
+                        child: button,
+                      ),
+                    ],
+                  );
+                }
+                return Row(
+                  children: [
+                    Expanded(child: identity),
+                    const SizedBox(width: 10),
+                    button,
+                  ],
+                );
+              },
             ),
           ),
         ),

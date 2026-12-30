@@ -393,14 +393,7 @@ final argb = color.toARGB32();
         Container(
           padding: const EdgeInsets.all(20),
           decoration: BoxDecoration(
-            gradient: LinearGradient(
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
-              colors: [
-                _primaryColor.withValues(alpha: 0.15),
-                _primaryColor.withValues(alpha: 0.05)
-              ],
-            ),
+            color: _primaryColor.withValues(alpha: 0.1),
             borderRadius: BorderRadius.circular(20),
             border: Border.all(color: _primaryColor.withValues(alpha: 0.3)),
           ),
@@ -412,12 +405,6 @@ final argb = color.toARGB32();
                 decoration: BoxDecoration(
                   color: _primaryColor,
                   borderRadius: BorderRadius.circular(12),
-                  boxShadow: [
-                    BoxShadow(
-                        color: _primaryColor.withValues(alpha: 0.4),
-                        blurRadius: 12,
-                        offset: const Offset(0, 4))
-                  ],
                 ),
                 child: _logoPath != null
                     ? ClipRRect(

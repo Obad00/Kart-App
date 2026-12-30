@@ -11,6 +11,7 @@ import '../ui/completion_form_page.dart';
 import '../ui/skill_editor_sheet.dart';
 import '../ui/interests_editor_sheet.dart';
 import '../../../core/theme/kart_type.dart';
+import '../../../shared/widgets/touch_target.dart';
 
 // Bleu (indigo) partout dans "Centres d'intérêt" — bouton "+", puces de
 // l'éditeur ET puces en lecture seule — même structure de puce (SkillChip)
@@ -161,7 +162,7 @@ class _CompletionSectionsState extends State<CompletionSections> {
         // consorts ci-dessous), ce header s'aligne donc directement sur le
         // bord de la page plutôt que de garder le retrait pensé pour
         // l'ancien encart.
-        padding: const EdgeInsets.fromLTRB(0, 16, 0, 12),
+        padding: const EdgeInsets.fromLTRB(0, 10, 0, 6),
         child: Row(
           children: [
             Container(
@@ -180,12 +181,13 @@ class _CompletionSectionsState extends State<CompletionSections> {
                 title,
                 style: TextStyle(
                     fontFamily: KartType.titles,
-                    fontSize: KartType.sectionTitle,
+                    fontSize: KartType.profileSection,
                     fontWeight: FontWeight.w600,
                     color: colors.onSurface),
               ),
             ),
-            GestureDetector(
+            TouchTarget(
+              label: 'Ajouter',
               onTap: onAddTap,
               child: Container(
                 width: 32,
@@ -199,7 +201,7 @@ class _CompletionSectionsState extends State<CompletionSections> {
                     size: 18, color: _accent(context, const Color(0xFF3B82F6))),
               ),
             ),
-            const SizedBox(width: 8),
+            const SizedBox(width: 2),
             Icon(
               expanded
                   ? Icons.keyboard_arrow_up_rounded
@@ -335,7 +337,9 @@ class _CompletionSectionsState extends State<CompletionSections> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Padding(
-          padding: const EdgeInsets.fromLTRB(0, 16, 0, 12),
+          padding: allExperiences.isEmpty
+              ? const EdgeInsets.fromLTRB(0, 16, 0, 12)
+              : const EdgeInsets.fromLTRB(0, 10, 0, 6),
           child: Row(
             children: [
               Container(
@@ -353,13 +357,14 @@ class _CompletionSectionsState extends State<CompletionSections> {
                   'Expériences',
                   style: TextStyle(
                       fontFamily: KartType.titles,
-                      fontSize: KartType.sectionTitle,
+                      fontSize: KartType.profileSection,
                       fontWeight: FontWeight.w600,
                       color: colors.onSurface),
                 ),
               ),
               if (allExperiences.isNotEmpty) ...[
-                GestureDetector(
+                TouchTarget(
+                  label: 'Ajouter une expérience',
                   onTap: () =>
                       _openForm(context, section: 'experiences', addOnly: true),
                   child: Container(
@@ -373,8 +378,8 @@ class _CompletionSectionsState extends State<CompletionSections> {
                         Icon(Icons.add_rounded, size: 16, color: accentColor),
                   ),
                 ),
-                const SizedBox(width: 10),
-                GestureDetector(
+                const SizedBox(width: 2),
+                TouchTarget(
                   onTap: () => _showAllExperiences(
                       context, colors, sorted, allExperiences),
                   child: Text(

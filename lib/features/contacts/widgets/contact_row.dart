@@ -7,6 +7,7 @@ import '../models/contact_model.dart';
 import '../../public_card/ui/public_card_page.dart';
 import '../../../core/ui/feedback/feedback_overlay.dart';
 import '../../../core/theme/kart_type.dart';
+import '../../../core/theme/kart_tokens.dart';
 
 const _themeBlue = Color(0xFF3B82F6);
 
@@ -145,13 +146,7 @@ class ContactRow extends StatelessWidget {
                 height: 48,
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
-                  gradient: avatarUrl == null
-                      ? const LinearGradient(
-                          colors: [Color(0xFF2563EB), Color(0xFF1D4ED8)],
-                          begin: Alignment.topLeft,
-                          end: Alignment.bottomRight,
-                        )
-                      : null,
+                  color: avatarUrl == null ? KartTokens.night : null,
                   image: avatarUrl != null
                       ? DecorationImage(
                           image: CachedNetworkImageProvider(avatarUrl),

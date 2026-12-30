@@ -23,6 +23,7 @@ import '../widgets/add_contact_sheet.dart';
 import '../widgets/favorites_strip.dart';
 import '../../public_card/ui/public_card_page.dart';
 import '../../../core/theme/kart_type.dart';
+import '../../../shared/widgets/touch_target.dart';
 
 // Couleur bleue thème
 const Color _themeBlue = Color(0xFF3B82F6);
@@ -305,7 +306,7 @@ class ContactsGroupedViewState extends State<ContactsGroupedView> {
                     children: [
                       // En-tête : titre + total de contacts / favoris + actions (+ / ...)
                       Padding(
-                        padding: const EdgeInsets.fromLTRB(20, 8, 20, 0),
+                        padding: const EdgeInsets.fromLTRB(20, 8, 16, 0),
                         child: Row(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
@@ -362,7 +363,6 @@ class ContactsGroupedViewState extends State<ContactsGroupedView> {
                                 onTap: () => showAddContactSheet(context),
                               ),
                             ),
-                            const SizedBox(width: 8),
                             _ContactsMenuButton(
                               // Basé sur la sélection RÉELLE (selectedContacts), pas
                               // sur le flag externe — sinon "Supprimer"/"Exporter" ne
@@ -822,17 +822,16 @@ class _SquareIconButton extends StatelessWidget {
 
     return Tooltip(
       message: tooltip,
-      child: Material(
+      child: TouchTarget(
+        onTap: () {
+          HapticFeedback.lightImpact();
+          onTap();
+        },
+        child: Material(
         color: colors.surface,
         shape: const CircleBorder(),
         elevation: 0,
-        child: InkWell(
-          customBorder: const CircleBorder(),
-          onTap: () {
-            HapticFeedback.lightImpact();
-            onTap();
-          },
-          child: Container(
+        child: Container(
             width: 28,
             height: 28,
             decoration: BoxDecoration(
@@ -913,6 +912,9 @@ class _ContactsMenuButton extends StatelessWidget {
           destructive: true,
         ),
       ],
+      child: SizedBox.square(
+        dimension: TouchTarget.size,
+        child: Center(
       child: Container(
         width: 36,
         height: 36,
@@ -931,6 +933,8 @@ class _ContactsMenuButton extends StatelessWidget {
           Icons.more_horiz_rounded,
           color: colors.onSurface.withValues(alpha: 0.7),
           size: 20,
+        ),
+      ),
         ),
       ),
     );

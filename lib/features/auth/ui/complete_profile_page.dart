@@ -147,14 +147,7 @@ class _CompleteProfilePageState extends State<CompleteProfilePage>
                     width: 72,
                     height: 72,
                     decoration: BoxDecoration(
-                      gradient: LinearGradient(
-                        colors: [
-                          Colors.green.withValues(alpha: 0.3),
-                          Colors.green.withValues(alpha: 0.1),
-                        ],
-                        begin: Alignment.topLeft,
-                        end: Alignment.bottomRight,
-                      ),
+                      color: Colors.green.withValues(alpha: 0.18),
                       borderRadius: BorderRadius.circular(20),
                       border: Border.all(
                         color: Colors.green.withValues(alpha: 0.3),
@@ -380,12 +373,7 @@ class _CompleteProfilePageState extends State<CompleteProfilePage>
         height: 2,
         margin: const EdgeInsets.only(bottom: 24),
         decoration: BoxDecoration(
-          gradient: LinearGradient(
-            colors: [
-              colors.onSurface.withValues(alpha: 0.4),
-              colors.onSurface.withValues(alpha: 0.1),
-            ],
-          ),
+          color: colors.onSurface.withValues(alpha: 0.25),
           borderRadius: BorderRadius.circular(1),
         ),
       ),

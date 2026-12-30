@@ -5,6 +5,7 @@ import 'package:url_launcher/url_launcher.dart';
 
 import '../providers/leads_provider.dart';
 import '../../../core/theme/kart_type.dart';
+import '../../../core/theme/kart_tokens.dart';
 
 /// Page affichant la liste des leads (personnes ayant scanne la carte)
 class LeadsPage extends StatefulWidget {
@@ -178,12 +179,7 @@ class _LeadsPageState extends State<LeadsPage> {
       margin: const EdgeInsets.all(16),
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
-        gradient: LinearGradient(
-          colors: [
-            const Color(0xFF3B82F6).withValues(alpha: 0.15),
-            const Color(0xFF8B5CF6).withValues(alpha: 0.08),
-          ],
-        ),
+        color: const Color(0xFF3B82F6).withValues(alpha: 0.1),
         borderRadius: BorderRadius.circular(16),
         border: Border.all(
           color: const Color(0xFF3B82F6).withValues(alpha: 0.3),
@@ -311,13 +307,8 @@ class _LeadsPageState extends State<LeadsPage> {
                 width: 48,
                 height: 48,
                 decoration: BoxDecoration(
-                  gradient: lead.hasContactInfo
-                      ? const LinearGradient(
-                          colors: [Color(0xFF3B82F6), Color(0xFF8B5CF6)],
-                        )
-                      : null,
                   color: lead.hasContactInfo
-                      ? null
+                      ? KartTokens.night
                       : colors.onSurface.withValues(alpha: 0.1),
                   shape: BoxShape.circle,
                 ),

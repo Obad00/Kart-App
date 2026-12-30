@@ -791,14 +791,7 @@ class _ExplorePageState extends State<ExplorePage> {
                     height: 88,
                     decoration: BoxDecoration(
                       shape: BoxShape.circle,
-                      gradient: LinearGradient(
-                        colors: [
-                          _themeBlue.withValues(alpha: 0.12),
-                          const Color(0xFF6D28D9).withValues(alpha: 0.12),
-                        ],
-                        begin: Alignment.topLeft,
-                        end: Alignment.bottomRight,
-                      ),
+                      color: _themeBlue.withValues(alpha: 0.12),
                     ),
                     child: const Icon(Icons.explore_outlined,
                         size: 40, color: _themeBlue),
@@ -839,7 +832,7 @@ class _ExplorePageState extends State<ExplorePage> {
                 onSeeAll: hasMoreThanPreview ? _openAllProfiles : null,
               ),
               SizedBox(
-                height: TextScaleClamp.grow(context, 258, textShare: 0.6),
+                height: ExploreProfileCard.heightFor(context, preview),
                 child: ListView.separated(
                   padding: const EdgeInsets.symmetric(horizontal: 16),
                   scrollDirection: Axis.horizontal,

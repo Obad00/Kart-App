@@ -130,10 +130,10 @@ class _CommunityMembersPageState extends State<CommunityMembersPage> {
                   width: 44,
                   height: 44,
                   decoration: BoxDecoration(
-                    color: community.color.withValues(alpha: 0.16),
+                    color: community.color.withValues(alpha: Community.badgeAlpha),
                     shape: BoxShape.circle,
                   ),
-                  child: Icon(Icons.groups_rounded, color: community.color, size: 22),
+                  child: Icon(Icons.groups_rounded, color: community.readableOn(colors.surface), size: 22),
                 ),
                 const SizedBox(width: 12),
                 Expanded(

@@ -319,7 +319,6 @@ class _RegisterPageState extends State<RegisterPage>
     return Row(
       children: List.generate(3, (i) {
         final isActive = i <= _currentPage;
-        final isCurrent = i == _currentPage;
 
         return Expanded(
           child: AnimatedContainer(
@@ -331,14 +330,6 @@ class _RegisterPageState extends State<RegisterPage>
                   ? colors.onSurface
                   : colors.onSurface.withValues(alpha: 0.15),
               borderRadius: BorderRadius.circular(2),
-              boxShadow: isCurrent
-                  ? [
-                      BoxShadow(
-                        color: colors.onSurface.withValues(alpha: 0.3),
-                        blurRadius: 8,
-                      ),
-                    ]
-                  : [],
             ),
           ),
         );
@@ -357,14 +348,7 @@ class _RegisterPageState extends State<RegisterPage>
             width: 56,
             height: 56,
             decoration: BoxDecoration(
-              gradient: LinearGradient(
-                colors: [
-                  colors.onSurface.withValues(alpha: isDark ? 0.12 : 0.08),
-                  colors.onSurface.withValues(alpha: isDark ? 0.04 : 0.03),
-                ],
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-              ),
+              color: colors.onSurface.withValues(alpha: isDark ? 0.1 : 0.06),
               borderRadius: BorderRadius.circular(16),
             ),
             child: Icon(

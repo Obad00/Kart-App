@@ -25,7 +25,6 @@ class _AuthPrimaryButtonState extends State<AuthPrimaryButton>
     with SingleTickerProviderStateMixin {
   late AnimationController _controller;
   late Animation<double> _scaleAnim;
-  bool _isPressed = false;
 
   @override
   void initState() {
@@ -48,18 +47,15 @@ class _AuthPrimaryButtonState extends State<AuthPrimaryButton>
 
   void _handleTapDown(TapDownDetails details) {
     if (widget.onTap != null && !widget.loading) {
-      setState(() => _isPressed = true);
       _controller.forward();
     }
   }
 
   void _handleTapUp(TapUpDetails details) {
-    setState(() => _isPressed = false);
     _controller.reverse();
   }
 
   void _handleTapCancel() {
-    setState(() => _isPressed = false);
     _controller.reverse();
   }
 
@@ -91,32 +87,10 @@ class _AuthPrimaryButtonState extends State<AuthPrimaryButton>
             horizontal: widget.expanded ? 24 : 32,
           ),
           decoration: BoxDecoration(
-            gradient: isEnabled
-                ? const LinearGradient(
-                    colors: [
-                      Color(0xFFFFFFFF),
-                      Color(0xFFF0F0F0),
-                    ],
-                    begin: Alignment.topCenter,
-                    end: Alignment.bottomCenter,
-                  )
-                : null,
-            color: isEnabled ? null : Colors.grey[800],
+            color: isEnabled ? Colors.white : Colors.grey[800],
+            // Blanc sur fond clair : un contour fin le garde visible.
+            border: isEnabled && Theme.of(context).brightness == Brightness.light ? Border.all(color: const Color(0xFFC9CED6)) : null,
             borderRadius: BorderRadius.circular(16),
-            boxShadow: isEnabled && !_isPressed
-                ? [
-                    BoxShadow(
-                      color: Colors.white.withValues(alpha: 0.15),
-                      blurRadius: 20,
-                      offset: const Offset(0, 8),
-                    ),
-                    BoxShadow(
-                      color: Colors.black.withValues(alpha: 0.3),
-                      blurRadius: 10,
-                      offset: const Offset(0, 4),
-                    ),
-                  ]
-                : [],
           ),
           child: Center(
             child: widget.loading

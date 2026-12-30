@@ -20,18 +20,7 @@ class NoCardCta extends StatelessWidget {
           height: 88,
           decoration: BoxDecoration(
             shape: BoxShape.circle,
-            gradient: const LinearGradient(
-              colors: [_accent, Color(0xFF2563EB)],
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
-            ),
-            boxShadow: [
-              BoxShadow(
-                color: _accent.withValues(alpha: 0.35),
-                blurRadius: 24,
-                offset: const Offset(0, 8),
-              ),
-            ],
+            color: _accent,
           ),
           child: const Icon(Icons.qr_code_2, size: 40, color: Colors.white),
         ),
@@ -75,9 +64,6 @@ class NoCardCta extends StatelessWidget {
               fontSize: KartType.body,
               fontWeight: FontWeight.w600,
             ),
-            shadowColor: _accent.withValues(alpha: 0.4),
-          ).copyWith(
-            elevation: WidgetStateProperty.all(6),
           ),
         ),
       ],

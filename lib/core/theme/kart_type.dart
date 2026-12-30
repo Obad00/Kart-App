@@ -20,6 +20,9 @@ class KartType {
   /// Titre de section ou de feuille.
   static const double sectionTitle = 17;
 
+  /// Titre de section à l'intérieur d'un profil.
+  static const double profileSection = 15;
+
   /// Titre de carte, nom d'une personne.
   static const double cardTitle = 15;
   static const double body = 14;

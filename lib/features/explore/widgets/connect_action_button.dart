@@ -222,8 +222,7 @@ class ConnectActionButton extends StatelessWidget {
                 Text(text,
                     maxLines: 1,
                     style: const TextStyle(
-                        fontFamily: KartType.titles,
-                        fontSize: KartType.cardTitle,
+                        fontSize: KartType.body,
                         fontWeight: FontWeight.w600)),
                 if (icon != null) ...[
                   const SizedBox(width: 8),
@@ -504,7 +503,6 @@ class _SlideToConnectButtonState extends State<_SlideToConnectButton>
                             'Se connecter',
                             maxLines: 1,
                             style: TextStyle(
-                              fontFamily: KartType.titles,
                               fontSize: KartType.sectionTitle,
                               fontWeight: FontWeight.w600,
                               color: _themeBlue,

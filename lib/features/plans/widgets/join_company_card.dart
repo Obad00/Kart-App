@@ -69,18 +69,7 @@ class _JoinCompanyCardState extends State<JoinCompanyCard>
           width: double.infinity,
           padding: const EdgeInsets.all(20),
           decoration: BoxDecoration(
-            gradient: widget.highlight
-                ? LinearGradient(
-                    colors: [
-                      _accentColor.withValues(alpha: 0.18),
-                      _accentColor.withValues(alpha: 0.08),
-                    ],
-                    begin: Alignment.topLeft,
-                    end: Alignment.bottomRight,
-                  )
-                : null,
-            color:
-                widget.highlight ? null : Colors.white.withValues(alpha: 0.03),
+            color: widget.highlight ? _accentColor.withValues(alpha: 0.12) : Colors.white.withValues(alpha: 0.03),
             borderRadius: BorderRadius.circular(24),
             border: Border.all(
               color: widget.highlight
@@ -88,15 +77,6 @@ class _JoinCompanyCardState extends State<JoinCompanyCard>
                   : Colors.white.withValues(alpha: 0.1),
               width: widget.highlight ? 2 : 1,
             ),
-            boxShadow: widget.highlight
-                ? [
-                    BoxShadow(
-                      color: _accentColor.withValues(alpha: 0.1),
-                      blurRadius: 30,
-                      offset: const Offset(0, 10),
-                    ),
-                  ]
-                : [],
           ),
           child: SingleChildScrollView(
             physics: const NeverScrollableScrollPhysics(),
@@ -111,12 +91,7 @@ class _JoinCompanyCardState extends State<JoinCompanyCard>
                     vertical: 6,
                   ),
                   decoration: BoxDecoration(
-                    gradient: LinearGradient(
-                      colors: [
-                        _accentColor,
-                        _accentColor.withValues(alpha: 0.8),
-                      ],
-                    ),
+                    color: _accentColor,
                     borderRadius: BorderRadius.circular(20),
                   ),
                   child: const Row(

@@ -75,14 +75,7 @@ class _ForceChangePasswordPageState extends State<ForceChangePasswordPage> {
                   width: 64,
                   height: 64,
                   decoration: BoxDecoration(
-                    gradient: LinearGradient(
-                      colors: [
-                        colors.onSurface.withValues(alpha: isDark ? 0.12 : 0.08),
-                        colors.onSurface.withValues(alpha: isDark ? 0.04 : 0.03),
-                      ],
-                      begin: Alignment.topLeft,
-                      end: Alignment.bottomRight,
-                    ),
+                    color: colors.onSurface.withValues(alpha: isDark ? 0.1 : 0.06),
                     borderRadius: BorderRadius.circular(18),
                   ),
                   child: Icon(

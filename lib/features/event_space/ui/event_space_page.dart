@@ -1,5 +1,3 @@
-import 'dart:ui' show ImageFilter;
-
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
@@ -432,46 +430,21 @@ class _EventSpacePageState extends State<EventSpacePage> {
   }
 }
 
-/// En-tête : affiche nette sur son propre flou, puis titre, date et lieu, et
-/// l'organisateur sur verre dépoli. Texte blanc sur un voile assez sombre
-/// pour rester lisible sur une affiche claire.
+/// En-tête bleu nuit uni : affiche nette, puis titre, date, lieu et
+/// organisateur.
 class _Header extends StatelessWidget {
   final SpaceEvent event;
   final Future<void> Function(String?) onWebsite;
 
   const _Header({required this.event, required this.onWebsite});
 
-  static const _night = Color(0xFF002842);
-
   @override
   Widget build(BuildContext context) {
     final image = event.imageUrl;
     final muted = Colors.white.withValues(alpha: 0.85);
-    return ClipRRect(
-      borderRadius: BorderRadius.circular(24),
-      child: Stack(
-        children: [
-          const Positioned.fill(child: ColoredBox(color: _night)),
-          if (image != null)
-            Positioned.fill(
-              child: ImageFiltered(
-                imageFilter: ImageFilter.blur(sigmaX: 28, sigmaY: 28, tileMode: TileMode.clamp),
-                child: CachedNetworkImage(imageUrl: image, fit: BoxFit.cover, errorWidget: (_, __, ___) => const SizedBox.shrink()),
-              ),
-            ),
-          Positioned.fill(
-            child: DecoratedBox(
-              decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  begin: Alignment.topCenter,
-                  end: Alignment.bottomCenter,
-                  colors: [Colors.black.withValues(alpha: 0.25), Colors.black.withValues(alpha: 0.7)],
-                  stops: const [0, 0.5],
-                ),
-              ),
-            ),
-          ),
-          Padding(
+    return Container(
+      decoration: BoxDecoration(color: KartTokens.night, borderRadius: BorderRadius.circular(24)),
+
             padding: const EdgeInsets.all(16),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -512,14 +485,11 @@ class _Header extends StatelessWidget {
                 _line(Icons.place_outlined, event.fullPlace, muted),
                 if (event.organizerName != null || isHttpsUrl(event.websiteUrl)) ...[
                   const SizedBox(height: 14),
-                  _glass(context),
+                  _organizer(),
                 ],
               ],
             ),
-          ),
-        ],
-      ),
-    );
+          );
   }
 
   Widget _line(IconData icon, String text, Color color) {
@@ -539,18 +509,7 @@ class _Header extends StatelessWidget {
     );
   }
 
-  Widget _glass(BuildContext context) => ClipRRect(
-        borderRadius: BorderRadius.circular(16),
-        child: BackdropFilter(
-          filter: ImageFilter.blur(sigmaX: 18, sigmaY: 18, tileMode: TileMode.clamp),
-          child: Container(
-            padding: EdgeInsets.fromLTRB(14, 12, 14, isHttpsUrl(event.websiteUrl) ? 4 : 12),
-            decoration: BoxDecoration(
-              color: Colors.white.withValues(alpha: 0.1),
-              borderRadius: BorderRadius.circular(16),
-              border: Border.all(color: Colors.white.withValues(alpha: 0.2)),
-            ),
-            child: Column(
+  Widget _organizer() => Column(
               children: [
                 if (event.organizerName != null)
                   Row(
@@ -561,7 +520,7 @@ class _Header extends StatelessWidget {
                           child: Container(
                             color: Colors.white,
                             padding: const EdgeInsets.all(4),
-                            child: CachedNetworkImage(imageUrl: event.organizerLogoUrl!, width: 26, height: 26, fit: BoxFit.contain, errorWidget: (_, __, ___) => const Icon(Icons.business_rounded, size: 22, color: _night)),
+                            child: CachedNetworkImage(imageUrl: event.organizerLogoUrl!, width: 26, height: 26, fit: BoxFit.contain, errorWidget: (_, __, ___) => const Icon(Icons.business_rounded, size: 22, color: KartTokens.night)),
                           ),
                         ),
                         const SizedBox(width: 10),
@@ -577,10 +536,7 @@ class _Header extends StatelessWidget {
                     label: const Text("Site de l'événement", style: TextStyle(fontSize: KartType.body, fontWeight: FontWeight.w600)),
                   ),
               ],
-            ),
-          ),
-        ),
-      );
+            );
 }
 
 class _InfoLine extends StatelessWidget {

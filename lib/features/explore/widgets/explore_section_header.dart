@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../../core/theme/kart_type.dart';
+import '../../../shared/widgets/touch_target.dart';
 
 const exploreThemeBlue = Color(0xFF3B82F6);
 
@@ -22,7 +23,7 @@ class ExploreSectionHeader extends StatelessWidget {
     final colors = Theme.of(context).colorScheme;
 
     return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 0, 16, 10),
+      padding: EdgeInsets.fromLTRB(16, 0, 16, onSeeAll == null ? 10 : 4),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -61,8 +62,9 @@ class ExploreSectionHeader extends StatelessWidget {
           ),
           if (onSeeAll != null) ...[
             const SizedBox(width: 8),
-            GestureDetector(
+            TouchTarget(
               onTap: onSeeAll,
+              alignment: Alignment.topRight,
               child: const Padding(
                 padding: EdgeInsets.only(top: 2),
                 child: Text(

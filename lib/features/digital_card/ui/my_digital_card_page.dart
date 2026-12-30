@@ -594,7 +594,6 @@ class _MyDigitalCardPageState extends State<MyDigitalCardPage>
                         onTap: _toggleFace,
                         progress: _flipCtrl.value,
                       ),
-                      const SizedBox(height: 12),
                       KartFaceIndicator(
                         showingInfo: _showingInfo,
                         onSelect: _showFace,

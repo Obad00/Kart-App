@@ -26,14 +26,7 @@ class CompanyChoiceCard extends StatelessWidget {
           border: Border.all(
             color: Colors.white.withValues(alpha: 0.12),
           ),
-          gradient: LinearGradient(
-            colors: [
-              Colors.white.withValues(alpha: 0.06),
-              Colors.white.withValues(alpha: 0.02),
-            ],
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-          ),
+          color: Colors.white.withValues(alpha: 0.05),
         ),
         child: Row(
           children: [

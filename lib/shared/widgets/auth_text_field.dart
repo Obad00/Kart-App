@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import '../../core/theme/kart_type.dart';
+import 'touch_target.dart';
 
 class AuthTextField extends StatefulWidget {
   final String label;
@@ -155,15 +156,6 @@ class _AuthTextFieldState extends State<AuthTextField>
                       : borderColor,
                   width: isFocused ? 1.5 : 1,
                 ),
-                boxShadow: isFocused
-                    ? [
-                        BoxShadow(
-                          color: primaryColor.withValues(alpha: 0.1),
-                          blurRadius: 20,
-                          offset: const Offset(0, 4),
-                        ),
-                      ]
-                    : [],
               ),
               child: TextField(
                 controller: widget.controller,
@@ -281,8 +273,9 @@ class _AuthTextFieldState extends State<AuthTextField>
           ),
         if (widget.obscureText)
           Padding(
-            padding: const EdgeInsets.only(right: 8),
-            child: GestureDetector(
+            padding: const EdgeInsets.only(right: 4),
+            child: TouchTarget(
+              label: _obscure ? 'Afficher le mot de passe' : 'Masquer le mot de passe',
               onTap: () => setState(() => _obscure = !_obscure),
               child: AnimatedSwitcher(
                 duration: const Duration(milliseconds: 200),
