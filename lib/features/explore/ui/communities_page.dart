@@ -60,6 +60,7 @@ class CommunitiesPage extends StatelessWidget {
                         builder: (_) => CommunityMembersPage(
                           communityId: community.id,
                           communityName: community.name,
+                          onMembershipChanged: provider.applyMembership,
                         ),
                       ),
                     ),

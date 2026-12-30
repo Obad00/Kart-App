@@ -863,6 +863,7 @@ class _ExplorePageState extends State<ExplorePage> {
           communities: provider.communities,
           isLoading: provider.isLoading,
           onToggleJoin: provider.toggleJoin,
+          onMembershipChanged: provider.applyMembership,
           onSeeAll: () => Navigator.push(
             context,
             MaterialPageRoute(
@@ -890,6 +891,7 @@ class _ExplorePageState extends State<ExplorePage> {
           communities: joinable,
           isLoading: provider.isLoading,
           onToggleJoin: provider.toggleJoin,
+          onMembershipChanged: provider.applyMembership,
         );
       },
     );
@@ -1256,6 +1258,7 @@ class _CommunitiesSection extends StatelessWidget {
   final List<Community> communities;
   final bool isLoading;
   final ValueChanged<Community> onToggleJoin;
+  final ValueChanged<Community> onMembershipChanged;
   final VoidCallback? onSeeAll;
 
   const _CommunitiesSection({
@@ -1264,6 +1267,7 @@ class _CommunitiesSection extends StatelessWidget {
     required this.communities,
     required this.isLoading,
     required this.onToggleJoin,
+    required this.onMembershipChanged,
     this.onSeeAll,
   });
 
@@ -1307,6 +1311,7 @@ class _CommunitiesSection extends StatelessWidget {
                           builder: (_) => CommunityMembersPage(
                             communityId: community.id,
                             communityName: community.name,
+                            onMembershipChanged: onMembershipChanged,
                           ),
                         ),
                       ),

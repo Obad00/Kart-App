@@ -41,24 +41,14 @@ class ConnectActionButton extends StatelessWidget {
 
   ConnectionStore get _store => ConnectionStore.instance;
 
-  void _send(BuildContext context) {
-    HapticFeedback.mediumImpact();
-    runConnectionAction(
-        context,
-        () => _store.send(userId),
-        (link) => switch (link.status) {
-              ConnectionStatus.pendingReceived =>
-                '$userName vous a déjà envoyé une demande',
-              ConnectionStatus.contact => '$userName est dans vos contacts',
-              _ => 'Demande envoyée à $userName',
-            });
-  }
+  void _send(BuildContext context) =>
+      sendConnectionRequest(context, userId: userId, userName: userName);
 
-  void _cancel(BuildContext context, int requestId) {
-    HapticFeedback.lightImpact();
-    runConnectionAction(context, () => _store.cancel(userId, requestId),
-        (_) => 'Demande à $userName annulée');
-  }
+  void _cancel(BuildContext context, int requestId) => cancelConnectionRequest(
+      context,
+      userId: userId,
+      userName: userName,
+      requestId: requestId);
 
   void _respond(BuildContext context, int requestId, bool accept) {
     HapticFeedback.lightImpact();
@@ -273,6 +263,29 @@ class ConnectActionButton extends StatelessWidget {
         return null;
     }
   }
+}
+
+void sendConnectionRequest(BuildContext context,
+    {required int userId, required String userName}) {
+  HapticFeedback.mediumImpact();
+  runConnectionAction(
+      context,
+      () => ConnectionStore.instance.send(userId),
+      (link) => switch (link.status) {
+            ConnectionStatus.pendingReceived =>
+              '$userName vous a déjà envoyé une demande',
+            ConnectionStatus.contact => '$userName est dans vos contacts',
+            _ => 'Demande envoyée à $userName',
+          });
+}
+
+void cancelConnectionRequest(BuildContext context,
+    {required int userId, required String userName, required int requestId}) {
+  HapticFeedback.lightImpact();
+  runConnectionAction(
+      context,
+      () => ConnectionStore.instance.cancel(userId, requestId),
+      (_) => 'Demande à $userName annulée');
 }
 
 /// Réponse à une demande reçue. Un seul message, quel que soit l'écran.

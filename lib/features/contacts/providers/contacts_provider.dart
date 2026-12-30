@@ -5,6 +5,7 @@ import '../../../core/network/api_client.dart';
 import '../../explore/providers/connection_store.dart';
 import '../models/highlight_group.dart';
 import '../models/contact_model.dart';
+import '../../../shared/utils/search_key.dart';
 
 class ContactsProvider extends ChangeNotifier {
   bool isLoading = false;
@@ -35,12 +36,12 @@ class ContactsProvider extends ChangeNotifier {
   /// que [filteredGroups], plutôt que de dupliquer une recherche
   /// approximative (nom seul) côté widget.
   bool matchesQuery(ContactModel contact, [String? query]) {
-    final q = _normalize(query ?? _query);
+    final q = searchKey(query ?? _query);
     if (q.isEmpty) return true;
 
-    final name = _normalize(contact.fullname);
-    final company = _normalize(contact.company ?? '');
-    final email = _normalize(contact.email ?? '');
+    final name = searchKey(contact.fullname);
+    final company = searchKey(contact.company ?? '');
+    final email = searchKey(contact.email ?? '');
     final phone = contact.phone ?? '';
 
     return name.contains(q) ||
@@ -270,17 +271,6 @@ class ContactsProvider extends ChangeNotifier {
     error = null;
     isLoading = false;
     notifyListeners();
-  }
-
-  String _normalize(String s) {
-    return s
-        .toLowerCase()
-        .replaceAll(RegExp(r'[éèêë]'), 'e')
-        .replaceAll(RegExp(r'[àáâãä]'), 'a')
-        .replaceAll(RegExp(r'[îïíì]'), 'i')
-        .replaceAll(RegExp(r'[ôöòó]'), 'o')
-        .replaceAll(RegExp(r'[ùúûü]'), 'u')
-        .replaceAll(RegExp(r'[^a-z0-9]'), '');
   }
 
   bool get noMatch => _query.isNotEmpty && filteredGroups.isEmpty;
