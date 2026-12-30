@@ -6,6 +6,7 @@ import 'package:webview_flutter/webview_flutter.dart';
 import '../providers/payment_provider.dart';
 import '../models/payment.dart';
 import '../../../shared/widgets/glass_dialog.dart';
+import '../../../core/theme/kart_type.dart';
 
 class PaymentProcessingScreen extends StatefulWidget {
   const PaymentProcessingScreen({super.key});
@@ -171,9 +172,10 @@ class _PaymentProcessingScreenState extends State<PaymentProcessingScreen> {
             const Text(
               'Paiement en attente',
               style: TextStyle(
+                fontFamily: KartType.titles,
                 color: Colors.white,
-                fontSize: 24,
-                fontWeight: FontWeight.w700,
+                fontSize: KartType.tabTitle,
+                fontWeight: FontWeight.w600,
               ),
             ),
             const SizedBox(height: 12),
@@ -181,7 +183,7 @@ class _PaymentProcessingScreenState extends State<PaymentProcessingScreen> {
               'Complétez votre paiement dans le navigateur.\nNous vérifierons automatiquement le statut.',
               style: TextStyle(
                 color: Colors.grey[400],
-                fontSize: 15,
+                fontSize: KartType.body,
               ),
               textAlign: TextAlign.center,
             ),

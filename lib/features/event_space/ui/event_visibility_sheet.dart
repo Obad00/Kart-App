@@ -5,6 +5,7 @@ import '../../../core/theme/kart_tokens.dart';
 import '../../../core/ui/feedback/feedback_overlay.dart';
 import '../../../shared/widgets/glass_sheet.dart';
 import '../services/event_space_service.dart';
+import '../../../core/theme/kart_type.dart';
 
 /// « Activez votre visibilité pour le networking » : proposé après le code,
 /// puis rappelé une seule fois le jour J. Rien n'est activé sans un appui
@@ -60,13 +61,13 @@ class _VisibilitySheetState extends State<_VisibilitySheet> {
             Text(
               widget.reminder ? "C'est le jour J !" : 'Vous êtes inscrit·e',
               textAlign: TextAlign.center,
-              style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: tokens.textSecondary),
+              style: TextStyle(fontSize: KartType.body, fontWeight: FontWeight.w600, color: tokens.textSecondary),
             ),
             const SizedBox(height: 4),
             Text(
               'Activez votre visibilité pour le networking',
               textAlign: TextAlign.center,
-              style: TextStyle(fontSize: 20, fontWeight: FontWeight.w900, color: tokens.textPrimary),
+              style: TextStyle(fontFamily: KartType.titles, fontSize: KartType.sectionTitle, fontWeight: FontWeight.w600, color: tokens.textPrimary),
             ),
             const SizedBox(height: 12),
             Text(

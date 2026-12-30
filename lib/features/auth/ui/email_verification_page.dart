@@ -12,6 +12,7 @@ import '../../digital_card/providers/card_provider.dart';
 import '../data/email_verification_service.dart';
 import '../providers/auth_provider.dart';
 import '../widgets/email_verified_transition.dart';
+import '../../../core/theme/kart_type.dart';
 
 /// Vérification de l'email : code à 6 chiffres reçu par email (ou lien du
 /// même email). Le compte à rebours du renvoi vient du serveur (1 renvoi par
@@ -239,9 +240,9 @@ class _EmailVerificationPageState extends State<EmailVerificationPage> {
                   _proceeding ? 'Email vérifié !' : 'Vérifiez votre email',
                   textAlign: TextAlign.center,
                   style: TextStyle(
-                    fontFamily: 'Syne',
-                    fontSize: 26,
-                    fontWeight: FontWeight.w700,
+                    fontFamily: KartType.titles,
+                    fontSize: KartType.tabTitle,
+                    fontWeight: FontWeight.w600,
                     color: colors.onSurface,
                     letterSpacing: -0.5,
                   ),
@@ -252,7 +253,7 @@ class _EmailVerificationPageState extends State<EmailVerificationPage> {
                       ? (widget.blocking ? 'Création de votre carte digitale...' : '')
                       : 'Saisissez le code à 6 chiffres envoyé à\n$email\n\nVous pouvez aussi ouvrir le lien du même email.',
                   textAlign: TextAlign.center,
-                  style: TextStyle(color: colors.onSurface.withValues(alpha: 0.6), fontSize: 15, height: 1.45),
+                  style: TextStyle(color: colors.onSurface.withValues(alpha: 0.6), fontSize: KartType.body, height: 1.45),
                 ),
                 if (!_proceeding) ...[
                   const SizedBox(height: 28),
@@ -269,7 +270,7 @@ class _EmailVerificationPageState extends State<EmailVerificationPage> {
                     Text(
                       _error!,
                       textAlign: TextAlign.center,
-                      style: const TextStyle(color: Color(0xFFEF4444), fontSize: 13, fontWeight: FontWeight.w600),
+                      style: const TextStyle(color: Color(0xFFEF4444), fontSize: KartType.secondary, fontWeight: FontWeight.w600),
                     ),
                   ],
                   const SizedBox(height: 28),
@@ -294,7 +295,7 @@ class _EmailVerificationPageState extends State<EmailVerificationPage> {
                             ? colors.onSurface.withValues(alpha: 0.35)
                             : colors.onSurface.withValues(alpha: 0.8),
                         fontWeight: FontWeight.w600,
-                        fontSize: 14,
+                        fontSize: KartType.body,
                       ),
                     ),
                   ),
@@ -302,7 +303,7 @@ class _EmailVerificationPageState extends State<EmailVerificationPage> {
                     onPressed: () => _changeEmail(auth),
                     child: Text(
                       'Ce n\'est pas la bonne adresse ? La corriger',
-                      style: TextStyle(color: colors.onSurface.withValues(alpha: 0.55), fontSize: 13),
+                      style: TextStyle(color: colors.onSurface.withValues(alpha: 0.55), fontSize: KartType.secondary),
                     ),
                   ),
                   if (widget.blocking)
@@ -314,7 +315,7 @@ class _EmailVerificationPageState extends State<EmailVerificationPage> {
                       },
                       child: Text(
                         'Se déconnecter',
-                        style: TextStyle(color: colors.onSurface.withValues(alpha: 0.4), fontSize: 13),
+                        style: TextStyle(color: colors.onSurface.withValues(alpha: 0.4), fontSize: KartType.secondary),
                       ),
                     ),
                 ],
@@ -378,7 +379,7 @@ class _CodeBoxes extends StatelessWidget {
                 ),
                 child: Text(
                   char,
-                  style: TextStyle(fontFamily: 'Syne', fontSize: 24, fontWeight: FontWeight.w700, color: colors.onSurface),
+                  style: TextStyle( fontSize: KartType.tabTitle, fontWeight: FontWeight.w600, color: colors.onSurface),
                 ),
               );
             }),

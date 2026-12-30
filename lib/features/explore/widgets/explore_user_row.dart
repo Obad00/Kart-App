@@ -5,6 +5,7 @@ import '../../../shared/utils/initials.dart';
 import '../../public_card/ui/public_card_page.dart';
 import '../models/explore_user.dart';
 import 'connect_action_button.dart';
+import '../../../core/theme/kart_type.dart';
 
 const _accentAmber = Color(0xFFF59E0B);
 
@@ -58,9 +59,9 @@ class ExploreUserRow extends StatelessWidget {
         child: Text(
           getInitials(user.name),
           style: const TextStyle(
-            fontFamily: 'Syne',
+            fontFamily: KartType.titles,
             fontSize: 18,
-            fontWeight: FontWeight.w800,
+            fontWeight: FontWeight.w600,
             color: Colors.white,
           ),
         ),
@@ -130,11 +131,12 @@ class ExploreUserRow extends StatelessWidget {
                             child: Text(
                               user.name,
                               style: TextStyle(
-                                fontSize: 15,
-                                fontWeight: FontWeight.w700,
+                                fontFamily: KartType.titles,
+                                fontSize: KartType.cardTitle,
+                                fontWeight: FontWeight.w600,
                                 color: colors.onSurface,
                               ),
-                              maxLines: 1,
+                              maxLines: 2,
                               overflow: TextOverflow.ellipsis,
                             ),
                           ),
@@ -152,7 +154,7 @@ class ExploreUserRow extends StatelessWidget {
                         Text(
                           jobTitle,
                           style: const TextStyle(
-                            fontSize: 12.5,
+                            fontSize: KartType.secondary,
                             fontWeight: FontWeight.w600,
                             color: _accentAmber,
                           ),
@@ -165,7 +167,7 @@ class ExploreUserRow extends StatelessWidget {
                         Text(
                           company,
                           style: TextStyle(
-                            fontSize: 12,
+                            fontSize: KartType.label,
                             color: colors.onSurface.withValues(alpha: 0.55),
                           ),
                           maxLines: 1,

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../core/theme/kart_type.dart';
 
 class CompanyChoiceCard extends StatelessWidget {
   final IconData icon;
@@ -57,8 +58,9 @@ class CompanyChoiceCard extends StatelessWidget {
                   Text(
                     title,
                     style: const TextStyle(
+                      fontFamily: KartType.titles,
                       color: Colors.white,
-                      fontSize: 16,
+                      fontSize: KartType.cardTitle,
                       fontWeight: FontWeight.w600,
                     ),
                   ),
@@ -67,7 +69,7 @@ class CompanyChoiceCard extends StatelessWidget {
                     subtitle,
                     style: TextStyle(
                       color: Colors.grey,
-                      fontSize: 13,
+                      fontSize: KartType.secondary,
                     ),
                   ),
                 ],

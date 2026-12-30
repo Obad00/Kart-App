@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../widgets/company_choice_card.dart';
+import '../../../core/theme/kart_type.dart';
 
 class OnboardingCompanyChoicePage extends StatelessWidget {
   const OnboardingCompanyChoicePage({super.key});
@@ -37,9 +38,10 @@ class OnboardingCompanyChoicePage extends StatelessWidget {
               'Configurez votre entreprise',
               textAlign: TextAlign.center,
               style: TextStyle(
+                fontFamily: KartType.titles,
                 color: Colors.white,
-                fontSize: 26,
-                fontWeight: FontWeight.w700,
+                fontSize: KartType.tabTitle,
+                fontWeight: FontWeight.w600,
                 letterSpacing: -0.5,
               ),
             ),
@@ -51,7 +53,7 @@ class OnboardingCompanyChoicePage extends StatelessWidget {
               textAlign: TextAlign.center,
               style: TextStyle(
                 color: Colors.grey[400],
-                fontSize: 14,
+                fontSize: KartType.body,
               ),
             ),
 
@@ -84,7 +86,7 @@ class OnboardingCompanyChoicePage extends StatelessWidget {
                 'Faire plus tard',
                 style: TextStyle(
                   color: Colors.grey[500],
-                  fontSize: 14,
+                  fontSize: KartType.body,
                 ),
               ),
             ),

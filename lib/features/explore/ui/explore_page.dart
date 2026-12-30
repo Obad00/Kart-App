@@ -43,6 +43,7 @@ import '../../../shared/widgets/glass_app_bar.dart';
 import '../../../shared/widgets/sticky_header_delegate.dart';
 import '../../../shared/widgets/glass_sheet.dart';
 import '../../../core/ui/feedback/feedback_overlay.dart';
+import '../../../core/theme/kart_type.dart';
 
 const _themeBlue = exploreThemeBlue;
 
@@ -301,8 +302,9 @@ class _ExplorePageState extends State<ExplorePage> {
                             Text(
                               'Mes demandes',
                               style: TextStyle(
-                                fontSize: 15,
-                                fontWeight: FontWeight.w700,
+                                fontFamily: KartType.titles,
+                                fontSize: KartType.cardTitle,
+                                fontWeight: FontWeight.w600,
                                 color: colors.onSurface,
                               ),
                             ),
@@ -310,7 +312,7 @@ class _ExplorePageState extends State<ExplorePage> {
                             Text(
                               'Accepter ou refuser une mise en relation',
                               style: TextStyle(
-                                fontSize: 12.5,
+                                fontSize: KartType.secondary,
                                 color: colors.onSurface.withValues(alpha: 0.55),
                               ),
                             ),
@@ -331,8 +333,8 @@ class _ExplorePageState extends State<ExplorePage> {
                               badgeCount > 9 ? '9+' : '$badgeCount',
                               style: const TextStyle(
                                 color: Colors.white,
-                                fontSize: 11,
-                                fontWeight: FontWeight.bold,
+                                fontSize: KartType.label,
+                                fontWeight: FontWeight.w600,
                               ),
                             ),
                           ),
@@ -373,8 +375,9 @@ class _ExplorePageState extends State<ExplorePage> {
                               Text(
                                 'Filtrer par poste',
                                 style: TextStyle(
-                                  fontSize: 15,
-                                  fontWeight: FontWeight.w700,
+                                  fontFamily: KartType.titles,
+                                  fontSize: KartType.cardTitle,
+                                  fontWeight: FontWeight.w600,
                                   color: colors.onSurface,
                                 ),
                               ),
@@ -384,7 +387,7 @@ class _ExplorePageState extends State<ExplorePage> {
                                     ? 'Tous postes'
                                     : _provider.jobTitleFilter,
                                 style: TextStyle(
-                                  fontSize: 12.5,
+                                  fontSize: KartType.secondary,
                                   color:
                                       colors.onSurface.withValues(alpha: 0.55),
                                 ),
@@ -450,8 +453,9 @@ class _ExplorePageState extends State<ExplorePage> {
                   Text(
                     'Filtrer par poste',
                     style: TextStyle(
-                        fontSize: 18,
-                        fontWeight: FontWeight.w700,
+                        fontFamily: KartType.titles,
+                        fontSize: KartType.sectionTitle,
+                        fontWeight: FontWeight.w600,
                         color: colors.onSurface),
                   ),
                   const SizedBox(height: 16),
@@ -504,9 +508,9 @@ class _ExplorePageState extends State<ExplorePage> {
       title: Text(
         'Explorer',
         style: TextStyle(
-          fontFamily: 'Syne',
-          fontSize: 26,
-          fontWeight: FontWeight.w800,
+          fontFamily: KartType.titles,
+          fontSize: KartType.tabTitle,
+          fontWeight: FontWeight.w600,
           color: colors.onSurface,
         ),
       ),
@@ -835,7 +839,7 @@ class _ExplorePageState extends State<ExplorePage> {
                 onSeeAll: hasMoreThanPreview ? _openAllProfiles : null,
               ),
               SizedBox(
-                height: TextScaleClamp.grow(context, 236),
+                height: TextScaleClamp.grow(context, 258, textShare: 0.6),
                 child: ListView.separated(
                   padding: const EdgeInsets.symmetric(horizontal: 16),
                   scrollDirection: Axis.horizontal,
@@ -1182,8 +1186,8 @@ class _FilterIconButton extends StatelessWidget {
                   pending > 9 ? '9+' : '$pending',
                   style: const TextStyle(
                     color: Colors.white,
-                    fontSize: 10.5,
-                    fontWeight: FontWeight.bold,
+                    fontSize: KartType.smallest,
+                    fontWeight: FontWeight.w600,
                   ),
                 ),
               ),
@@ -1237,7 +1241,7 @@ class _FilterChip extends StatelessWidget {
         onTap();
       },
       labelStyle: TextStyle(
-        fontSize: 12.5,
+        fontSize: KartType.secondary,
         fontWeight: FontWeight.w600,
         color: active ? Colors.white : colors.onSurface.withValues(alpha: 0.7),
       ),
@@ -1367,8 +1371,8 @@ class _CreateNetworkBanner extends StatelessWidget {
                       Text(
                         'Créez votre propre réseau',
                         style: TextStyle(
-                          fontSize: 14.5,
-                          fontWeight: FontWeight.w700,
+                          fontSize: KartType.body,
+                          fontWeight: FontWeight.w600,
                           color: colors.onSurface,
                         ),
                       ),
@@ -1376,7 +1380,7 @@ class _CreateNetworkBanner extends StatelessWidget {
                       Text(
                         "Rassemblez votre communauté autour de vos centres d'intérêt",
                         style: TextStyle(
-                          fontSize: 12.5,
+                          fontSize: KartType.secondary,
                           color: colors.onSurface.withValues(alpha: 0.55),
                         ),
                       ),

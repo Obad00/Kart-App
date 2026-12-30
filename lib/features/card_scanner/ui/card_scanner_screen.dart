@@ -5,6 +5,7 @@ import 'package:image_picker/image_picker.dart';
 import 'package:camera/camera.dart';
 import '../providers/card_scan_provider.dart';
 import '../../../core/ui/feedback/feedback_overlay.dart';
+import '../../../core/theme/kart_type.dart';
 
 class CardScannerScreen extends StatefulWidget {
   const CardScannerScreen({super.key});
@@ -182,8 +183,9 @@ Future<void> _pickFromGallery() async {
                     Text(
                       'Sélectionner une photo',
                       style: TextStyle(
+                        fontFamily: KartType.titles,
                         color: isDark ? Colors.white : Colors.black,
-                        fontSize: 20,
+                        fontSize: KartType.sectionTitle,
                         fontWeight: FontWeight.w600,
                       ),
                     ),
@@ -195,7 +197,7 @@ Future<void> _pickFromGallery() async {
                         color: isDark
                             ? const Color(0xFF9CA3AF)
                             : Colors.black54,
-                        fontSize: 15,
+                        fontSize: KartType.body,
                       ),
                     ),
                     const SizedBox(height: 40),
@@ -278,8 +280,9 @@ Future<void> _pickFromGallery() async {
                   "Placez la carte dans le cadre",
                   textAlign: TextAlign.center,
                   style: TextStyle(
+                    fontFamily: KartType.titles,
                     color: Colors.white,
-                    fontSize: 16,
+                    fontSize: KartType.sectionTitle,
                     fontWeight: FontWeight.w600,
                   ),
                 ),
@@ -289,7 +292,7 @@ Future<void> _pickFromGallery() async {
                   textAlign: TextAlign.center,
                   style: TextStyle(
                     color: Colors.white70,
-                    fontSize: 14,
+                    fontSize: KartType.body,
                   ),
                 ),
               ],
@@ -415,9 +418,10 @@ Future<void> _pickFromGallery() async {
                 Text(
                   title,
                   style: TextStyle(
+                    fontFamily: KartType.titles,
                     color: active ? Colors.black : Colors.white,
                     fontWeight: FontWeight.w600,
-                    fontSize: 14,
+                    fontSize: KartType.cardTitle,
                   ),
                 ),
               ],

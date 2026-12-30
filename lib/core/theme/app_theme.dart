@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import 'kart_tokens.dart';
+import 'kart_type.dart';
 
 class AppTheme {
   AppTheme._();
@@ -56,43 +57,7 @@ class AppTheme {
           surfaceTintColor: Colors.transparent,
           shadowColor: Colors.black12,
         ),
-        textTheme: base.textTheme.apply(fontFamily: 'Syne').copyWith(
-              headlineLarge: const TextStyle(
-                fontFamily: 'Syne',
-                fontSize: 28,
-                fontWeight: FontWeight.bold,
-                color: _lightTextPrimary,
-                letterSpacing: -0.5,
-              ),
-              headlineMedium: const TextStyle(
-                fontFamily: 'Syne',
-                fontSize: 24,
-                fontWeight: FontWeight.w600,
-                color: _lightTextPrimary,
-              ),
-              titleLarge: const TextStyle(
-                fontFamily: 'Syne',
-                fontSize: 20,
-                fontWeight: FontWeight.w600,
-                color: _lightTextPrimary,
-              ),
-              bodyLarge: const TextStyle(
-                fontFamily: 'Syne',
-                fontSize: 16,
-                color: _lightTextPrimary,
-              ),
-              bodyMedium: const TextStyle(
-                fontFamily: 'Syne',
-                fontSize: 14,
-                color: _lightTextSecondary,
-              ),
-              labelMedium: const TextStyle(
-                fontFamily: 'Syne',
-                fontSize: 12,
-                color: _lightTextSecondary,
-                fontWeight: FontWeight.w500,
-              ),
-            ),
+        textTheme: KartType.theme(base.textTheme, primary: _lightTextPrimary, secondaryColor: _lightTextSecondary),
         cardTheme: CardThemeData(
           color: _lightCardBg,
           elevation: 2,
@@ -165,8 +130,7 @@ class AppTheme {
         onSurface: _softWhite,
         outline: _outlineDark,
       ),
-      textTheme: base.textTheme.apply(
-          bodyColor: _softWhite, displayColor: _softWhite, fontFamily: 'Syne'),
+      textTheme: KartType.theme(base.textTheme, primary: _softWhite, secondaryColor: _softWhite),
       cardTheme: CardThemeData(
         color: _surface,
         elevation: 6,

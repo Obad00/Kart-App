@@ -7,6 +7,7 @@ import '../models/event_space_models.dart';
 import '../services/event_space_service.dart';
 import '../widgets/events_to_follow_section.dart';
 import 'event_space_page.dart';
+import '../../../core/theme/kart_type.dart';
 
 /// « Tout voir » : mes événements (rejoints, même dépubliés ou terminés),
 /// puis tous les événements publiés, page par page (en cours, à venir, puis
@@ -112,7 +113,7 @@ class _MyEventsPageState extends State<MyEventsPage> {
 
     Widget title(String text) => Padding(
           padding: const EdgeInsets.fromLTRB(0, 16, 0, 10),
-          child: Text(text, style: TextStyle(fontSize: 18, fontWeight: FontWeight.w900, color: tokens.textPrimary)),
+          child: Text(text, style: TextStyle(fontFamily: KartType.titles, fontSize: KartType.sectionTitle, fontWeight: FontWeight.w600, color: tokens.textPrimary)),
         );
     Widget card(SpaceEvent e) => Padding(
           padding: const EdgeInsets.only(bottom: 10),

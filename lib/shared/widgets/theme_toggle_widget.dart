@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../../core/theme/theme_provider.dart';
+import '../../core/theme/kart_type.dart';
 
 /// Sélecteur du thème de l'application — Clair / Sombre / Système (suit le
 /// réglage du téléphone). Accessible à tous les utilisateurs.
@@ -47,7 +48,8 @@ class ThemeToggleWidget extends StatelessWidget {
                     Text(
                       'Thème de l\'application',
                       style: TextStyle(
-                        fontSize: 16,
+                        fontFamily: KartType.titles,
+                        fontSize: KartType.cardTitle,
                         fontWeight: FontWeight.w600,
                         color: colors.onSurface,
                       ),
@@ -56,7 +58,7 @@ class ThemeToggleWidget extends StatelessWidget {
                     Text(
                       _label(themeProvider.themeMode),
                       style: TextStyle(
-                        fontSize: 13,
+                        fontSize: KartType.secondary,
                         color: colors.onSurface.withValues(alpha: 0.6),
                       ),
                     ),
@@ -146,7 +148,7 @@ class ThemeToggleWidget extends StatelessWidget {
               Text(
                 label,
                 style: TextStyle(
-                  fontSize: 11,
+                  fontSize: KartType.label,
                   fontWeight: FontWeight.w600,
                   color: active ? colors.onPrimary : colors.onSurface.withValues(alpha: 0.6),
                 ),

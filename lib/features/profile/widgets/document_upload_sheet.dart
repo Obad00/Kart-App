@@ -8,6 +8,7 @@ import 'package:provider/provider.dart';
 import '../../../shared/widgets/auth_text_field.dart';
 import '../../../shared/widgets/auth_primary_button.dart';
 import '../providers/professional_document_provider.dart';
+import '../../../core/theme/kart_type.dart';
 
 /// Bottom sheet "Ajouter un document" — titre, établissement, année,
 /// catégorie (cosmétique) et fichier (PDF/JPG/PNG, 10 Mo max côté
@@ -151,7 +152,7 @@ class _DocumentUploadSheetState extends State<DocumentUploadSheet> {
                 const Expanded(
                   child: Text(
                     'Ajouter un document',
-                    style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700),
+                    style: TextStyle(fontFamily: KartType.titles, fontSize: KartType.sectionTitle, fontWeight: FontWeight.w600),
                   ),
                 ),
                 IconButton(
@@ -165,7 +166,7 @@ class _DocumentUploadSheetState extends State<DocumentUploadSheet> {
             Text(
               'Diplôme, attestation ou certificat — vérifié par notre équipe après envoi.',
               style: TextStyle(
-                fontSize: 13,
+                fontSize: KartType.secondary,
                 color: colors.onSurface.withValues(alpha: 0.6),
               ),
             ),
@@ -189,7 +190,7 @@ class _DocumentUploadSheetState extends State<DocumentUploadSheet> {
                         _error!,
                         style: const TextStyle(
                           color: Colors.red,
-                          fontSize: 13,
+                          fontSize: KartType.secondary,
                           fontWeight: FontWeight.w500,
                         ),
                       ),
@@ -222,7 +223,7 @@ class _DocumentUploadSheetState extends State<DocumentUploadSheet> {
             Text(
               'Type de document',
               style: TextStyle(
-                fontSize: 13,
+                fontSize: KartType.secondary,
                 fontWeight: FontWeight.w600,
                 color: colors.onSurface.withValues(alpha: 0.7),
               ),
@@ -239,7 +240,7 @@ class _DocumentUploadSheetState extends State<DocumentUploadSheet> {
                   onSelected: (_) => setState(() => _category = c.$1),
                   selectedColor: widget.companyColor,
                   labelStyle: TextStyle(
-                    fontSize: 12.5,
+                    fontSize: KartType.secondary,
                     fontWeight: FontWeight.w600,
                     color: active
                         ? readableForegroundOn(widget.companyColor)
@@ -282,7 +283,7 @@ class _DocumentUploadSheetState extends State<DocumentUploadSheet> {
                       child: Text(
                         _fileName ?? 'Choisir un fichier (PDF, JPG, PNG)',
                         style: TextStyle(
-                          fontSize: 13.5,
+                          fontSize: KartType.body,
                           fontWeight: FontWeight.w600,
                           color: _fileBytes == null
                               ? colors.onSurface.withValues(alpha: 0.5)

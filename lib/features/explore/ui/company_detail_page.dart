@@ -6,6 +6,7 @@ import '../../../shared/widgets/glass_app_bar.dart';
 import '../models/company_job.dart';
 import '../services/company_discovery_service.dart';
 import '../../../core/ui/feedback/feedback_overlay.dart';
+import '../../../core/theme/kart_type.dart';
 
 const _themeBlue = Color(0xFF3B82F6);
 
@@ -185,9 +186,9 @@ class _CompanyDetailPageState extends State<CompanyDetailPage> {
                   Text(
                     detail.name,
                     style: TextStyle(
-                      fontFamily: 'Syne',
-                      fontSize: 20,
-                      fontWeight: FontWeight.w800,
+                      fontFamily: KartType.titles,
+                      fontSize: KartType.sectionTitle,
+                      fontWeight: FontWeight.w600,
                       color: colors.onSurface,
                     ),
                   ),
@@ -196,7 +197,7 @@ class _CompanyDetailPageState extends State<CompanyDetailPage> {
                     Text(
                       detail.industry!,
                       style: TextStyle(
-                        fontSize: 13,
+                        fontSize: KartType.secondary,
                         color: colors.onSurface.withValues(alpha: 0.55),
                       ),
                     ),
@@ -242,8 +243,8 @@ class _CompanyDetailPageState extends State<CompanyDetailPage> {
           Text(
             'Coordonnées',
             style: TextStyle(
-              fontSize: 13,
-              fontWeight: FontWeight.w700,
+              fontSize: KartType.secondary,
+              fontWeight: FontWeight.w600,
               color: colors.onSurface.withValues(alpha: 0.5),
               letterSpacing: 0.3,
             ),
@@ -262,9 +263,9 @@ class _CompanyDetailPageState extends State<CompanyDetailPage> {
             ? widget.companyName[0].toUpperCase()
             : '?',
         style: const TextStyle(
-          fontFamily: 'Syne',
-          fontWeight: FontWeight.w800,
-          fontSize: 22,
+          fontFamily: KartType.titles,
+          fontWeight: FontWeight.w600,
+          fontSize: KartType.tabTitle,
           color: _themeBlue,
         ),
       ),
@@ -287,7 +288,7 @@ class _CompanyDetailPageState extends State<CompanyDetailPage> {
               child: Text(
                 value,
                 style: TextStyle(
-                  fontSize: 14,
+                  fontSize: KartType.body,
                   color: onTap != null ? _themeBlue : colors.onSurface,
                 ),
               ),

@@ -22,6 +22,7 @@ import '../widgets/contact_row.dart';
 import '../widgets/add_contact_sheet.dart';
 import '../widgets/favorites_strip.dart';
 import '../../public_card/ui/public_card_page.dart';
+import '../../../core/theme/kart_type.dart';
 
 // Couleur bleue thème
 const Color _themeBlue = Color(0xFF3B82F6);
@@ -315,17 +316,19 @@ class ContactsGroupedViewState extends State<ContactsGroupedView> {
                                   Text(
                                     'Contacts',
                                     style: TextStyle(
-                                      fontSize: 28,
-                                      fontWeight: FontWeight.w800,
+                                      fontFamily: KartType.titles,
+                                      fontSize: KartType.tabTitle,
+                                      fontWeight: FontWeight.w600,
                                       color: colors.onSurface,
                                       letterSpacing: -0.5,
                                     ),
                                   ),
                                   const SizedBox(height: 4),
-                                  RichText(
-                                    text: TextSpan(
+                                  Text.rich(
+                                    TextSpan(
                                       style: TextStyle(
-                                        fontSize: 13,
+                                        fontFamily: KartType.text,
+                                        fontSize: KartType.secondary,
                                         color: colors.onSurface
                                             .withValues(alpha: 0.55),
                                       ),
@@ -462,7 +465,7 @@ class ContactsGroupedViewState extends State<ContactsGroupedView> {
                           'Chargement des contacts...',
                           style: TextStyle(
                             color: colors.onSurface.withValues(alpha: 0.6),
-                            fontSize: 14,
+                            fontSize: KartType.body,
                           ),
                         ),
                       ],
@@ -486,7 +489,7 @@ class ContactsGroupedViewState extends State<ContactsGroupedView> {
                           provider.error!,
                           style: TextStyle(
                             color: Colors.red.shade600,
-                            fontSize: 15,
+                            fontSize: KartType.body,
                           ),
                         ),
                         const SizedBox(height: 24),
@@ -692,8 +695,9 @@ class ContactsGroupedViewState extends State<ContactsGroupedView> {
             Text(
               'Aucun contact',
               style: TextStyle(
-                fontSize: 24,
-                fontWeight: FontWeight.w700,
+                fontFamily: KartType.titles,
+                fontSize: KartType.tabTitle,
+                fontWeight: FontWeight.w600,
                 color: Theme.of(context).colorScheme.onSurface,
                 letterSpacing: -0.5,
               ),
@@ -703,7 +707,7 @@ class ContactsGroupedViewState extends State<ContactsGroupedView> {
               'Scannez une carte ou partagez\nla vôtre pour commencer',
               textAlign: TextAlign.center,
               style: TextStyle(
-                fontSize: 15,
+                fontSize: KartType.body,
                 color: Theme.of(context)
                     .colorScheme
                     .onSurface
@@ -741,7 +745,7 @@ class ContactsGroupedViewState extends State<ContactsGroupedView> {
                   Text(
                     'Partager ma carte',
                     style: TextStyle(
-                      fontSize: 15,
+                      fontSize: KartType.body,
                       fontWeight: FontWeight.w600,
                       color: Colors.white,
                     ),
@@ -774,8 +778,9 @@ class ContactsGroupedViewState extends State<ContactsGroupedView> {
             Text(
               'Aucun résultat',
               style: TextStyle(
-                fontSize: 22,
-                fontWeight: FontWeight.w700,
+                fontFamily: KartType.titles,
+                fontSize: KartType.tabTitle,
+                fontWeight: FontWeight.w600,
                 color: Theme.of(context).colorScheme.onSurface,
               ),
             ),
@@ -784,7 +789,7 @@ class ContactsGroupedViewState extends State<ContactsGroupedView> {
               'Essayez avec un autre nom,\nemail ou numéro de téléphone',
               textAlign: TextAlign.center,
               style: TextStyle(
-                fontSize: 15,
+                fontSize: KartType.body,
                 color: Theme.of(context)
                     .colorScheme
                     .onSurface

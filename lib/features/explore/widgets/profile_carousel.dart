@@ -45,7 +45,7 @@ class ProfileCarousel extends StatelessWidget {
             // nom + poste + entreprise/ville + bouton) dépasse 214px avec
             // les vraies métriques de police — provoquait un débordement
             // ("RenderFlex overflowed") sur chaque carte.
-            height: TextScaleClamp.grow(context, 236),
+            height: TextScaleClamp.grow(context, 258, textShare: 0.6),
             child: ListView.separated(
               padding: const EdgeInsets.symmetric(horizontal: 16),
               scrollDirection: Axis.horizontal,

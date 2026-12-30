@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 import '../../../core/ui/feedback/feedback_overlay.dart';
 import '../../../shared/widgets/glass_sheet.dart';
 import '../providers/contacts_provider.dart';
+import '../../../core/theme/kart_type.dart';
 
 /// Formulaire de création manuelle d'un contact (prénom, nom, email,
 /// téléphone) — utile quand on n'a pas pu scanner la carte de quelqu'un.
@@ -119,8 +120,9 @@ class _AddContactSheetState extends State<_AddContactSheet> {
             Text(
               'Ajouter un contact',
               style: TextStyle(
-                fontSize: 18,
-                fontWeight: FontWeight.w700,
+                fontFamily: KartType.titles,
+                fontSize: KartType.sectionTitle,
+                fontWeight: FontWeight.w600,
                 color: colors.onSurface,
               ),
             ),
@@ -128,7 +130,7 @@ class _AddContactSheetState extends State<_AddContactSheet> {
             Text(
               'Pratique quand vous n\'avez pas pu scanner sa carte.',
               style: TextStyle(
-                fontSize: 13,
+                fontSize: KartType.secondary,
                 color: colors.onSurface.withValues(alpha: 0.55),
               ),
             ),
@@ -193,7 +195,7 @@ class _AddContactSheetState extends State<_AddContactSheet> {
                     : const Text(
                         'Ajouter',
                         style: TextStyle(
-                          fontSize: 15,
+                          fontSize: KartType.body,
                           fontWeight: FontWeight.w600,
                         ),
                       ),
@@ -215,7 +217,7 @@ class _AddContactSheetState extends State<_AddContactSheet> {
       controller: controller,
       keyboardType: keyboardType,
       onChanged: (_) => setState(() {}),
-      style: TextStyle(color: colors.onSurface, fontSize: 15),
+      style: TextStyle(color: colors.onSurface, fontSize: KartType.body),
       decoration: InputDecoration(
         labelText: label,
         labelStyle: TextStyle(color: colors.onSurface.withValues(alpha: 0.5)),

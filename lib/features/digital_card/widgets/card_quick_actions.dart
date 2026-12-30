@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../core/theme/kart_tokens.dart';
+import '../../../core/theme/kart_type.dart';
 
 /// Une action rapide sous la carte (Partager, Télécharger...).
 class CardQuickAction {
@@ -90,7 +91,7 @@ class _CardQuickActionsState extends State<CardQuickActions> {
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(
                         color: t.textSecondary,
-                        fontSize: 13,
+                        fontSize: KartType.secondary,
                         fontWeight: FontWeight.w500,
                       ),
                     ),

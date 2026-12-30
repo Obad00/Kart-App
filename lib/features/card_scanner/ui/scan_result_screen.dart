@@ -5,6 +5,7 @@ import '../../../core/ui/feedback/feedback_overlay.dart';
 import '../../contacts/providers/contacts_provider.dart';
 import '../../navigation/home_shell.dart';
 import '../../../shared/utils/status_bar_style.dart';
+import '../../../core/theme/kart_type.dart';
 
 class ScanResultScreen extends StatefulWidget {
   const ScanResultScreen({super.key});
@@ -187,9 +188,10 @@ class _ScanResultScreenState extends State<ScanResultScreen> {
                 const Text(
                   'Carte analys\u00e9e avec succ\u00e8s',
                   style: TextStyle(
+                    fontFamily: KartType.titles,
                     color: Colors.green,
                     fontWeight: FontWeight.w600,
-                    fontSize: 15,
+                    fontSize: KartType.cardTitle,
                   ),
                 ),
                 const SizedBox(height: 2),
@@ -197,7 +199,7 @@ class _ScanResultScreenState extends State<ScanResultScreen> {
                   'V\u00e9rifiez et corrigez les informations si n\u00e9cessaire',
                   style: TextStyle(
                     color: Colors.green[200],
-                    fontSize: 13,
+                    fontSize: KartType.secondary,
                   ),
                 ),
               ],
@@ -234,7 +236,7 @@ class _ScanResultScreenState extends State<ScanResultScreen> {
                 style: TextStyle(
                   color: Colors.grey[400],
                   fontWeight: FontWeight.w500,
-                  fontSize: 14,
+                  fontSize: KartType.body,
                 ),
               ),
             ],
@@ -244,7 +246,7 @@ class _ScanResultScreenState extends State<ScanResultScreen> {
             rawText,
             style: TextStyle(
               color: isDark ? Colors.grey[300] : Colors.grey[700],
-              fontSize: 13,
+              fontSize: KartType.secondary,
               fontFamily: 'monospace',
             ),
           ),
@@ -261,7 +263,7 @@ class _ScanResultScreenState extends State<ScanResultScreen> {
           'Informations du contact',
           style: TextStyle(
             color: Colors.grey[isDark ? 400 : 600],
-            fontSize: 14,
+            fontSize: KartType.body,
             fontWeight: FontWeight.w500,
           ),
         ),
@@ -309,13 +311,13 @@ class _ScanResultScreenState extends State<ScanResultScreen> {
         keyboardType: keyboardType,
         style: TextStyle(
           color: isDark ? Colors.white : Colors.black,
-          fontSize: 15,
+          fontSize: KartType.body,
         ),
         decoration: InputDecoration(
           labelText: label,
           labelStyle: TextStyle(
             color: Colors.grey[500],
-            fontSize: 14,
+            fontSize: KartType.body,
           ),
           prefixIcon: Icon(
             icon,
@@ -381,7 +383,7 @@ class _ScanResultScreenState extends State<ScanResultScreen> {
                 'Annuler',
                 style: TextStyle(
                   color: Colors.grey[500],
-                  fontSize: 14,
+                  fontSize: KartType.body,
                 ),
               ),
             ),

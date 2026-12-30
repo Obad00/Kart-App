@@ -14,6 +14,7 @@ import '../widgets/nfc_card_widgets.dart';
 import '../widgets/nfc_code_sheet.dart';
 import '../widgets/nfc_order_sheet.dart';
 import '../widgets/nfc_scan_sheet.dart';
+import '../../../core/theme/kart_type.dart';
 
 /// « Ma carte NFC » : ouvert par l'icône NFC de l'écran Carte. L'écran
 /// s'adapte à l'état calculé par le serveur (GET /me/nfc) : aucune carte,
@@ -282,7 +283,7 @@ class _NfcCardView extends StatelessWidget {
             style: TextButton.styleFrom(foregroundColor: t.textPrimary),
             child: const Text(
               "J'ai déjà une carte",
-              style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
+              style: TextStyle(fontSize: KartType.body, fontWeight: FontWeight.w600),
             ),
           ),
         ),
@@ -311,21 +312,22 @@ class _NfcCardView extends StatelessWidget {
           children: [
             Text(
               'Livraison',
-              style: TextStyle(color: t.textSecondary, fontSize: 12),
+              style: TextStyle(color: t.textSecondary, fontSize: KartType.label),
             ),
             const SizedBox(height: 6),
             Text(
               order.deliveryPhone,
               style: TextStyle(
+                fontFamily: KartType.titles,
                 color: t.textPrimary,
-                fontSize: 15,
+                fontSize: KartType.cardTitle,
                 fontWeight: FontWeight.w600,
               ),
             ),
             const SizedBox(height: 2),
             Text(
               order.deliveryAddress,
-              style: TextStyle(color: t.textPrimary, fontSize: 14, height: 1.3),
+              style: TextStyle(color: t.textPrimary, fontSize: KartType.body, height: 1.3),
             ),
           ],
         ),
@@ -346,7 +348,7 @@ class _NfcCardView extends StatelessWidget {
         "Voulez-vous l'activer maintenant ? Approchez-la du téléphone, ou "
         "saisissez le code imprimé dessus, pour confirmer que vous l'avez "
         'en main.',
-        style: TextStyle(color: t.textSecondary, fontSize: 14, height: 1.4),
+        style: TextStyle(color: t.textSecondary, fontSize: KartType.body, height: 1.4),
       ),
       const SizedBox(height: 24),
       NfcPrimaryButton(
@@ -358,7 +360,7 @@ class _NfcCardView extends StatelessWidget {
         child: TextButton(
           onPressed: () => Navigator.maybePop(context),
           style: TextButton.styleFrom(foregroundColor: t.textSecondary),
-          child: const Text('Plus tard', style: TextStyle(fontSize: 14)),
+          child: const Text('Plus tard', style: TextStyle(fontSize: KartType.body)),
         ),
       ),
       ...supportButton,
@@ -411,7 +413,7 @@ class _NfcCardView extends StatelessWidget {
           'Code : ${tag!.code}',
           style: TextStyle(
             color: t.textSecondary,
-            fontSize: 13,
+            fontSize: KartType.secondary,
             letterSpacing: 1,
           ),
         ),
@@ -423,7 +425,7 @@ class _NfcCardView extends StatelessWidget {
         Text(
           assistance,
           key: const Key('nfc-assistance'),
-          style: TextStyle(color: t.textSecondary, fontSize: 13, height: 1.4),
+          style: TextStyle(color: t.textSecondary, fontSize: KartType.secondary, height: 1.4),
         ),
       ],
       const SizedBox(height: 24),
@@ -452,7 +454,7 @@ class _NfcCardView extends StatelessWidget {
       Text(
         "Son lien n'ouvre plus votre carte de visite.",
         textAlign: TextAlign.center,
-        style: TextStyle(color: t.textSecondary, fontSize: 14),
+        style: TextStyle(color: t.textSecondary, fontSize: KartType.body),
       ),
       const SizedBox(height: 24),
       if (canReactivate)
@@ -500,9 +502,10 @@ class _Title extends StatelessWidget {
     return Text(
       text,
       style: TextStyle(
+        fontFamily: KartType.titles,
         color: KartTokens.of(context).textPrimary,
-        fontSize: 22,
-        fontWeight: FontWeight.w700,
+        fontSize: KartType.tabTitle,
+        fontWeight: FontWeight.w600,
         height: 1.2,
       ),
     );
@@ -528,7 +531,7 @@ class _Benefit extends StatelessWidget {
           Expanded(
             child: Text(
               text,
-              style: TextStyle(color: t.textPrimary, fontSize: 14, height: 1.3),
+              style: TextStyle(color: t.textPrimary, fontSize: KartType.body, height: 1.3),
             ),
           ),
         ],
@@ -590,7 +593,7 @@ class _Notice extends StatelessWidget {
               text,
               style: TextStyle(
                 color: KartTokens.of(context).textPrimary,
-                fontSize: 13,
+                fontSize: KartType.secondary,
                 height: 1.35,
               ),
             ),
@@ -628,8 +631,8 @@ class _StatusPill extends StatelessWidget {
             label,
             style: TextStyle(
               color: color,
-              fontSize: 13,
-              fontWeight: FontWeight.w700,
+              fontSize: KartType.secondary,
+              fontWeight: FontWeight.w600,
             ),
           ),
         ],
@@ -657,13 +660,13 @@ class _Stat extends StatelessWidget {
           textAlign: TextAlign.center,
           style: TextStyle(
             color: t.textPrimary,
-            fontSize: small ? 15 : 24,
-            fontWeight: FontWeight.w700,
+            fontSize: small ? KartType.body : KartType.tabTitle,
+            fontWeight: FontWeight.w600,
             height: 1.2,
           ),
         ),
         const SizedBox(height: 4),
-        Text(label, style: TextStyle(color: t.textSecondary, fontSize: 12)),
+        Text(label, style: TextStyle(color: t.textSecondary, fontSize: KartType.label)),
       ],
     );
   }
@@ -690,7 +693,7 @@ class _LoadError extends StatelessWidget {
             Text(
               message,
               textAlign: TextAlign.center,
-              style: TextStyle(color: t.textPrimary, fontSize: 15, height: 1.4),
+              style: TextStyle(color: t.textPrimary, fontSize: KartType.body, height: 1.4),
             ),
             const SizedBox(height: 20),
             NfcSecondaryButton(label: 'Réessayer', onPressed: onRetry),

@@ -4,6 +4,7 @@ import '../../onboarding/providers/company_provider.dart';
 import '../../../shared/widgets/auth_text_field.dart';
 import '../../../shared/widgets/auth_primary_button.dart';
 import '../../../core/ui/feedback/feedback_overlay.dart';
+import '../../../core/theme/kart_type.dart';
 
 class JoinCompanyPage extends StatefulWidget {
   const JoinCompanyPage({super.key});
@@ -60,9 +61,10 @@ class _JoinCompanyPageState extends State<JoinCompanyPage> {
               const Text(
                 'Rejoindre une entreprise',
                 style: TextStyle(
+                  fontFamily: KartType.titles,
                   color: Colors.white,
-                  fontSize: 32,
-                  fontWeight: FontWeight.w700,
+                  fontSize: KartType.tabTitle,
+                  fontWeight: FontWeight.w600,
                 ),
               ),
               const SizedBox(height: 6),
@@ -70,7 +72,7 @@ class _JoinCompanyPageState extends State<JoinCompanyPage> {
                 'Entrez le code licence fourni par votre entreprise.',
                 style: TextStyle(
                   color: Colors.grey[400],
-                  fontSize: 14,
+                  fontSize: KartType.body,
                 ),
               ),
               const SizedBox(height: 32),

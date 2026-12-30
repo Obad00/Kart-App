@@ -4,6 +4,7 @@ import '../../../shared/widgets/glass_dialog.dart';
 import '../../../shared/widgets/glass_sheet.dart';
 import '../services/event_invitations_service.dart';
 import 'invitation_sheets.dart';
+import '../../../core/theme/kart_type.dart';
 
 const _themeBlue = Color(0xFF3B82F6);
 
@@ -133,7 +134,7 @@ class _InvitationCategoryFieldState extends State<InvitationCategoryField> {
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
-                    fontSize: widget.dense ? 14 : 15,
+                    fontSize: KartType.body,
                     color: empty ? colors.onSurface.withValues(alpha: 0.5) : colors.onSurface,
                   ),
                 ),
@@ -178,7 +179,7 @@ class _CategorySheet extends StatelessWidget {
               Padding(
                 padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
                 child: Text('Catégorie',
-                    style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700, color: colors.onSurface)),
+                    style: TextStyle(fontFamily: KartType.titles, fontSize: KartType.sectionTitle, fontWeight: FontWeight.w600, color: colors.onSurface)),
               ),
               option('Aucune', ''),
               for (final category in categories) option(category, category),

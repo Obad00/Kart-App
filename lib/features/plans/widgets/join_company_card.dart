@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../core/theme/kart_type.dart';
 
 class JoinCompanyCard extends StatefulWidget {
   final bool highlight;
@@ -131,8 +132,8 @@ class _JoinCompanyCardState extends State<JoinCompanyCard>
                         'ENTREPRISE',
                         style: TextStyle(
                           color: Colors.white,
-                          fontSize: 11,
-                          fontWeight: FontWeight.w700,
+                          fontSize: KartType.label,
+                          fontWeight: FontWeight.w600,
                           letterSpacing: 0.5,
                         ),
                       ),
@@ -146,9 +147,10 @@ class _JoinCompanyCardState extends State<JoinCompanyCard>
                 Text(
                   'Rejoindre une entreprise',
                   style: TextStyle(
+                    fontFamily: KartType.titles,
                     color: widget.highlight ? _accentColor : Colors.white,
-                    fontSize: 24,
-                    fontWeight: FontWeight.w800,
+                    fontSize: KartType.tabTitle,
+                    fontWeight: FontWeight.w600,
                     letterSpacing: -0.5,
                   ),
                 ),
@@ -169,7 +171,7 @@ class _JoinCompanyCardState extends State<JoinCompanyCard>
                       'Gratuit avec une licence entreprise',
                       style: TextStyle(
                         color: Colors.grey[300],
-                        fontSize: 14,
+                        fontSize: KartType.body,
                         fontWeight: FontWeight.w500,
                       ),
                     ),
@@ -183,7 +185,7 @@ class _JoinCompanyCardState extends State<JoinCompanyCard>
                   'Rejoignez votre entreprise avec un code d\'invitation et beneficiez de toutes les fonctionnalites premium sans frais.',
                   style: TextStyle(
                     color: Colors.grey[400],
-                    fontSize: 14,
+                    fontSize: KartType.body,
                     height: 1.5,
                   ),
                 ),
@@ -218,7 +220,7 @@ class _JoinCompanyCardState extends State<JoinCompanyCard>
                               feature,
                               style: TextStyle(
                                 color: Colors.grey[300],
-                                fontSize: 14,
+                                fontSize: KartType.body,
                               ),
                             ),
                           ),
@@ -256,7 +258,7 @@ class _JoinCompanyCardState extends State<JoinCompanyCard>
                             style: TextStyle(
                               color: _accentColor,
                               fontWeight: FontWeight.w600,
-                              fontSize: 14,
+                              fontSize: KartType.body,
                             ),
                           ),
                         ],

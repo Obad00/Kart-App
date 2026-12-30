@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 import '../models/payment.dart';
 import '../providers/payment_provider.dart';
 import '../../auth/providers/auth_provider.dart';
+import '../../../core/theme/kart_type.dart';
 
 class PaymentResultScreen extends StatelessWidget {
   final Payment payment;
@@ -73,9 +74,10 @@ class PaymentResultScreen extends StatelessWidget {
     return Text(
       payment.isSuccessful ? 'Paiement réussi !' : 'Paiement échoué',
       style: const TextStyle(
+        fontFamily: KartType.titles,
         color: Colors.white,
-        fontSize: 28,
-        fontWeight: FontWeight.w700,
+        fontSize: KartType.tabTitle,
+        fontWeight: FontWeight.w600,
       ),
     );
   }
@@ -87,7 +89,7 @@ class PaymentResultScreen extends StatelessWidget {
           : 'Votre paiement n\'a pas abouti.\nVeuillez réessayer ou utiliser une autre méthode.',
       style: TextStyle(
         color: Colors.grey[400],
-        fontSize: 15,
+        fontSize: KartType.body,
       ),
       textAlign: TextAlign.center,
     );
@@ -132,14 +134,14 @@ class PaymentResultScreen extends StatelessWidget {
           label,
           style: TextStyle(
             color: Colors.grey[500],
-            fontSize: 14,
+            fontSize: KartType.body,
           ),
         ),
         Text(
           value,
           style: const TextStyle(
             color: Colors.white,
-            fontSize: 14,
+            fontSize: KartType.body,
             fontWeight: FontWeight.w500,
           ),
         ),
@@ -184,7 +186,7 @@ class PaymentResultScreen extends StatelessWidget {
               payment.isSuccessful ? 'Continuer' : 'Réessayer',
               style: const TextStyle(
                 fontWeight: FontWeight.w600,
-                fontSize: 16,
+                fontSize: KartType.body,
               ),
             ),
           ),
@@ -204,7 +206,7 @@ class PaymentResultScreen extends StatelessWidget {
               'Retour à l\'accueil',
               style: TextStyle(
                 color: Colors.grey[400],
-                fontSize: 14,
+                fontSize: KartType.body,
               ),
             ),
           ),

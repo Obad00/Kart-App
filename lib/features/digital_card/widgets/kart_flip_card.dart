@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 
 import '../../../core/theme/kart_tokens.dart';
 import 'kart_card_faces.dart';
+import '../../../core/theme/kart_type.dart';
 
 /// Carte de visite à deux faces : une face au premier plan et l'autre qui
 /// dépasse derrière, à droite. Changer de face fait passer la carte de
@@ -223,7 +224,7 @@ class KartFlipButton extends StatelessWidget {
                 showingInfo ? 'Afficher le QR' : 'Afficher la carte',
                 style: TextStyle(
                   color: t.textPrimary,
-                  fontSize: 14,
+                  fontSize: KartType.body,
                   fontWeight: FontWeight.w600,
                 ),
               ),

@@ -7,6 +7,7 @@ import '../widgets/explore_user_row.dart';
 import '../../../shared/widgets/glass_app_bar.dart';
 import '../../../shared/widgets/bottom_nav_metrics.dart';
 import '../../../core/ui/feedback/feedback_overlay.dart';
+import '../../../core/theme/kart_type.dart';
 
 /// Membres d'une communauté — ouvert en tapant sur une carte "Réseaux
 /// populaires"/"à rejoindre" (Explorer), y compris avant de l'avoir
@@ -142,8 +143,8 @@ class _CommunityMembersPageState extends State<CommunityMembersPage> {
                       Text(
                         '${community.membersCount} membre${community.membersCount > 1 ? 's' : ''}',
                         style: TextStyle(
-                          fontSize: 15,
-                          fontWeight: FontWeight.w700,
+                          fontSize: KartType.body,
+                          fontWeight: FontWeight.w600,
                           color: colors.onSurface,
                         ),
                       ),
@@ -151,7 +152,7 @@ class _CommunityMembersPageState extends State<CommunityMembersPage> {
                         Text(
                           community.description!,
                           style: TextStyle(
-                            fontSize: 12.5,
+                            fontSize: KartType.secondary,
                             color: colors.onSurface.withValues(alpha: 0.55),
                           ),
                         ),

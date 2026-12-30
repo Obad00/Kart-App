@@ -5,6 +5,7 @@ import 'package:provider/provider.dart';
 
 import '../../../config/auth_config.dart';
 import '../providers/auth_provider.dart';
+import '../../../core/theme/kart_type.dart';
 
 /// Boutons "Continuer avec Google / Apple", partagés entre la connexion et
 /// l'inscription — le backend crée le compte s'il n'existe pas, donc les
@@ -55,7 +56,7 @@ class SocialAuthButtons extends StatelessWidget {
                 'ou',
                 style: TextStyle(
                   color: colors.onSurface.withValues(alpha: 0.5),
-                  fontSize: 13,
+                  fontSize: KartType.secondary,
                 ),
               ),
             ),

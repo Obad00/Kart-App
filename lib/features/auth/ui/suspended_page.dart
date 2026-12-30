@@ -10,6 +10,7 @@ import '../../contacts/providers/contacts_provider.dart';
 import '../../contacts/utils/contacts_csv.dart';
 import '../providers/auth_provider.dart';
 import 'delete_account_dialog.dart';
+import '../../../core/theme/kart_type.dart';
 
 /// Membre d'une entreprise dont la licence est suspendue (/me `suspended`,
 /// ou 403 `account_suspended` sur n'importe quelle requête). Seules
@@ -108,9 +109,9 @@ class _SuspendedPageState extends State<SuspendedPage> {
                     Text(
                       'Compte suspendu',
                       style: TextStyle(
-                          fontFamily: 'Syne',
-                          fontSize: 26,
-                          fontWeight: FontWeight.w700,
+                          fontFamily: KartType.titles,
+                          fontSize: KartType.tabTitle,
+                          fontWeight: FontWeight.w600,
                           color: t.textPrimary),
                     ),
                     const SizedBox(height: 12),
@@ -118,7 +119,7 @@ class _SuspendedPageState extends State<SuspendedPage> {
                       SuspendedPage.message,
                       key: const Key('suspended-message'),
                       style: TextStyle(
-                          color: t.textSecondary, fontSize: 15, height: 1.5),
+                          color: t.textSecondary, fontSize: KartType.body, height: 1.5),
                     ),
                     const SizedBox(height: 28),
                     Row(
@@ -127,16 +128,16 @@ class _SuspendedPageState extends State<SuspendedPage> {
                           child: Text(
                             'Mes contacts',
                             style: TextStyle(
-                                fontFamily: 'Syne',
-                                fontSize: 18,
-                                fontWeight: FontWeight.w700,
+                                fontFamily: KartType.titles,
+                                fontSize: KartType.sectionTitle,
+                                fontWeight: FontWeight.w600,
                                 color: t.textPrimary),
                           ),
                         ),
                         if (contacts.isNotEmpty)
                           Text('${contacts.length}',
                               style: TextStyle(
-                                  color: t.textSecondary, fontSize: 14)),
+                                  color: t.textSecondary, fontSize: KartType.body)),
                       ],
                     ),
                     const SizedBox(height: 12),
@@ -165,7 +166,7 @@ class _SuspendedPageState extends State<SuspendedPage> {
                           horizontal: 24, vertical: 8),
                       child: Text(
                         contactsProvider.error ?? 'Aucun contact.',
-                        style: TextStyle(color: t.textSecondary, fontSize: 14),
+                        style: TextStyle(color: t.textSecondary, fontSize: KartType.body),
                       ),
                     ),
                   )
@@ -243,17 +244,18 @@ class _ContactLine extends StatelessWidget {
         children: [
           Text(contact.fullname,
               style: TextStyle(
+                  fontFamily: KartType.titles,
                   color: t.textPrimary,
-                  fontSize: 15,
+                  fontSize: KartType.cardTitle,
                   fontWeight: FontWeight.w600)),
           if (role.isNotEmpty) ...[
             const SizedBox(height: 2),
-            Text(role, style: TextStyle(color: t.textSecondary, fontSize: 13)),
+            Text(role, style: TextStyle(color: t.textSecondary, fontSize: KartType.secondary)),
           ],
           if (reach.isNotEmpty) ...[
             const SizedBox(height: 2),
             SelectableText(reach,
-                style: TextStyle(color: t.textSecondary, fontSize: 13)),
+                style: TextStyle(color: t.textSecondary, fontSize: KartType.secondary)),
           ],
         ],
       ),

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../core/theme/kart_type.dart';
 
 const exploreThemeBlue = Color(0xFF3B82F6);
 
@@ -32,13 +33,13 @@ class ExploreSectionHeader extends StatelessWidget {
                 Text(
                   title,
                   style: TextStyle(
-                    fontFamily: 'Syne',
+                    fontFamily: KartType.titles,
                     // 17 tronquait les titres les plus longs ("Les profils
                     // qui font votre secteur"...) sur les petits écrans,
                     // surtout à côté de "Voir tout". Réduit + autorisé sur
                     // 2 lignes plutôt qu'ellipsé sur 1 seule.
-                    fontSize: 14.5,
-                    fontWeight: FontWeight.w800,
+                    fontSize: KartType.sectionTitle,
+                    fontWeight: FontWeight.w600,
                     color: colors.onSurface,
                     height: 1.15,
                   ),
@@ -49,7 +50,7 @@ class ExploreSectionHeader extends StatelessWidget {
                 Text(
                   subtitle,
                   style: TextStyle(
-                    fontSize: 11.5,
+                    fontSize: KartType.label,
                     color: colors.onSurface.withValues(alpha: 0.55),
                   ),
                   maxLines: 1,
@@ -67,8 +68,8 @@ class ExploreSectionHeader extends StatelessWidget {
                 child: Text(
                   'Voir tout',
                   style: TextStyle(
-                    fontSize: 13.5,
-                    fontWeight: FontWeight.w700,
+                    fontSize: KartType.body,
+                    fontWeight: FontWeight.w600,
                     color: exploreThemeBlue,
                   ),
                 ),

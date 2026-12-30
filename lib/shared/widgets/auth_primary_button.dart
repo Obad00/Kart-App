@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../core/theme/kart_type.dart';
 
 class AuthPrimaryButton extends StatefulWidget {
   final String label;
@@ -149,8 +150,8 @@ class _AuthPrimaryButtonState extends State<AuthPrimaryButton>
                           maxLines: 1,
                           style: TextStyle(
                             color: isEnabled ? Colors.black : Colors.grey[500],
-                            fontWeight: FontWeight.w700,
-                            fontSize: 16,
+                            fontWeight: FontWeight.w600,
+                            fontSize: KartType.body,
                             letterSpacing: 0.5,
                           ),
                         ),

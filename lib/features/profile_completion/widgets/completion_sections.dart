@@ -10,6 +10,7 @@ import '../providers/candidate_skills_provider.dart';
 import '../ui/completion_form_page.dart';
 import '../ui/skill_editor_sheet.dart';
 import '../ui/interests_editor_sheet.dart';
+import '../../../core/theme/kart_type.dart';
 
 // Bleu (indigo) partout dans "Centres d'intérêt" — bouton "+", puces de
 // l'éditeur ET puces en lecture seule — même structure de puce (SkillChip)
@@ -82,7 +83,7 @@ class _CompletionSectionsState extends State<CompletionSections> {
                   Expanded(
                     child: Text(
                       completionProvider.error!,
-                      style: const TextStyle(color: Colors.red, fontSize: 13),
+                      style: const TextStyle(color: Colors.red, fontSize: KartType.secondary),
                     ),
                   ),
                   TextButton(
@@ -93,7 +94,7 @@ class _CompletionSectionsState extends State<CompletionSections> {
                       minimumSize: const Size(0, 0),
                     ),
                     child: const Text('Réessayer',
-                        style: TextStyle(fontWeight: FontWeight.w700)),
+                        style: TextStyle(fontWeight: FontWeight.w600)),
                   ),
                 ],
               ),
@@ -178,7 +179,8 @@ class _CompletionSectionsState extends State<CompletionSections> {
               child: Text(
                 title,
                 style: TextStyle(
-                    fontSize: 14,
+                    fontFamily: KartType.titles,
+                    fontSize: KartType.sectionTitle,
                     fontWeight: FontWeight.w600,
                     color: colors.onSurface),
               ),
@@ -262,7 +264,7 @@ class _CompletionSectionsState extends State<CompletionSections> {
                               Text(
                                 item.label,
                                 style: TextStyle(
-                                  fontSize: 11,
+                                  fontSize: KartType.label,
                                   color:
                                       colors.onSurface.withValues(alpha: 0.5),
                                   fontWeight: FontWeight.w500,
@@ -272,7 +274,7 @@ class _CompletionSectionsState extends State<CompletionSections> {
                               Text(
                                 hasValue ? item.value! : 'Non renseigné',
                                 style: TextStyle(
-                                  fontSize: 14,
+                                  fontSize: KartType.body,
                                   color: hasValue
                                       ? colors.onSurface
                                       : colors.onSurface.withValues(alpha: 0.3),
@@ -350,7 +352,8 @@ class _CompletionSectionsState extends State<CompletionSections> {
                 child: Text(
                   'Expériences',
                   style: TextStyle(
-                      fontSize: 14,
+                      fontFamily: KartType.titles,
+                      fontSize: KartType.sectionTitle,
                       fontWeight: FontWeight.w600,
                       color: colors.onSurface),
                 ),
@@ -377,8 +380,8 @@ class _CompletionSectionsState extends State<CompletionSections> {
                   child: Text(
                     'Voir tout',
                     style: TextStyle(
-                        fontSize: 12.5,
-                        fontWeight: FontWeight.w700,
+                        fontSize: KartType.secondary,
+                        fontWeight: FontWeight.w600,
                         color: accentColor),
                   ),
                 ),
@@ -398,7 +401,7 @@ class _CompletionSectionsState extends State<CompletionSections> {
                   child: Text(
                     'Ajoutez votre première expérience',
                     style: TextStyle(
-                      fontSize: 14,
+                      fontSize: KartType.body,
                       color: colors.onSurface.withValues(alpha: 0.4),
                     ),
                   ),
@@ -415,7 +418,7 @@ class _CompletionSectionsState extends State<CompletionSections> {
                   ),
                   child: const Text('Ajouter',
                       style:
-                          TextStyle(fontSize: 12, fontWeight: FontWeight.w600)),
+                          TextStyle(fontSize: KartType.label, fontWeight: FontWeight.w600)),
                 ),
               ],
             ),
@@ -492,8 +495,9 @@ class _CompletionSectionsState extends State<CompletionSections> {
               Text(
                 'Expériences',
                 style: TextStyle(
-                  fontSize: 24,
-                  fontWeight: FontWeight.bold,
+                  fontFamily: KartType.titles,
+                  fontSize: KartType.tabTitle,
+                  fontWeight: FontWeight.w600,
                   color: colors.onSurface,
                 ),
               ),
@@ -579,7 +583,7 @@ class _CompletionSectionsState extends State<CompletionSections> {
                     child: Text(
                       'Ajoutez votre formation',
                       style: TextStyle(
-                        fontSize: 14,
+                        fontSize: KartType.body,
                         color: colors.onSurface.withValues(alpha: 0.4),
                       ),
                     ),
@@ -639,7 +643,7 @@ class _CompletionSectionsState extends State<CompletionSections> {
                                 Text(
                                   degree,
                                   style: TextStyle(
-                                    fontSize: 14,
+                                    fontSize: KartType.body,
                                     fontWeight: FontWeight.w600,
                                     color: colors.onSurface,
                                   ),
@@ -648,7 +652,7 @@ class _CompletionSectionsState extends State<CompletionSections> {
                                 Text(
                                   school,
                                   style: TextStyle(
-                                    fontSize: 13,
+                                    fontSize: KartType.secondary,
                                     color: _accent(
                                         context, const Color(0xFF8B5CF6)),
                                     fontWeight: FontWeight.w500,
@@ -680,7 +684,7 @@ class _CompletionSectionsState extends State<CompletionSections> {
                                         child: Text(
                                           field,
                                           style: TextStyle(
-                                            fontSize: 11,
+                                            fontSize: KartType.label,
                                             color: _accent(context,
                                                 const Color(0xFF8B5CF6)),
                                             fontWeight: FontWeight.w500,
@@ -692,7 +696,7 @@ class _CompletionSectionsState extends State<CompletionSections> {
                                     Text(
                                       '$startYear - $endYear',
                                       style: TextStyle(
-                                        fontSize: 11,
+                                        fontSize: KartType.label,
                                         color: colors.onSurface
                                             .withValues(alpha: 0.45),
                                       ),
@@ -750,7 +754,7 @@ class _CompletionSectionsState extends State<CompletionSections> {
                     child: Text(
                       'Ajoutez vos compétences',
                       style: TextStyle(
-                        fontSize: 14,
+                        fontSize: KartType.body,
                         color: colors.onSurface.withValues(alpha: 0.4),
                       ),
                     ),
@@ -820,7 +824,7 @@ class _CompletionSectionsState extends State<CompletionSections> {
                     child: Text(
                       "Ajoutez vos centres d'intérêt",
                       style: TextStyle(
-                        fontSize: 14,
+                        fontSize: KartType.body,
                         color: colors.onSurface.withValues(alpha: 0.4),
                       ),
                     ),
@@ -938,8 +942,9 @@ class _ExperienceTimelineItem extends StatelessWidget {
                             Text(
                               title,
                               style: TextStyle(
-                                fontSize: 14.5,
-                                fontWeight: FontWeight.w700,
+                                fontFamily: KartType.titles,
+                                fontSize: KartType.cardTitle,
+                                fontWeight: FontWeight.w600,
                                 color: colors.onSurface,
                               ),
                             ),
@@ -948,7 +953,7 @@ class _ExperienceTimelineItem extends StatelessWidget {
                               Text(
                                 company,
                                 style: TextStyle(
-                                  fontSize: 13,
+                                  fontSize: KartType.secondary,
                                   fontWeight: FontWeight.w600,
                                   color: accentColor,
                                 ),
@@ -958,7 +963,7 @@ class _ExperienceTimelineItem extends StatelessWidget {
                             Text(
                               period,
                               style: TextStyle(
-                                fontSize: 11.5,
+                                fontSize: KartType.label,
                                 color: colors.onSurface.withValues(alpha: 0.45),
                               ),
                             ),
@@ -969,7 +974,7 @@ class _ExperienceTimelineItem extends StatelessWidget {
                                 maxLines: 3,
                                 accentColor: accentColor,
                                 style: TextStyle(
-                                  fontSize: 12,
+                                  fontSize: KartType.label,
                                   height: 1.4,
                                   color:
                                       colors.onSurface.withValues(alpha: 0.6),

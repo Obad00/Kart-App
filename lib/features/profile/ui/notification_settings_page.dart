@@ -5,6 +5,7 @@ import '../../../core/services/notification_prefs.dart';
 import '../../../core/services/push_notification_service.dart';
 import '../../auth/providers/auth_provider.dart';
 import '../../../core/ui/feedback/feedback_overlay.dart';
+import '../../../core/theme/kart_type.dart';
 
 /// Écran "Notifications" des Réglages — jusqu'ici l'entrée existait dans le
 /// menu mais ne faisait littéralement rien (onTap vide). Ici, un vrai
@@ -97,12 +98,12 @@ class _NotificationSettingsPageState extends State<NotificationSettingsPage> {
                 children: [
                   Text(
                     title,
-                    style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: colors.onSurface),
+                    style: TextStyle(fontFamily: KartType.titles, fontSize: KartType.cardTitle, fontWeight: FontWeight.w600, color: colors.onSurface),
                   ),
                   const SizedBox(height: 4),
                   Text(
                     subtitle,
-                    style: TextStyle(fontSize: 12.5, color: colors.onSurface.withValues(alpha: 0.55)),
+                    style: TextStyle(fontSize: KartType.secondary, color: colors.onSurface.withValues(alpha: 0.55)),
                   ),
                 ],
               ),
@@ -145,7 +146,7 @@ class _NotificationSettingsPageState extends State<NotificationSettingsPage> {
                       ? 'Vous recevrez des notifications sur cet appareil.'
                       : 'Vous ne recevrez plus de notifications sur cet appareil.',
                   style: TextStyle(
-                      fontSize: 12,
+                      fontSize: KartType.label,
                       color: colors.onSurface.withValues(alpha: 0.45)),
                 ),
                 const SizedBox(height: 20),

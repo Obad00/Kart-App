@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../shared/widgets/glass_sheet.dart';
+import '../../theme/kart_type.dart';
 
 /// Carte de contenu des toasts (FeedbackOverlay) — verre dépoli comme
 /// partout ailleurs dans l'app (GlassAppBar, pilule de nav, GlassSheet),
@@ -64,8 +65,9 @@ class SuccessMessage extends StatelessWidget {
                       Text(
                         title,
                         style: TextStyle(
+                          fontFamily: KartType.titles,
                           color: colors.onSurface,
-                          fontSize: 14,
+                          fontSize: KartType.cardTitle,
                           fontWeight: FontWeight.w600,
                           letterSpacing: 0.3,
                         ),
@@ -75,7 +77,7 @@ class SuccessMessage extends StatelessWidget {
                         subtitle,
                         style: TextStyle(
                           color: colors.onSurface.withValues(alpha: 0.6),
-                          fontSize: 13,
+                          fontSize: KartType.secondary,
                           fontWeight: FontWeight.w400,
                         ),
                       ),

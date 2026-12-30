@@ -4,6 +4,7 @@ import '../../../core/ui/feedback/feedback_overlay.dart';
 import '../models/explore_user.dart';
 import '../providers/connection_store.dart';
 import '../../../shared/widgets/text_scale_clamp.dart';
+import '../../../core/theme/kart_type.dart';
 
 const _themeBlue = Color(0xFF3B82F6);
 
@@ -42,21 +43,30 @@ class ConnectActionButton extends StatelessWidget {
 
   void _send(BuildContext context) {
     HapticFeedback.mediumImpact();
-    runConnectionAction(context, () => _store.send(userId), (link) => switch (link.status) {
-          ConnectionStatus.pendingReceived => '$userName vous a déjà envoyé une demande',
-          ConnectionStatus.contact => '$userName est dans vos contacts',
-          _ => 'Demande envoyée à $userName',
-        });
+    runConnectionAction(
+        context,
+        () => _store.send(userId),
+        (link) => switch (link.status) {
+              ConnectionStatus.pendingReceived =>
+                '$userName vous a déjà envoyé une demande',
+              ConnectionStatus.contact => '$userName est dans vos contacts',
+              _ => 'Demande envoyée à $userName',
+            });
   }
 
   void _cancel(BuildContext context, int requestId) {
     HapticFeedback.lightImpact();
-    runConnectionAction(context, () => _store.cancel(userId, requestId), (_) => 'Demande à $userName annulée');
+    runConnectionAction(context, () => _store.cancel(userId, requestId),
+        (_) => 'Demande à $userName annulée');
   }
 
   void _respond(BuildContext context, int requestId, bool accept) {
     HapticFeedback.lightImpact();
-    respondToRequest(context, userId: userId, userName: userName, requestId: requestId, accept: accept);
+    respondToRequest(context,
+        userId: userId,
+        userName: userName,
+        requestId: requestId,
+        accept: accept);
   }
 
   @override
@@ -64,10 +74,15 @@ class ConnectActionButton extends StatelessWidget {
         listenable: _store,
         builder: (context, _) => _buildFor(
           context,
-          _store.linkOf(userId, fallback: initialStatus, fallbackRequestId: initialRequestId),
+          _store.linkOf(userId,
+              fallback: initialStatus, fallbackRequestId: initialRequestId),
           _store.isBusy(userId),
         ),
       );
+
+  /// Bouton dessiné à 34, avec une zone à toucher de 48 autour.
+  static double _compactHeight(BuildContext context) =>
+      TextScaleClamp.grow(context, 34);
 
   Widget _buildFor(BuildContext context, ConnectionLink link, bool busy) {
     final requestId = link.requestId;
@@ -82,32 +97,33 @@ class ConnectActionButton extends StatelessWidget {
         return const _Badge(label: 'Contact', color: Colors.green);
 
       case ConnectionStatus.pendingSent:
-        return SizedBox(
-          height: TextScaleClamp.grow(context, 34),
-          child: OutlinedButton.icon(
-            onPressed: (busy || requestId == null)
-                ? null
-                : () => _cancel(context, requestId),
-            style: OutlinedButton.styleFrom(
-              foregroundColor: Colors.grey,
-              side: const BorderSide(color: Colors.grey),
-              padding: const EdgeInsets.symmetric(horizontal: 12),
-              shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(10)),
-            ),
-            icon: busy
-                ? const SizedBox(
-                    width: 12,
-                    height: 12,
-                    child: CircularProgressIndicator(
-                        strokeWidth: 2, color: Colors.grey),
-                  )
-                : const Icon(Icons.close_rounded, size: 14),
-            // Rétrécit plutôt que d'être coupé (police agrandie, Android).
-            label: const FittedBox(
-              fit: BoxFit.scaleDown,
-              child: Text('Envoyée', maxLines: 1, style: TextStyle(fontSize: 12.5)),
-            ),
+        return OutlinedButton.icon(
+          onPressed: (busy || requestId == null)
+              ? null
+              : () => _cancel(context, requestId),
+          style: OutlinedButton.styleFrom(
+            foregroundColor: Colors.grey,
+            minimumSize: Size(0, _compactHeight(context)),
+            maximumSize: Size(double.infinity, _compactHeight(context)),
+            tapTargetSize: MaterialTapTargetSize.padded,
+            side: const BorderSide(color: Colors.grey),
+            padding: const EdgeInsets.symmetric(horizontal: 12),
+            shape:
+                RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+          ),
+          icon: busy
+              ? const SizedBox(
+                  width: 12,
+                  height: 12,
+                  child: CircularProgressIndicator(
+                      strokeWidth: 2, color: Colors.grey),
+                )
+              : const Icon(Icons.close_rounded, size: 14),
+          // Rétrécit plutôt que d'être coupé (police agrandie, Android).
+          label: const FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Text('Envoyée',
+                maxLines: 1, style: TextStyle(fontSize: KartType.secondary)),
           ),
         );
 
@@ -145,36 +161,37 @@ class ConnectActionButton extends StatelessWidget {
 
       case ConnectionStatus.none:
         if (compact) {
-          return SizedBox(
-            height: TextScaleClamp.grow(context, 34),
-            child: ElevatedButton(
-              onPressed: busy ? null : () => _send(context),
-              style: ElevatedButton.styleFrom(
-                backgroundColor: _themeBlue,
-                foregroundColor: Colors.white,
-                elevation: 0,
-                padding: const EdgeInsets.symmetric(horizontal: 14),
-                shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(10)),
-              ),
-              child: busy
-                  ? const SizedBox(
-                      width: 14,
-                      height: 14,
-                      child: CircularProgressIndicator(
-                          strokeWidth: 2, color: Colors.white),
-                    )
-                  // Rétrécit plutôt que d'être coupé (police agrandie, Android).
-                  : const FittedBox(
-                      fit: BoxFit.scaleDown,
-                      child: Text(
-                        'Se connecter',
-                        maxLines: 1,
-                        style: TextStyle(
-                            fontSize: 12.5, fontWeight: FontWeight.w700),
-                      ),
-                    ),
+          return ElevatedButton(
+            onPressed: busy ? null : () => _send(context),
+            style: ElevatedButton.styleFrom(
+              backgroundColor: _themeBlue,
+              foregroundColor: Colors.white,
+              elevation: 0,
+              minimumSize: Size(0, _compactHeight(context)),
+              maximumSize: Size(double.infinity, _compactHeight(context)),
+              tapTargetSize: MaterialTapTargetSize.padded,
+              padding: const EdgeInsets.symmetric(horizontal: 14),
+              shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(10)),
             ),
+            child: busy
+                ? const SizedBox(
+                    width: 14,
+                    height: 14,
+                    child: CircularProgressIndicator(
+                        strokeWidth: 2, color: Colors.white),
+                  )
+                // Rétrécit plutôt que d'être coupé (police agrandie, Android).
+                : const FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Text(
+                      'Se connecter',
+                      maxLines: 1,
+                      style: TextStyle(
+                          fontSize: KartType.secondary,
+                          fontWeight: FontWeight.w600),
+                    ),
+                  ),
           );
         }
         return _SlideToConnectButton(
@@ -185,19 +202,33 @@ class ConnectActionButton extends StatelessWidget {
   }
 
   /// Se connecter et En attente ; les autres états suivent la version normale.
-  Widget? _fullWidthButton(BuildContext context, ConnectionStatus status, int? requestId, bool busy) {
+  Widget? _fullWidthButton(BuildContext context, ConnectionStatus status,
+      int? requestId, bool busy) {
     final colors = Theme.of(context).colorScheme;
-    final shape = RoundedRectangleBorder(borderRadius: BorderRadius.circular(14));
+    final shape =
+        RoundedRectangleBorder(borderRadius: BorderRadius.circular(14));
     Widget content(String text, Color color, {IconData? icon}) => FittedBox(
           fit: BoxFit.scaleDown,
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
               if (busy)
-                SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2, color: color))
+                SizedBox(
+                    width: 16,
+                    height: 16,
+                    child:
+                        CircularProgressIndicator(strokeWidth: 2, color: color))
               else ...[
-                Text(text, maxLines: 1, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700)),
-                if (icon != null) ...[const SizedBox(width: 8), Icon(icon, size: 16)],
+                Text(text,
+                    maxLines: 1,
+                    style: const TextStyle(
+                        fontFamily: KartType.titles,
+                        fontSize: KartType.cardTitle,
+                        fontWeight: FontWeight.w600)),
+                if (icon != null) ...[
+                  const SizedBox(width: 8),
+                  Icon(icon, size: 16)
+                ],
               ],
             ],
           ),
@@ -224,13 +255,17 @@ class ConnectActionButton extends StatelessWidget {
           child: Tooltip(
             message: 'Annuler la demande',
             child: OutlinedButton(
-              onPressed: (busy || requestId == null) ? null : () => _cancel(context, requestId),
+              onPressed: (busy || requestId == null)
+                  ? null
+                  : () => _cancel(context, requestId),
               style: OutlinedButton.styleFrom(
                 foregroundColor: colors.onSurface.withValues(alpha: 0.75),
-                side: BorderSide(color: colors.onSurface.withValues(alpha: 0.2)),
+                side:
+                    BorderSide(color: colors.onSurface.withValues(alpha: 0.2)),
                 shape: shape,
               ),
-              child: content('En attente', colors.onSurface, icon: requestId == null ? null : Icons.close_rounded),
+              child: content('En attente', colors.onSurface,
+                  icon: requestId == null ? null : Icons.close_rounded),
             ),
           ),
         );
@@ -253,7 +288,9 @@ Future<void> respondToRequest(
       context,
       () => ConnectionStore.instance.respond(userId, requestId, accept: accept),
       // Refus : rien à annoncer. Sauf si la demande avait déjà une réponse.
-      (link) => link.status == ConnectionStatus.contact ? '$userName ajouté·e à vos contacts' : null,
+      (link) => link.status == ConnectionStatus.contact
+          ? '$userName ajouté·e à vos contacts'
+          : null,
     );
 
 /// Lance une action et affiche le résultat. Le message passe par l'écran du
@@ -267,11 +304,17 @@ Future<void> runConnectionAction(
   final outcome = await action();
   if (outcome.ignored || !overlay.mounted) return;
   if (outcome.error != null) {
-    FeedbackOverlay.showError(overlay.context, overlay: overlay, title: 'Action non enregistrée', subtitle: outcome.error!);
+    FeedbackOverlay.showError(overlay.context,
+        overlay: overlay,
+        title: 'Action non enregistrée',
+        subtitle: outcome.error!);
     return;
   }
   final message = success(outcome.link);
-  if (message != null) FeedbackOverlay.showSuccess(overlay.context, overlay: overlay, title: 'Succès', subtitle: message);
+  if (message != null) {
+    FeedbackOverlay.showSuccess(overlay.context,
+        overlay: overlay, title: 'Succès', subtitle: message);
+  }
 }
 
 /// Accepter / Refuser en toutes lettres (profil d'une demande reçue).
@@ -282,19 +325,28 @@ class RequestAnswerButtons extends StatelessWidget {
   /// true : remplit la hauteur donnée par le parent.
   final bool stretch;
 
-  const RequestAnswerButtons({super.key, required this.busy, required this.onAnswer, this.stretch = false});
+  const RequestAnswerButtons(
+      {super.key,
+      required this.busy,
+      required this.onAnswer,
+      this.stretch = false});
 
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
-    final shape = RoundedRectangleBorder(borderRadius: BorderRadius.circular(14));
+    final shape =
+        RoundedRectangleBorder(borderRadius: BorderRadius.circular(14));
     const padding = EdgeInsets.symmetric(vertical: 14, horizontal: 8);
     Widget label(String text) => FittedBox(
           fit: BoxFit.scaleDown,
-          child: Text(text, maxLines: 1, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700)),
+          child: Text(text,
+              maxLines: 1,
+              style: const TextStyle(
+                  fontSize: KartType.body, fontWeight: FontWeight.w600)),
         );
     return Row(
-      crossAxisAlignment: stretch ? CrossAxisAlignment.stretch : CrossAxisAlignment.center,
+      crossAxisAlignment:
+          stretch ? CrossAxisAlignment.stretch : CrossAxisAlignment.center,
       children: [
         Expanded(
           child: OutlinedButton(
@@ -335,8 +387,7 @@ class _SlideToConnectButton extends StatefulWidget {
   final bool busy;
   final VoidCallback onConfirm;
 
-  const _SlideToConnectButton(
-      {required this.busy, required this.onConfirm});
+  const _SlideToConnectButton({required this.busy, required this.onConfirm});
 
   @override
   State<_SlideToConnectButton> createState() => _SlideToConnectButtonState();
@@ -453,8 +504,9 @@ class _SlideToConnectButtonState extends State<_SlideToConnectButton>
                             'Se connecter',
                             maxLines: 1,
                             style: TextStyle(
-                              fontSize: 16,
-                              fontWeight: FontWeight.w700,
+                              fontFamily: KartType.titles,
+                              fontSize: KartType.sectionTitle,
+                              fontWeight: FontWeight.w600,
                               color: _themeBlue,
                             ),
                           ),
@@ -519,8 +571,10 @@ class _Badge extends StatelessWidget {
       ),
       child: Text(
         label,
-        style:
-            TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: color),
+        style: TextStyle(
+            fontSize: KartType.label,
+            fontWeight: FontWeight.w600,
+            color: color),
       ),
     );
   }
@@ -547,22 +601,23 @@ class _CircleActionButton extends StatelessWidget {
       button: true,
       label: label,
       child: InkWell(
-      borderRadius: BorderRadius.circular(999),
-      onTap: busy ? null : onTap,
-      child: Container(
-        width: 36,
-        height: 36,
-        decoration: BoxDecoration(
-          color: color.withValues(alpha: 0.12),
-          shape: BoxShape.circle,
+        borderRadius: BorderRadius.circular(999),
+        onTap: busy ? null : onTap,
+        child: Container(
+          width: 36,
+          height: 36,
+          decoration: BoxDecoration(
+            color: color.withValues(alpha: 0.12),
+            shape: BoxShape.circle,
+          ),
+          child: busy
+              ? Padding(
+                  padding: const EdgeInsets.all(8),
+                  child:
+                      CircularProgressIndicator(strokeWidth: 2, color: color),
+                )
+              : Icon(icon, color: color, size: 18),
         ),
-        child: busy
-            ? Padding(
-                padding: const EdgeInsets.all(8),
-                child: CircularProgressIndicator(strokeWidth: 2, color: color),
-              )
-            : Icon(icon, color: color, size: 18),
-      ),
       ),
     );
   }

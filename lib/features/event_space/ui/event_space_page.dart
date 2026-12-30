@@ -22,6 +22,7 @@ import '../widgets/space_image.dart';
 import 'event_participants_page.dart';
 import 'event_program_viewer.dart';
 import 'event_visibility_sheet.dart';
+import '../../../core/theme/kart_type.dart';
 
 /// Espace d'un événement. Sans accès : aperçu (affiche, nom, dates, ville,
 /// organisateur, description) et demande du code tout de suite. Avec accès :
@@ -204,7 +205,7 @@ class _EventSpacePageState extends State<EventSpacePage> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Text("Code de l'événement", style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600, color: tokens.textPrimary)),
+            Text("Code de l'événement", style: TextStyle(fontFamily: KartType.titles, fontSize: KartType.sectionTitle, fontWeight: FontWeight.w600, color: tokens.textPrimary)),
             const SizedBox(height: 6),
             Text("Saisissez le code reçu par mail de l'organisateur", style: TextStyle(color: tokens.textSecondary)),
             const SizedBox(height: 16),
@@ -235,7 +236,7 @@ class _EventSpacePageState extends State<EventSpacePage> {
               const SizedBox(height: 8),
               const OutlinedButton(key: Key('registration-full'), onPressed: null, child: Text('Inscriptions terminées')),
               const SizedBox(height: 6),
-              Text("J'ai déjà un code : saisissez-le ci-dessus, il reste valable.", textAlign: TextAlign.center, style: TextStyle(fontSize: 12, color: tokens.textSecondary)),
+              Text("J'ai déjà un code : saisissez-le ci-dessus, il reste valable.", textAlign: TextAlign.center, style: TextStyle(fontSize: KartType.label, color: tokens.textSecondary)),
             ] else if (detail.registrationUrl != null) ...[
               const SizedBox(height: 8),
               TextButton(
@@ -275,7 +276,7 @@ class _EventSpacePageState extends State<EventSpacePage> {
           ),
         for (final group in groupByDay<SpaceSession>(content.sessions, (s) => s.startsAt)) ...[
           const SizedBox(height: 12),
-          Text(dayLabel(group.key), style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: tokens.textPrimary)),
+          Text(dayLabel(group.key), style: TextStyle(fontSize: KartType.body, fontWeight: FontWeight.w600, color: tokens.textPrimary)),
           const SizedBox(height: 6),
           for (final s in group.value) _SessionTile(session: s, onTap: () => _openSession(s)),
         ],
@@ -289,8 +290,8 @@ class _EventSpacePageState extends State<EventSpacePage> {
             leading: sp.photoUrl != null
                 ? SpaceImage(url: sp.photoUrl!, width: 44, height: 44, borderRadius: BorderRadius.circular(22), placeholderIcon: Icons.person_outline)
                 : CircleAvatar(radius: 22, child: Text(sp.name.isEmpty ? '?' : sp.name[0].toUpperCase())),
-            title: Text(sp.name, style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600, color: tokens.textPrimary)),
-            subtitle: sp.subtitle.isEmpty ? null : Text(sp.subtitle, style: TextStyle(fontSize: 14, color: tokens.textSecondary)),
+            title: Text(sp.name, style: TextStyle(fontFamily: KartType.titles, fontSize: KartType.cardTitle, fontWeight: FontWeight.w600, color: tokens.textPrimary)),
+            subtitle: sp.subtitle.isEmpty ? null : Text(sp.subtitle, style: TextStyle(fontSize: KartType.body, color: tokens.textSecondary)),
             onTap: sp.bio == null ? null : () => _openSpeaker(sp),
           ),
         const SizedBox(height: 16),
@@ -320,9 +321,9 @@ class _EventSpacePageState extends State<EventSpacePage> {
                       else
                         SizedBox(height: 48, child: Icon(Icons.business_rounded, color: tokens.textSecondary)),
                       const SizedBox(height: 6),
-                      Text(partner.name, maxLines: 2, textAlign: TextAlign.center, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 12, color: tokens.textPrimary)),
+                      Text(partner.name, maxLines: 2, textAlign: TextAlign.center, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: KartType.label, color: tokens.textPrimary)),
                       if (partner.tier != null)
-                        Text(partner.tier!, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 11, color: tokens.textSecondary)),
+                        Text(partner.tier!, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: KartType.label, color: tokens.textSecondary)),
                     ],
                   ),
                 ),
@@ -341,14 +342,14 @@ class _EventSpacePageState extends State<EventSpacePage> {
         child: ListTile(
           contentPadding: EdgeInsets.zero,
           leading: Icon(Icons.groups_rounded, color: tokens.activeBlue),
-          title: Text(detail.isTeam ? 'Tous les inscrits' : 'Voir les participants', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600, color: tokens.textPrimary)),
+          title: Text(detail.isTeam ? 'Tous les inscrits' : 'Voir les participants', style: TextStyle(fontFamily: KartType.titles, fontSize: KartType.cardTitle, fontWeight: FontWeight.w600, color: tokens.textPrimary)),
           subtitle: Text(
             detail.isTeam
                 ? "En tant qu'organisateur, vous voyez tous les inscrits, visibles ou non."
                 : detail.participantsListOpen
                     ? 'Les participants qui ont activé leur visibilité.'
                     : 'Activez votre visibilité pour voir les participants et être vu·e.',
-            style: TextStyle(fontSize: 14, color: tokens.textSecondary),
+            style: TextStyle(fontSize: KartType.body, color: tokens.textSecondary),
           ),
           trailing: const Icon(Icons.chevron_right_rounded),
           onTap: () async {
@@ -383,10 +384,10 @@ class _EventSpacePageState extends State<EventSpacePage> {
                     s.typeLabel,
                     if (s.room != null) s.room!,
                   ].join(' · '),
-                  style: TextStyle(color: tokens.textSecondary, fontSize: 13),
+                  style: TextStyle(color: tokens.textSecondary, fontSize: KartType.secondary),
                 ),
                 const SizedBox(height: 8),
-                Text(s.title, style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700, color: tokens.textPrimary)),
+                Text(s.title, style: TextStyle(fontFamily: KartType.titles, fontSize: KartType.sectionTitle, fontWeight: FontWeight.w600, color: tokens.textPrimary)),
                 if (s.speakers.isNotEmpty) ...[
                   const SizedBox(height: 12),
                   for (final sp in s.speakers)
@@ -418,7 +419,7 @@ class _EventSpacePageState extends State<EventSpacePage> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(sp.name, style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700, color: tokens.textPrimary)),
+                Text(sp.name, style: TextStyle(fontFamily: KartType.titles, fontSize: KartType.sectionTitle, fontWeight: FontWeight.w600, color: tokens.textPrimary)),
                 if (sp.subtitle.isNotEmpty) Text(sp.subtitle, style: TextStyle(color: tokens.textSecondary)),
                 const SizedBox(height: 12),
                 Text(sp.bio ?? '', style: TextStyle(color: tokens.textPrimary, height: 1.4)),
@@ -499,9 +500,9 @@ class _Header extends StatelessWidget {
                   ),
                   const SizedBox(height: 16),
                 ],
-                Text(event.name, textAlign: TextAlign.center, style: const TextStyle(fontSize: 22, height: 1.2, fontWeight: FontWeight.w700, color: Colors.white)),
+                Text(event.name, textAlign: TextAlign.center, style: const TextStyle(fontFamily: KartType.titles, fontSize: KartType.tabTitle, height: 1.2, fontWeight: FontWeight.w600, color: Colors.white)),
                 if (event.editionLabel != null)
-                  Text(event.editionLabel!, textAlign: TextAlign.center, style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: muted)),
+                  Text(event.editionLabel!, textAlign: TextAlign.center, style: TextStyle(fontSize: KartType.body, fontWeight: FontWeight.w600, color: muted)),
                 if (event.registrationFull && !event.ended) ...[
                   const SizedBox(height: 8),
                   const Center(child: EventTag(label: 'Complet', background: Colors.white, foreground: Colors.black)),
@@ -531,7 +532,7 @@ class _Header extends StatelessWidget {
           Icon(icon, size: 16, color: color),
           const SizedBox(width: 6),
           Flexible(
-            child: Text(text, textAlign: TextAlign.center, style: TextStyle(fontSize: 14, color: color, fontFeatures: const [FontFeature.liningFigures()])),
+            child: Text(text, textAlign: TextAlign.center, style: TextStyle(fontSize: KartType.body, color: color, fontFeatures: const [FontFeature.liningFigures()])),
           ),
         ],
       ),
@@ -565,7 +566,7 @@ class _Header extends StatelessWidget {
                         ),
                         const SizedBox(width: 10),
                       ],
-                      Flexible(child: Text('Organisé par ${event.organizerName}', style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: Colors.white))),
+                      Flexible(child: Text('Organisé par ${event.organizerName}', style: const TextStyle(fontSize: KartType.body, fontWeight: FontWeight.w600, color: Colors.white))),
                     ],
                   ),
                 if (isHttpsUrl(event.websiteUrl))
@@ -573,7 +574,7 @@ class _Header extends StatelessWidget {
                     style: TextButton.styleFrom(foregroundColor: Colors.white, minimumSize: const Size.fromHeight(44)),
                     onPressed: () => onWebsite(event.websiteUrl),
                     icon: const Icon(Icons.open_in_new_rounded, size: 16),
-                    label: const Text("Site de l'événement", style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600)),
+                    label: const Text("Site de l'événement", style: TextStyle(fontSize: KartType.body, fontWeight: FontWeight.w600)),
                   ),
               ],
             ),
@@ -599,7 +600,7 @@ class _InfoLine extends StatelessWidget {
         children: [
           Icon(icon, size: 18, color: tokens.textSecondary),
           const SizedBox(width: 8),
-          Expanded(child: Text(text, style: TextStyle(fontSize: 14, color: tokens.textSecondary))),
+          Expanded(child: Text(text, style: TextStyle(fontSize: KartType.body, color: tokens.textSecondary))),
         ],
       ),
     );
@@ -614,7 +615,7 @@ class _SectionTitle extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Padding(
         padding: const EdgeInsets.only(bottom: 8),
-        child: Text(text, style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700, color: KartTokens.of(context).textPrimary)),
+        child: Text(text, style: TextStyle(fontFamily: KartType.titles, fontSize: KartType.sectionTitle, fontWeight: FontWeight.w600, color: KartTokens.of(context).textPrimary)),
       );
 }
 
@@ -663,11 +664,11 @@ class _SessionTile extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text([time, session.typeLabel, if (session.room != null) session.room!].join(' · '), style: TextStyle(fontSize: 12, color: tokens.textSecondary)),
+              Text([time, session.typeLabel, if (session.room != null) session.room!].join(' · '), style: TextStyle(fontSize: KartType.label, color: tokens.textSecondary)),
               const SizedBox(height: 2),
-              Text(session.title, style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600, color: tokens.textPrimary)),
+              Text(session.title, style: TextStyle(fontFamily: KartType.titles, fontSize: KartType.cardTitle, fontWeight: FontWeight.w600, color: tokens.textPrimary)),
               if (session.speakers.isNotEmpty)
-                Text(session.speakers.map((s) => s.name).join(', '), style: TextStyle(fontSize: 14, color: tokens.textSecondary)),
+                Text(session.speakers.map((s) => s.name).join(', '), style: TextStyle(fontSize: KartType.body, color: tokens.textSecondary)),
             ],
           ),
         ),
@@ -685,7 +686,7 @@ class _PracticalInfo extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final tokens = KartTokens.of(context);
-    final style = TextStyle(fontSize: 14, color: tokens.textPrimary, height: 1.4);
+    final style = TextStyle(fontSize: KartType.body, color: tokens.textPrimary, height: 1.4);
     return _Card(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -697,7 +698,7 @@ class _PracticalInfo extends StatelessWidget {
             const SizedBox(height: 8),
             Text(
               'Contact : ${[practical.contactName, practical.contactEmail, practical.contactPhone].whereType<String>().join(' · ')}',
-              style: TextStyle(fontSize: 14, color: tokens.textSecondary),
+              style: TextStyle(fontSize: KartType.body, color: tokens.textSecondary),
             ),
           ],
           if (isHttpsUrl(practical.websiteUrl))
@@ -757,12 +758,12 @@ class _VisibilityCardState extends State<_VisibilityCard> {
         contentPadding: EdgeInsets.zero,
         value: widget.visible,
         onChanged: _busy ? null : _toggle,
-        title: Text('Me rendre visible dans les participants', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600, color: tokens.textPrimary)),
+        title: Text('Me rendre visible dans les participants', style: TextStyle(fontFamily: KartType.titles, fontSize: KartType.sectionTitle, fontWeight: FontWeight.w600, color: tokens.textPrimary)),
         subtitle: Text(
           widget.visible
               ? 'Les participants visibles vous voient et peuvent vous proposer une connexion.'
               : 'Vous ne voyez pas les autres participants et ils ne vous voient pas.',
-          style: TextStyle(fontSize: 14, color: tokens.textSecondary),
+          style: TextStyle(fontSize: KartType.body, color: tokens.textSecondary),
         ),
       ),
     );

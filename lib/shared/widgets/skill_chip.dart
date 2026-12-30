@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../core/theme/kart_type.dart';
 
 class SkillChip extends StatelessWidget {
   final String label;
@@ -32,7 +33,7 @@ class SkillChip extends StatelessWidget {
               Text(
                 label,
                 style: TextStyle(
-                  fontSize: 13,
+                  fontSize: KartType.secondary,
                   fontWeight: FontWeight.w600,
                   color: color,
                 ),
@@ -41,7 +42,7 @@ class SkillChip extends StatelessWidget {
                 Text(
                   subtitle!,
                   style: TextStyle(
-                    fontSize: 10,
+                    fontSize: KartType.smallest,
                     fontWeight: FontWeight.w500,
                     color: color.withValues(alpha: 0.7),
                   ),

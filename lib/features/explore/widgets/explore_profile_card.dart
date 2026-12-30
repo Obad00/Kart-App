@@ -5,6 +5,7 @@ import '../../../shared/utils/initials.dart';
 import '../../public_card/ui/public_card_page.dart';
 import '../models/explore_user.dart';
 import 'connect_action_button.dart';
+import '../../../core/theme/kart_type.dart';
 
 const _accentAmber = Color(0xFFF59E0B);
 const _cardWidth = 156.0;
@@ -69,9 +70,9 @@ class ExploreProfileCard extends StatelessWidget {
         child: Text(
           getInitials(user.name),
           style: const TextStyle(
-            fontFamily: 'Syne',
+            fontFamily: KartType.titles,
             fontSize: 26,
-            fontWeight: FontWeight.w800,
+            fontWeight: FontWeight.w600,
             color: Colors.white,
           ),
         ),
@@ -155,8 +156,8 @@ class ExploreProfileCard extends StatelessWidget {
                           child: const Text(
                             'Nouveau',
                             style: TextStyle(
-                              fontSize: 10,
-                              fontWeight: FontWeight.w700,
+                              fontSize: KartType.smallest,
+                              fontWeight: FontWeight.w600,
                               color: Colors.white,
                             ),
                           ),
@@ -164,87 +165,90 @@ class ExploreProfileCard extends StatelessWidget {
                       ),
                   ],
                 ),
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(10, 8, 10, 10),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Row(
-                        children: [
-                          Flexible(
-                            child: Text(
-                              user.name,
-                              style: TextStyle(
-                                fontSize: 13.5,
-                                fontWeight: FontWeight.w700,
-                                color: colors.onSurface,
-                              ),
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                            ),
-                          ),
-                          if (user.hasCompleteProfile) ...[
-                            const SizedBox(width: 3),
-                            const Icon(Icons.verified_rounded,
-                                size: 13, color: _accentAmber),
-                          ],
-                        ],
-                      ),
-                      if (subtitle.isNotEmpty) ...[
-                        const SizedBox(height: 2),
-                        Text(
-                          subtitle,
-                          style: const TextStyle(
-                            fontSize: 11.5,
-                            fontWeight: FontWeight.w600,
-                            color: _accentAmber,
-                          ),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                        ),
-                      ],
-                      if (thirdLine.isNotEmpty) ...[
-                        const SizedBox(height: 1),
+                Expanded(
+                  child: Padding(
+                    padding: const EdgeInsets.fromLTRB(10, 8, 10, 3),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
                         Row(
                           children: [
-                            if (showCityInsteadOfCompany) ...[
-                              Icon(Icons.location_on_rounded,
-                                  size: 11,
-                                  color:
-                                      colors.onSurface.withValues(alpha: 0.4)),
-                              const SizedBox(width: 2),
-                            ],
                             Flexible(
                               child: Text(
-                                thirdLine,
+                                user.name,
                                 style: TextStyle(
-                                  fontSize: 11,
-                                  color:
-                                      colors.onSurface.withValues(alpha: 0.55),
+                                  fontFamily: KartType.titles,
+                                  fontSize: KartType.cardTitle,
+                                  fontWeight: FontWeight.w600,
+                                  color: colors.onSurface,
                                 ),
-                                maxLines: 1,
+                                maxLines: 2,
                                 overflow: TextOverflow.ellipsis,
                               ),
                             ),
+                            if (user.hasCompleteProfile) ...[
+                              const SizedBox(width: 3),
+                              const Icon(Icons.verified_rounded,
+                                  size: 13, color: _accentAmber),
+                            ],
                           ],
                         ),
-                      ],
-                      const SizedBox(height: 8),
-                      // width: double.infinity — sans lui, le bouton
-                      // compact (SizedBox sans largeur imposée) ne prend
-                      // que la largeur de son texte au lieu de remplir la
-                      // carte, comme sur la maquette.
-                      SizedBox(
-                        width: double.infinity,
-                        child: ConnectActionButton(
-                          userId: user.id,
-                          userName: user.name,
-                          initialStatus: user.connectionStatus,
-                          initialRequestId: user.connectionRequestId,
-                          compact: true,
+                        if (subtitle.isNotEmpty) ...[
+                          const SizedBox(height: 2),
+                          Text(
+                            subtitle,
+                            style: const TextStyle(
+                              fontSize: KartType.label,
+                              fontWeight: FontWeight.w600,
+                              color: _accentAmber,
+                            ),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        ],
+                        if (thirdLine.isNotEmpty) ...[
+                          const SizedBox(height: 1),
+                          Row(
+                            children: [
+                              if (showCityInsteadOfCompany) ...[
+                                Icon(Icons.location_on_rounded,
+                                    size: 11,
+                                    color: colors.onSurface
+                                        .withValues(alpha: 0.4)),
+                                const SizedBox(width: 2),
+                              ],
+                              Flexible(
+                                child: Text(
+                                  thirdLine,
+                                  style: TextStyle(
+                                    fontSize: KartType.label,
+                                    color: colors.onSurface
+                                        .withValues(alpha: 0.55),
+                                  ),
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ],
+                        const Spacer(),
+                        // width: double.infinity — sans lui, le bouton
+                        // compact (SizedBox sans largeur imposée) ne prend
+                        // que la largeur de son texte au lieu de remplir la
+                        // carte, comme sur la maquette.
+                        SizedBox(
+                          width: double.infinity,
+                          child: ConnectActionButton(
+                            userId: user.id,
+                            userName: user.name,
+                            initialStatus: user.connectionStatus,
+                            initialRequestId: user.connectionRequestId,
+                            compact: true,
+                          ),
                         ),
-                      ),
-                    ],
+                      ],
+                    ),
                   ),
                 ),
               ],

@@ -9,6 +9,7 @@ import '../../../shared/widgets/filter_pill_chip.dart';
 import '../../../shared/widgets/glass_app_bar.dart';
 import '../../../shared/widgets/sticky_header_delegate.dart';
 import '../../../shared/widgets/bottom_nav_metrics.dart';
+import '../../../core/theme/kart_type.dart';
 
 /// "Mes demandes" — accepter/refuser une demande de connexion reçue,
 /// suivre celles envoyées. Anciennement un onglet de la page Explorer
@@ -276,10 +277,11 @@ class _MyRequestRow extends StatelessWidget {
                     Text(
                       user.name,
                       style: TextStyle(
-                          fontSize: 14.5,
-                          fontWeight: FontWeight.w700,
+                          fontFamily: KartType.titles,
+                          fontSize: KartType.cardTitle,
+                          fontWeight: FontWeight.w600,
                           color: colors.onSurface),
-                      maxLines: 1,
+                      maxLines: 2,
                       overflow: TextOverflow.ellipsis,
                     ),
                     if ((user.jobTitle ?? user.company ?? '').isNotEmpty)
@@ -288,7 +290,7 @@ class _MyRequestRow extends StatelessWidget {
                             .where((v) => (v ?? '').isNotEmpty)
                             .join(' · '),
                         style: TextStyle(
-                            fontSize: 12,
+                            fontSize: KartType.label,
                             color: colors.onSurface.withValues(alpha: 0.55)),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
@@ -317,7 +319,7 @@ class _MyRequestRow extends StatelessWidget {
                 child: Text(
                   _statusLabel(status),
                   style: TextStyle(
-                      fontSize: 11,
+                      fontSize: KartType.label,
                       fontWeight: FontWeight.w600,
                       color: _statusColor(status, colors)),
                 ),

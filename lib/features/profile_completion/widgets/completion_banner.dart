@@ -9,6 +9,7 @@ import '../providers/profile_completion_provider.dart';
 import '../providers/candidate_skills_provider.dart';
 import '../ui/completion_form_page.dart';
 import 'package:provider/provider.dart';
+import '../../../core/theme/kart_type.dart';
 
 /// Carte « Complétez votre profil » (Profil) : le score du serveur
 /// (ProfileScoreService, la même source que l'admin et l'Explorer) et
@@ -111,8 +112,8 @@ class CompletionBanner extends StatelessWidget {
                       Text(
                         'Complétez votre profil',
                         style: TextStyle(
-                          fontSize: 14,
-                          fontWeight: FontWeight.w700,
+                          fontSize: KartType.body,
+                          fontWeight: FontWeight.w600,
                           color: colors.onSurface,
                         ),
                       ),
@@ -120,7 +121,7 @@ class CompletionBanner extends StatelessWidget {
                       Text(
                         '${percent.toInt()}% complété',
                         style: TextStyle(
-                          fontSize: 12,
+                          fontSize: KartType.label,
                           color: colors.onSurface.withValues(alpha: 0.5),
                           fontWeight: FontWeight.w500,
                         ),
@@ -155,12 +156,12 @@ class CompletionBanner extends StatelessWidget {
                   Expanded(
                     child: Text(
                       'Ensuite : ${next.label}',
-                      style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: colors.onSurface),
+                      style: TextStyle(fontSize: KartType.secondary, fontWeight: FontWeight.w600, color: colors.onSurface),
                     ),
                   ),
                   Text(
                     '+${next.weight} %',
-                    style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: accentColor),
+                    style: const TextStyle(fontSize: KartType.secondary, fontWeight: FontWeight.w600, color: accentColor),
                   ),
                 ],
               ),
@@ -185,7 +186,7 @@ class CompletionBanner extends StatelessWidget {
                           child: Text(
                             e,
                             style: TextStyle(
-                              fontSize: 11,
+                              fontSize: KartType.label,
                               fontWeight: FontWeight.w500,
                               color: colors.onSurface.withValues(alpha: 0.6),
                             ),
@@ -265,7 +266,7 @@ class CompletionBanner extends StatelessWidget {
                   child: Text(
                     'Mon profil',
                     style: TextStyle(
-                      fontSize: 14,
+                      fontSize: KartType.body,
                       fontWeight: FontWeight.w600,
                       color: colors.onSurface,
                     ),
@@ -298,7 +299,7 @@ class CompletionBanner extends StatelessWidget {
                         Text(
                           'Modifier',
                           style: TextStyle(
-                            fontSize: 11,
+                            fontSize: KartType.label,
                             fontWeight: FontWeight.w600,
                             color: blueColor,
                           ),
@@ -354,7 +355,7 @@ class CompletionBanner extends StatelessWidget {
                               Text(
                                 s.label,
                                 style: TextStyle(
-                                  fontSize: 11,
+                                  fontSize: KartType.label,
                                   fontWeight: FontWeight.w600,
                                   color: s.color,
                                 ),
@@ -421,7 +422,7 @@ class CompletionBanner extends StatelessWidget {
             child: Text(
               value,
               style: TextStyle(
-                fontSize: 13,
+                fontSize: KartType.secondary,
                 color: colors.onSurface.withValues(alpha: 0.7),
                 fontWeight: FontWeight.w500,
               ),
@@ -450,7 +451,7 @@ class CompletionBanner extends StatelessWidget {
           Text(
             label,
             style: TextStyle(
-              fontSize: 11,
+              fontSize: KartType.label,
               fontWeight: FontWeight.w600,
               color: color,
             ),

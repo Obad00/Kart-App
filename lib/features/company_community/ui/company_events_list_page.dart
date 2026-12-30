@@ -7,6 +7,7 @@ import '../../auth/providers/auth_provider.dart';
 import '../models/company_event_summary.dart';
 import '../services/company_community_service.dart';
 import 'company_event_participants_page.dart';
+import '../../../core/theme/kart_type.dart';
 
 const _themeBlue = Color(0xFF3B82F6);
 
@@ -90,7 +91,7 @@ class _CompanyEventsListPageState extends State<CompanyEventsListPage> {
         Text(
           'Événements',
           style: TextStyle(
-              fontFamily: 'Syne', fontSize: 16, fontWeight: FontWeight.w800, color: colors.onSurface),
+              fontFamily: KartType.titles, fontSize: KartType.sectionTitle, fontWeight: FontWeight.w600, color: colors.onSurface),
         ),
         const SizedBox(height: 10),
         if (_events.isEmpty)
@@ -127,7 +128,7 @@ class _CompanyEventsListPageState extends State<CompanyEventsListPage> {
           Text(
             'Employés',
             style: TextStyle(
-                fontFamily: 'Syne', fontSize: 16, fontWeight: FontWeight.w800, color: colors.onSurface),
+                fontFamily: KartType.titles, fontSize: KartType.sectionTitle, fontWeight: FontWeight.w600, color: colors.onSurface),
           ),
           const SizedBox(height: 10),
           ..._employees.map((e) => _EmployeeRow(employee: e)),
@@ -169,9 +170,9 @@ class _EventRow extends StatelessWidget {
                     Text(
                       event.name,
                       style: TextStyle(
-                          fontFamily: 'Syne',
-                          fontSize: 14.5,
-                          fontWeight: FontWeight.w700,
+                          fontFamily: KartType.titles,
+                          fontSize: KartType.cardTitle,
+                          fontWeight: FontWeight.w600,
                           color: colors.onSurface),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
@@ -181,7 +182,7 @@ class _EventRow extends StatelessWidget {
                       '${event.participantsCount} inscrit${event.participantsCount > 1 ? 's' : ''}'
                       '${event.hasEnded ? ' · Terminé' : ''}',
                       style: TextStyle(
-                          fontSize: 12, color: colors.onSurface.withValues(alpha: 0.55)),
+                          fontSize: KartType.label, color: colors.onSurface.withValues(alpha: 0.55)),
                     ),
                     if (event.invitationsCount > 0) ...[
                       const SizedBox(height: 4),
@@ -220,7 +221,7 @@ class _InvitationsCount extends StatelessWidget {
         const SizedBox(width: 4),
         Text(
           '$confirmed confirmé${confirmed > 1 ? 's' : ''} / $invited invité${invited > 1 ? 's' : ''}',
-          style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: green),
+          style: TextStyle(fontSize: KartType.label, fontWeight: FontWeight.w600, color: green),
         ),
       ],
     );
@@ -248,8 +249,7 @@ class _EmployeeRow extends StatelessWidget {
             backgroundColor: _themeBlue.withValues(alpha: 0.12),
             child: Text(
               name.isNotEmpty ? name[0].toUpperCase() : '?',
-              style: const TextStyle(
-                  fontFamily: 'Syne', fontWeight: FontWeight.w800, color: _themeBlue),
+              style: const TextStyle( fontWeight: FontWeight.w600, color: _themeBlue),
             ),
           ),
           const SizedBox(width: 12),
@@ -257,7 +257,8 @@ class _EmployeeRow extends StatelessWidget {
             child: Text(
               name.isEmpty ? (employee['email'] ?? '') : name,
               style: TextStyle(
-                  fontSize: 14, fontWeight: FontWeight.w600, color: colors.onSurface),
+                  fontFamily: KartType.titles,
+                  fontSize: KartType.cardTitle, fontWeight: FontWeight.w600, color: colors.onSurface),
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
             ),
@@ -265,7 +266,7 @@ class _EmployeeRow extends StatelessWidget {
           if (role != null)
             Text(
               role == 'owner' ? 'Propriétaire' : role == 'admin' ? 'Admin' : role,
-              style: TextStyle(fontSize: 12, color: colors.onSurface.withValues(alpha: 0.5)),
+              style: TextStyle(fontSize: KartType.label, color: colors.onSurface.withValues(alpha: 0.5)),
             ),
         ],
       ),

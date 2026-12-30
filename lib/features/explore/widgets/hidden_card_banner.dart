@@ -4,6 +4,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../core/ui/feedback/feedback_overlay.dart';
 import '../../digital_card/providers/card_provider.dart';
+import '../../../core/theme/kart_type.dart';
 
 /// Bannière « Votre carte est invisible dans Explorer » : carte privée ou
 /// retirée de l'annuaire. Même règle que la notification push
@@ -85,10 +86,10 @@ class _HiddenCardBannerState extends State<HiddenCardBanner> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text('Votre carte est invisible dans Explorer',
-                    style: TextStyle(fontWeight: FontWeight.w700, color: colors.onSurface)),
+                    style: TextStyle(fontWeight: FontWeight.w600, color: colors.onSurface)),
                 const SizedBox(height: 4),
                 Text('Les autres membres ne peuvent pas vous trouver ni vous proposer de vous connecter.',
-                    style: TextStyle(fontSize: 13, color: colors.onSurface.withValues(alpha: 0.7))),
+                    style: TextStyle(fontSize: KartType.secondary, color: colors.onSurface.withValues(alpha: 0.7))),
                 const SizedBox(height: 10),
                 ElevatedButton(
                   onPressed: _busy ? null : _makeVisible,

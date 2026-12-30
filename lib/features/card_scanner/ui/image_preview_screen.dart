@@ -5,6 +5,7 @@ import 'package:provider/provider.dart';
 import 'package:image_picker/image_picker.dart';
 import '../providers/card_scan_provider.dart';
 import '../../../shared/utils/status_bar_style.dart';
+import '../../../core/theme/kart_type.dart';
 
 class ImagePreviewScreen extends StatefulWidget {
   const ImagePreviewScreen({super.key});
@@ -182,8 +183,9 @@ class _ImagePreviewScreenState extends State<ImagePreviewScreen> {
                   const Text(
                     'Analyse en cours...',
                     style: TextStyle(
+                      fontFamily: KartType.titles,
                       color: Colors.white,
-                      fontSize: 18,
+                      fontSize: KartType.sectionTitle,
                       fontWeight: FontWeight.w600,
                     ),
                   ),
@@ -192,7 +194,7 @@ class _ImagePreviewScreenState extends State<ImagePreviewScreen> {
                     'Extraction des informations',
                     style: TextStyle(
                       color: Colors.grey[400],
-                      fontSize: 14,
+                      fontSize: KartType.body,
                     ),
                   ),
                 ],

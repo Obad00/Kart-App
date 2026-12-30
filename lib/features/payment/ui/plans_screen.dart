@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 import '../providers/payment_provider.dart';
 import '../models/plan.dart';
+import '../../../core/theme/kart_type.dart';
 
 class PlansScreen extends StatefulWidget {
   const PlansScreen({super.key});
@@ -86,7 +87,7 @@ class _PlansScreenState extends State<PlansScreen> {
           'Passez au niveau supérieur',
           style: TextStyle(
             color: Colors.grey[400],
-            fontSize: 15,
+            fontSize: KartType.body,
           ),
           textAlign: TextAlign.center,
         ),
@@ -138,8 +139,8 @@ class _PlansScreenState extends State<PlansScreen> {
                       'POPULAIRE',
                       style: TextStyle(
                         color: Colors.black,
-                        fontSize: 10,
-                        fontWeight: FontWeight.w700,
+                        fontSize: KartType.smallest,
+                        fontWeight: FontWeight.w600,
                       ),
                     ),
                   ),
@@ -163,9 +164,10 @@ class _PlansScreenState extends State<PlansScreen> {
             Text(
               plan.name,
               style: const TextStyle(
+                fontFamily: KartType.titles,
                 color: Colors.white,
-                fontSize: 24,
-                fontWeight: FontWeight.w700,
+                fontSize: KartType.tabTitle,
+                fontWeight: FontWeight.w600,
               ),
             ),
             const SizedBox(height: 8),
@@ -175,9 +177,10 @@ class _PlansScreenState extends State<PlansScreen> {
                 Text(
                   plan.formattedPrice,
                   style: TextStyle(
+                    fontFamily: KartType.titles,
                     color: isPro ? Colors.amber : Colors.white,
-                    fontSize: 28,
-                    fontWeight: FontWeight.w800,
+                    fontSize: KartType.tabTitle,
+                    fontWeight: FontWeight.w600,
                   ),
                 ),
                 if (!plan.isFree)
@@ -187,7 +190,7 @@ class _PlansScreenState extends State<PlansScreen> {
                       plan.billingCycleLabel,
                       style: TextStyle(
                         color: Colors.grey[500],
-                        fontSize: 14,
+                        fontSize: KartType.body,
                       ),
                     ),
                   ),
@@ -198,7 +201,7 @@ class _PlansScreenState extends State<PlansScreen> {
               plan.description,
               style: TextStyle(
                 color: Colors.grey[400],
-                fontSize: 14,
+                fontSize: KartType.body,
               ),
             ),
             const SizedBox(height: 20),
@@ -217,7 +220,7 @@ class _PlansScreenState extends State<PlansScreen> {
                           feature,
                           style: const TextStyle(
                             color: Colors.white,
-                            fontSize: 14,
+                            fontSize: KartType.body,
                           ),
                         ),
                       ),
@@ -256,7 +259,7 @@ class _PlansScreenState extends State<PlansScreen> {
                   : 'Continuer',
               style: const TextStyle(
                 fontWeight: FontWeight.w600,
-                fontSize: 16,
+                fontSize: KartType.body,
               ),
             ),
           ),

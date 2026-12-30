@@ -4,6 +4,7 @@ import '../providers/auth_provider.dart';
 import '../../../shared/widgets/auth_text_field.dart';
 import '../../../shared/widgets/auth_primary_button.dart';
 import '../../../shared/utils/status_bar_style.dart';
+import '../../../core/theme/kart_type.dart';
 
 class ForgotPasswordPage extends StatefulWidget {
   const ForgotPasswordPage({super.key});
@@ -72,8 +73,9 @@ class _ForgotPasswordPageState extends State<ForgotPasswordPage> {
               Text(
                 'Mot de passe oublié',
                 style: TextStyle(
-                  fontSize: 28,
-                  fontWeight: FontWeight.w700,
+                  fontFamily: KartType.titles,
+                  fontSize: KartType.tabTitle,
+                  fontWeight: FontWeight.w600,
                   color: colors.onSurface,
                   letterSpacing: -0.5,
                 ),
@@ -83,7 +85,7 @@ class _ForgotPasswordPageState extends State<ForgotPasswordPage> {
                 'Indiquez votre adresse email, nous vous enverrons un lien pour le réinitialiser.',
                 style: TextStyle(
                   color: colors.onSurface.withValues(alpha: 0.6),
-                  fontSize: 15,
+                  fontSize: KartType.body,
                 ),
               ),
               const SizedBox(height: 40),
@@ -107,7 +109,7 @@ class _ForgotPasswordPageState extends State<ForgotPasswordPage> {
                         child: Text(
                           "Si un compte existe avec cet email, un lien de réinitialisation vient d'être envoyé. Vérifiez votre boîte de réception (et vos spams).",
                           style: TextStyle(
-                              color: Colors.green[isDark ? 100 : 900], fontSize: 14),
+                              color: Colors.green[isDark ? 100 : 900], fontSize: KartType.body),
                         ),
                       ),
                     ],
@@ -155,7 +157,7 @@ class _ForgotPasswordPageState extends State<ForgotPasswordPage> {
                               auth.error!,
                               style: TextStyle(
                                 color: Colors.red[isDark ? 300 : 700],
-                                fontSize: 14,
+                                fontSize: KartType.body,
                               ),
                             ),
                           ),

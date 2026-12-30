@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../../core/network/api_endpoints.dart';
 import '../../../shared/utils/initials.dart';
 import '../models/contact_model.dart';
+import '../../../core/theme/kart_type.dart';
 
 /// Rangée d'accès rapide aux contacts marqués favoris (étoile ⭐ sur la
 /// carte) — façon "à la une" : les visages en premier, un tap ouvre
@@ -31,8 +32,8 @@ class FavoritesStrip extends StatelessWidget {
           child: Text(
             'FAVORIS',
             style: TextStyle(
-              fontSize: 11,
-              fontWeight: FontWeight.w700,
+              fontSize: KartType.label,
+              fontWeight: FontWeight.w600,
               letterSpacing: 1.2,
               color: colors.onSurface.withValues(alpha: 0.4),
             ),
@@ -97,8 +98,9 @@ class FavoritesStrip extends StatelessWidget {
                                 child: Text(
                                   getInitials(contact.fullname),
                                   style: const TextStyle(
+                                    fontFamily: KartType.titles,
                                     color: Colors.white,
-                                    fontWeight: FontWeight.bold,
+                                    fontWeight: FontWeight.w600,
                                     fontSize: 16,
                                   ),
                                 ),
@@ -112,7 +114,7 @@ class FavoritesStrip extends StatelessWidget {
                         overflow: TextOverflow.ellipsis,
                         textAlign: TextAlign.center,
                         style: TextStyle(
-                          fontSize: 11,
+                          fontSize: KartType.label,
                           color: colors.onSurface.withValues(alpha: 0.7),
                         ),
                       ),

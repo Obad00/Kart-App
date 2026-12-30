@@ -7,6 +7,7 @@ import '../../../shared/widgets/auth_primary_button.dart';
 import '../../../shared/widgets/color_picker_field.dart';
 import '../../../shared/widgets/logo_picker_field.dart';
 import '../../../core/ui/feedback/feedback_overlay.dart';
+import '../../../core/theme/kart_type.dart';
 
 class CreateCompanyPage extends StatefulWidget {
   const CreateCompanyPage({super.key});
@@ -189,8 +190,9 @@ final argb = color.toARGB32();
               'Configurer votre entreprise',
               textAlign: TextAlign.center,
               style: TextStyle(
+                fontFamily: KartType.titles,
                 color: Colors.white,
-                fontSize: 17,
+                fontSize: KartType.sectionTitle,
                 fontWeight: FontWeight.w600,
               ),
             ),
@@ -268,7 +270,7 @@ final argb = color.toARGB32();
                         color: isActive || isCompleted
                             ? Colors.white
                             : Colors.grey[500],
-                        fontSize: 12,
+                        fontSize: KartType.label,
                         fontWeight:
                             isActive ? FontWeight.w600 : FontWeight.w400,
                       ),
@@ -346,7 +348,7 @@ final argb = color.toARGB32();
                 child: Text(
                   'Le nombre de membres determine combien de cartes peuvent etre creees.',
                   style: TextStyle(
-                      color: Colors.grey[300], fontSize: 13, height: 1.4),
+                      color: Colors.grey[300], fontSize: KartType.secondary, height: 1.4),
                 ),
               ),
             ],
@@ -385,7 +387,7 @@ final argb = color.toARGB32();
         Text('Apercu de votre carte',
             style: TextStyle(
                 color: Colors.grey[400],
-                fontSize: 13,
+                fontSize: KartType.secondary,
                 fontWeight: FontWeight.w500)),
         const SizedBox(height: 12),
         Container(
@@ -439,13 +441,14 @@ final argb = color.toARGB32();
                             ? 'Votre Entreprise'
                             : _nameCtrl.text,
                         style: const TextStyle(
+                            fontFamily: KartType.titles,
                             color: Colors.white,
-                            fontSize: 17,
-                            fontWeight: FontWeight.w700)),
+                            fontSize: KartType.sectionTitle,
+                            fontWeight: FontWeight.w600)),
                     const SizedBox(height: 4),
                     Text('Carte digitale professionnelle',
                         style:
-                            TextStyle(color: Colors.grey[400], fontSize: 12)),
+                            TextStyle(color: Colors.grey[400], fontSize: KartType.label)),
                   ],
                 ),
               ),
@@ -504,8 +507,9 @@ final argb = color.toARGB32();
               const SizedBox(width: 10),
               const Text('Recapitulatif',
                   style: TextStyle(
+                      fontFamily: KartType.titles,
                       color: Colors.white,
-                      fontSize: 15,
+                      fontSize: KartType.cardTitle,
                       fontWeight: FontWeight.w600)),
             ],
           ),
@@ -527,7 +531,7 @@ final argb = color.toARGB32();
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          Text(label, style: TextStyle(color: Colors.grey[500], fontSize: 13)),
+          Text(label, style: TextStyle(color: Colors.grey[500], fontSize: KartType.secondary)),
           Row(
             children: [
               if (label == 'Couleur')
@@ -541,7 +545,7 @@ final argb = color.toARGB32();
               Text(value,
                   style: const TextStyle(
                       color: Colors.white,
-                      fontSize: 13,
+                      fontSize: KartType.secondary,
                       fontWeight: FontWeight.w500)),
             ],
           ),
@@ -571,12 +575,13 @@ final argb = color.toARGB32();
             children: [
               Text(title,
                   style: const TextStyle(
+                      fontFamily: KartType.titles,
                       color: Colors.white,
-                      fontSize: 20,
-                      fontWeight: FontWeight.w700)),
+                      fontSize: KartType.sectionTitle,
+                      fontWeight: FontWeight.w600)),
               const SizedBox(height: 4),
               Text(subtitle,
-                  style: TextStyle(color: Colors.grey[400], fontSize: 13)),
+                  style: TextStyle(color: Colors.grey[400], fontSize: KartType.secondary)),
             ],
           ),
         ),
@@ -609,9 +614,10 @@ final argb = color.toARGB32();
                   child: const Center(
                     child: Text('Precedent',
                         style: TextStyle(
+                            fontFamily: KartType.titles,
                             color: Colors.white,
                             fontWeight: FontWeight.w600,
-                            fontSize: 15)),
+                            fontSize: KartType.cardTitle)),
                   ),
                 ),
               ),

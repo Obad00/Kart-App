@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../core/theme/kart_type.dart';
 
 class PlanCard extends StatefulWidget {
   final String title;
@@ -138,8 +139,8 @@ class _PlanCardState extends State<PlanCard>
                           'POPULAIRE',
                           style: TextStyle(
                             color: Colors.black,
-                            fontSize: 11,
-                            fontWeight: FontWeight.w700,
+                            fontSize: KartType.label,
+                            fontWeight: FontWeight.w600,
                             letterSpacing: 0.5,
                           ),
                         ),
@@ -153,9 +154,10 @@ class _PlanCardState extends State<PlanCard>
                 Text(
                   widget.title,
                   style: TextStyle(
+                    fontFamily: KartType.titles,
                     color: widget.highlight ? _accentColor : Colors.white,
-                    fontSize: 26,
-                    fontWeight: FontWeight.w800,
+                    fontSize: KartType.tabTitle,
+                    fontWeight: FontWeight.w600,
                     letterSpacing: -0.5,
                   ),
                 ),
@@ -169,8 +171,9 @@ class _PlanCardState extends State<PlanCard>
                     Text(
                       widget.price,
                       style: TextStyle(
+                        fontFamily: KartType.titles,
                         color: Colors.grey[300],
-                        fontSize: 18,
+                        fontSize: KartType.sectionTitle,
                         fontWeight: FontWeight.w600,
                       ),
                     ),
@@ -184,7 +187,7 @@ class _PlanCardState extends State<PlanCard>
                   widget.description,
                   style: TextStyle(
                     color: Colors.grey[400],
-                    fontSize: 14,
+                    fontSize: KartType.body,
                     height: 1.5,
                   ),
                 ),
@@ -220,7 +223,7 @@ class _PlanCardState extends State<PlanCard>
                                 feature,
                                 style: TextStyle(
                                   color: Colors.grey[300],
-                                  fontSize: 14,
+                                  fontSize: KartType.body,
                                 ),
                               ),
                             ),
@@ -237,7 +240,7 @@ class _PlanCardState extends State<PlanCard>
                       '+ ${widget.features.length - 3} autres avantages',
                       style: TextStyle(
                         color: Colors.grey[500],
-                        fontSize: 13,
+                        fontSize: KartType.secondary,
                         fontStyle: FontStyle.italic,
                       ),
                     ),
@@ -273,7 +276,7 @@ class _PlanCardState extends State<PlanCard>
                             style: TextStyle(
                               color: _accentColor,
                               fontWeight: FontWeight.w600,
-                              fontSize: 14,
+                              fontSize: KartType.body,
                             ),
                           ),
                         ],

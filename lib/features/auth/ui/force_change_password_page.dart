@@ -4,6 +4,7 @@ import '../providers/auth_provider.dart';
 import '../../../shared/widgets/auth_text_field.dart';
 import '../../../shared/widgets/auth_primary_button.dart';
 import '../../../core/ui/feedback/feedback_overlay.dart';
+import '../../../core/theme/kart_type.dart';
 
 /// Écran non-contournable affiché tant que l'utilisateur n'a pas remplacé
 /// son mot de passe temporaire (invitation entreprise).
@@ -94,8 +95,9 @@ class _ForceChangePasswordPageState extends State<ForceChangePasswordPage> {
                 Text(
                   'Sécurisez votre compte',
                   style: TextStyle(
-                    fontSize: 28,
-                    fontWeight: FontWeight.w800,
+                    fontFamily: KartType.titles,
+                    fontSize: KartType.tabTitle,
+                    fontWeight: FontWeight.w600,
                     color: colors.onSurface,
                     letterSpacing: -0.5,
                   ),
@@ -103,7 +105,7 @@ class _ForceChangePasswordPageState extends State<ForceChangePasswordPage> {
                 const SizedBox(height: 8),
                 Text(
                   'Choisissez un nouveau mot de passe pour continuer.',
-                  style: TextStyle(color: colors.onSurface.withValues(alpha: 0.6), fontSize: 15),
+                  style: TextStyle(color: colors.onSurface.withValues(alpha: 0.6), fontSize: KartType.body),
                 ),
                 const SizedBox(height: 32),
                 AuthTextField(

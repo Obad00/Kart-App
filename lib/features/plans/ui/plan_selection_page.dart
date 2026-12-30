@@ -9,6 +9,7 @@ import '../../../shared/widgets/auth_primary_button.dart';
 import '../../../shared/widgets/auth_outline_button.dart';
 import '../widgets/plan_card.dart';
 import '../widgets/join_company_card.dart';
+import '../../../core/theme/kart_type.dart';
 
 class PlanSelectionPage extends StatefulWidget {
   const PlanSelectionPage({super.key});
@@ -329,7 +330,7 @@ class _PlanSelectionPageState extends State<PlanSelectionPage>
                 'Aucun plan disponible',
                 style: TextStyle(
                   color: Colors.grey[400],
-                  fontSize: 16,
+                  fontSize: KartType.body,
                 ),
               ),
             ],
@@ -395,8 +396,9 @@ class _PlanSelectionPageState extends State<PlanSelectionPage>
                         // 'Choisissez votre plan',
                         'Choisissez le plan Pro',
                         style: TextStyle(
-                          fontSize: 28,
-                          fontWeight: FontWeight.w800,
+                          fontFamily: KartType.titles,
+                          fontSize: KartType.tabTitle,
+                          fontWeight: FontWeight.w600,
                           color: Colors.white,
                           letterSpacing: -0.5,
                         ),
@@ -409,7 +411,7 @@ class _PlanSelectionPageState extends State<PlanSelectionPage>
                         'Découvrez KART Pro',
                         style: TextStyle(
                           color: Colors.grey[500],
-                          fontSize: 15,
+                          fontSize: KartType.body,
                         ),
                       ),
 

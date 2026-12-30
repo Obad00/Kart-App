@@ -6,6 +6,7 @@ import '../../core/theme/kart_tokens.dart';
 import '../utils/crop_image.dart';
 import '../../shared/widgets/glass_sheet.dart';
 import '../../core/ui/feedback/feedback_overlay.dart';
+import '../../core/theme/kart_type.dart';
 
 /// Choix proposé après la sélection d'un logo.
 enum _LogoMode {
@@ -73,8 +74,9 @@ class _LogoPickerFieldState extends State<LogoPickerField> {
               Text(
                 'Choisir une image',
                 style: TextStyle(
+                  fontFamily: KartType.titles,
                   color: Theme.of(context).colorScheme.onSurface,
-                  fontSize: 18,
+                  fontSize: KartType.sectionTitle,
                   fontWeight: FontWeight.w600,
                 ),
               ),
@@ -138,7 +140,7 @@ class _LogoPickerFieldState extends State<LogoPickerField> {
               label,
               style: TextStyle(
                 color: colors.onSurface,
-                fontSize: 14,
+                fontSize: KartType.body,
                 fontWeight: FontWeight.w500,
               ),
             ),
@@ -221,8 +223,9 @@ class _LogoPickerFieldState extends State<LogoPickerField> {
                   'Votre logo',
                   textAlign: TextAlign.center,
                   style: TextStyle(
+                    fontFamily: KartType.titles,
                     color: colors.onSurface,
-                    fontSize: 18,
+                    fontSize: KartType.sectionTitle,
                     fontWeight: FontWeight.w600,
                   ),
                 ),
@@ -256,7 +259,7 @@ class _LogoPickerFieldState extends State<LogoPickerField> {
                   ),
                   child: const Text(
                     'Ajuster',
-                    style: TextStyle(fontWeight: FontWeight.w600, fontSize: 15),
+                    style: TextStyle(fontWeight: FontWeight.w600, fontSize: KartType.body),
                   ),
                 ),
                 const SizedBox(height: 6),
@@ -265,7 +268,7 @@ class _LogoPickerFieldState extends State<LogoPickerField> {
                   textAlign: TextAlign.center,
                   style: TextStyle(
                     color: colors.onSurface.withValues(alpha: 0.5),
-                    fontSize: 12,
+                    fontSize: KartType.label,
                   ),
                 ),
                 const SizedBox(height: 14),
@@ -284,7 +287,7 @@ class _LogoPickerFieldState extends State<LogoPickerField> {
                   ),
                   child: const Text(
                     'Recadrer',
-                    style: TextStyle(fontWeight: FontWeight.w600, fontSize: 15),
+                    style: TextStyle(fontWeight: FontWeight.w600, fontSize: KartType.body),
                   ),
                 ),
                 const SizedBox(height: 6),
@@ -293,7 +296,7 @@ class _LogoPickerFieldState extends State<LogoPickerField> {
                   textAlign: TextAlign.center,
                   style: TextStyle(
                     color: colors.onSurface.withValues(alpha: 0.5),
-                    fontSize: 12,
+                    fontSize: KartType.label,
                   ),
                 ),
               ],
@@ -376,7 +379,7 @@ class _LogoPickerFieldState extends State<LogoPickerField> {
             'Logo',
             style: TextStyle(
               color: colors.onSurface.withValues(alpha: 0.4),
-              fontSize: 11,
+              fontSize: KartType.label,
             ),
           ),
         ],
@@ -419,7 +422,7 @@ class _LogoPickerFieldState extends State<LogoPickerField> {
           widget.label,
           style: TextStyle(
             color: colors.onSurface.withValues(alpha: 0.5),
-            fontSize: 13,
+            fontSize: KartType.secondary,
             fontWeight: FontWeight.w500,
           ),
         ),
@@ -453,8 +456,9 @@ class _LogoPickerFieldState extends State<LogoPickerField> {
                     Text(
                       widget.title,
                       style: TextStyle(
+                        fontFamily: KartType.titles,
                         color: colors.onSurface,
-                        fontSize: 15,
+                        fontSize: KartType.cardTitle,
                         fontWeight: FontWeight.w600,
                       ),
                     ),
@@ -465,7 +469,7 @@ class _LogoPickerFieldState extends State<LogoPickerField> {
                           : 'Format PNG ou JPG recommandé',
                       style: TextStyle(
                         color: colors.onSurface.withValues(alpha: 0.4),
-                        fontSize: 12,
+                        fontSize: KartType.label,
                       ),
                     ),
                     const SizedBox(height: 12),
@@ -501,7 +505,7 @@ class _LogoPickerFieldState extends State<LogoPickerField> {
                                     _hasImage ? 'Modifier' : 'Choisir',
                                     style: const TextStyle(
                                       color: Colors.white,
-                                      fontSize: 13,
+                                      fontSize: KartType.secondary,
                                       fontWeight: FontWeight.w600,
                                     ),
                                   ),

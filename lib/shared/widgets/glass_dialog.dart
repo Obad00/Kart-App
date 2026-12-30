@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../core/theme/app_theme.dart';
 import 'auth_text_field.dart';
 import 'glass_sheet.dart';
+import '../../core/theme/kart_type.dart';
 
 /// Popup en verre dépoli — remplace les AlertDialog/Dialog à fond plat
 /// disséminés dans l'app (suppression, déconnexion, erreurs...), pour la
@@ -57,8 +58,9 @@ class GlassDialog extends StatelessWidget {
               Text(
                 title,
                 style: TextStyle(
-                  fontSize: 18,
-                  fontWeight: FontWeight.w700,
+                  fontFamily: KartType.titles,
+                  fontSize: KartType.sectionTitle,
+                  fontWeight: FontWeight.w600,
                   color: dialogColors.onSurface,
                 ),
               ),
@@ -66,7 +68,7 @@ class GlassDialog extends StatelessWidget {
               Text(
                 message,
                 style: TextStyle(
-                  fontSize: 14,
+                  fontSize: KartType.body,
                   color: dialogColors.onSurface.withValues(alpha: 0.7),
                   height: 1.4,
                 ),
@@ -92,7 +94,7 @@ class GlassDialog extends StatelessWidget {
                       confirmLabel,
                       style: TextStyle(
                         color: isDestructive ? Colors.redAccent : dialogColors.primary,
-                        fontWeight: FontWeight.w700,
+                        fontWeight: FontWeight.w600,
                       ),
                     ),
                   ),
@@ -128,8 +130,9 @@ class GlassDialog extends StatelessWidget {
               Text(
                 title,
                 style: TextStyle(
-                  fontSize: 18,
-                  fontWeight: FontWeight.w700,
+                  fontFamily: KartType.titles,
+                  fontSize: KartType.sectionTitle,
+                  fontWeight: FontWeight.w600,
                   color: dialogColors.onSurface,
                 ),
               ),
@@ -137,7 +140,7 @@ class GlassDialog extends StatelessWidget {
               Text(
                 message,
                 style: TextStyle(
-                  fontSize: 14,
+                  fontSize: KartType.body,
                   color: dialogColors.onSurface.withValues(alpha: 0.7),
                   height: 1.4,
                 ),
@@ -151,7 +154,7 @@ class GlassDialog extends StatelessWidget {
                     buttonLabel,
                     style: TextStyle(
                       color: dialogColors.primary,
-                      fontWeight: FontWeight.w700,
+                      fontWeight: FontWeight.w600,
                     ),
                   ),
                 ),
@@ -244,10 +247,10 @@ class _GlassInputDialogState extends State<_GlassInputDialog> {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(widget.title, style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700, color: colors.onSurface)),
+          Text(widget.title, style: TextStyle(fontFamily: KartType.titles, fontSize: KartType.sectionTitle, fontWeight: FontWeight.w600, color: colors.onSurface)),
           if (widget.message != null) ...[
             const SizedBox(height: 10),
-            Text(widget.message!, style: TextStyle(fontSize: 14, color: colors.onSurface.withValues(alpha: 0.7), height: 1.4)),
+            Text(widget.message!, style: TextStyle(fontSize: KartType.body, color: colors.onSurface.withValues(alpha: 0.7), height: 1.4)),
           ],
           const SizedBox(height: 16),
           AuthTextField(
@@ -271,7 +274,7 @@ class _GlassInputDialogState extends State<_GlassInputDialog> {
               TextButton(
                 key: const Key('glass-input-confirm'),
                 onPressed: () => Navigator.pop(context, _controller.text.trim()),
-                child: Text(widget.confirmLabel, style: TextStyle(color: colors.primary, fontWeight: FontWeight.w700)),
+                child: Text(widget.confirmLabel, style: TextStyle(color: colors.primary, fontWeight: FontWeight.w600)),
               ),
             ],
           ),

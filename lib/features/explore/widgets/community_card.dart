@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import '../../../core/network/api_endpoints.dart';
 import '../models/community.dart';
+import '../../../core/theme/kart_type.dart';
 
 /// Carte d'une communauté dans le carrousel "Réseaux populaires" — icône
 /// colorée, nom, nombre de membres, pile d'avatars des derniers membres et
@@ -76,11 +77,11 @@ class CommunityCard extends StatelessWidget {
               Text(
                 community.name,
                 style: TextStyle(
-                  fontFamily: 'Syne',
+                  fontFamily: KartType.titles,
                   // 14.5 tronquait les noms un peu longs ("Tech & Innovation
                   // Sénégal"...) avant même la fin d'un premier mot.
-                  fontSize: 13,
-                  fontWeight: FontWeight.w800,
+                  fontSize: KartType.cardTitle,
+                  fontWeight: FontWeight.w600,
                   color: colors.onSurface,
                   height: 1.15,
                 ),
@@ -95,7 +96,7 @@ class CommunityCard extends StatelessWidget {
               Text(
                 _membersLabel(community.membersCount),
                 style: TextStyle(
-                  fontSize: 12,
+                  fontSize: KartType.label,
                   fontWeight: FontWeight.w500,
                   color: colors.onSurface.withValues(alpha: 0.55),
                 ),
@@ -133,7 +134,7 @@ class CommunityCard extends StatelessWidget {
                   child: Text(
                     community.isJoined ? 'Membre' : 'Rejoindre',
                     style: const TextStyle(
-                        fontSize: 12.5, fontWeight: FontWeight.w700),
+                        fontSize: KartType.secondary, fontWeight: FontWeight.w600),
                   ),
                 ),
               ),
