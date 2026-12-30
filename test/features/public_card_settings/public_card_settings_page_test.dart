@@ -135,6 +135,9 @@ PublicCardLivePreview _preview(WidgetTester tester) =>
 bool _isOn(WidgetTester tester, String section) =>
     tester.widget<Switch>(find.byKey(Key('switch-$section'))).value;
 
+bool _canReset(WidgetTester tester) =>
+    tester.widget<AuthOutlineButton>(find.byKey(const Key('reset'))).onTap != null;
+
 bool _canSave(WidgetTester tester) =>
     tester.widget<AuthPrimaryButton>(find.byKey(const Key('save'))).onTap != null;
 
@@ -165,13 +168,49 @@ void main() {
       expect(_canSave(tester), isFalse);
     });
 
-    testWidgets('par défaut : carte physique, sombre, mat, or',
+    testWidgets('par défaut : carte physique, clair, mat, bleu KART',
         (tester) async {
       await _pump(tester, _FakeService());
       await tester.pumpAndSettle();
 
       expect(_preview(tester).settings, const PublicCardSettings());
+      expect(_preview(tester).settings.theme, 'light');
+      expect(_preview(tester).accent.color, const Color(0xFF2563EB));
+      // Rien à réinitialiser.
+      expect(_canReset(tester), isFalse);
+    });
+
+    testWidgets('carte sombre : « Réinitialiser » est actif et remet le clair',
+        (tester) async {
+      final service = _FakeService(settings: const PublicCardSettings(theme: 'dark'));
+      await _pump(tester, service);
+      await tester.pumpAndSettle();
+      expect(_preview(tester).settings.theme, 'dark');
+      expect(_canReset(tester), isTrue);
+
+      await tester.tap(find.byKey(const Key('reset')));
+      await tester.pump();
+      expect(_preview(tester).settings.theme, 'light');
+      await tester.tap(find.byKey(const Key('save')));
+      await tester.pumpAndSettle();
+      expect(service.savedSettings?.theme, 'light');
+      await _dismissToast(tester);
+    });
+
+    testWidgets('couleur dorée déjà choisie : gardée, sans pastille dorée',
+        (tester) async {
+      await _pump(tester, _FakeService(accent: const EffectiveAccent(color: _gold, onColor: Colors.black)));
+      await tester.pumpAndSettle();
       expect(_preview(tester).accent.color, _gold);
+      expect(find.byKey(const Key('accent-#C99A2E')), findsNothing);
+      expect(find.byKey(const Key('accent-#2563EB')), findsOneWidget);
+    });
+
+    test('réponse sans thème ni couleur : clair et bleu KART', () {
+      final data = PublicCardSettingsData.fromJson(const {'slug': 'awa'});
+      expect(data.settings.theme, 'light');
+      expect(data.accent.forTheme('light').color, const Color(0xFF2563EB));
+      expect(data.accent.forTheme('dark').color, const Color(0xFF60A5FA));
     });
 
     testWidgets('erreur réseau : message et « Réessayer »', (tester) async {
@@ -459,7 +498,7 @@ void main() {
       await _pump(tester, service);
       await tester.pumpAndSettle();
 
-      await tester.tap(find.byKey(const Key('theme-light')));
+      await tester.tap(find.byKey(const Key('theme-dark')));
       await tester.pump();
       await tester.tap(find.byKey(const Key('save')));
       await tester.pumpAndSettle();
@@ -471,7 +510,7 @@ void main() {
         findsOneWidget,
       );
       expect(find.byType(SnackBar), findsNothing);
-      expect(_preview(tester).settings.theme, 'light');
+      expect(_preview(tester).settings.theme, 'dark');
       expect(_canSave(tester), isTrue);
       await _dismissToast(tester);
     });
@@ -714,7 +753,10 @@ void main() {
             width: 358,
             child: PublicCardLivePreview(
               settings: PublicCardSettings(layout: 'editorial', theme: 'light'),
-              accent: EffectiveAccent.fallback,
+              accent: EffectiveAccent(
+                color: Color(0xFFC99A2E),
+                onColor: Colors.black,
+              ),
               identity: PreviewIdentity(
                 fullName: 'Awa Diop',
                 jobTitle: 'Directrice générale',
@@ -732,10 +774,10 @@ void main() {
         greaterThan(tester.getTopLeft(find.text('Awa')).dy));
     expect(find.text('Directrice générale chez Entreprise Exemple', findRichText: true),
         findsOneWidget);
-    // L'or KART n'est pas lisible sur fond clair : le filet est assombri.
+    // Une couleur trop pâle pour le fond clair : le filet est assombri.
     final rule = tester.widget<Container>(find.byKey(const Key('editorial-rule')));
     final ink = (rule.decoration! as BoxDecoration).color!;
-    expect(ink, isNot(EffectiveAccent.fallback.color));
+    expect(ink, isNot(const Color(0xFFC99A2E)));
     expect(PublicCardStyles.contrast(ink, PublicNextPalette.light.background),
         greaterThanOrEqualTo(4.5));
   });
@@ -885,11 +927,53 @@ void main() {
     expect(find.text('Personnaliser ma carte'), findsOneWidget);
   });
 
+  testWidgets('carte sombre sans couleur choisie : première pastille, pas « + »',
+      (tester) async {
+    const dark = EffectiveAccent(
+      color: Color(0xFF60A5FA),
+      onColor: Colors.black,
+      byTheme: {
+        'light': EffectiveAccent(color: Color(0xFF2563EB), onColor: Colors.white),
+        'dark': EffectiveAccent(color: Color(0xFF60A5FA), onColor: Colors.black),
+      },
+    );
+    expect(dark.isKartBlue, isTrue);
+    // La même nuance choisie exprès reste une couleur choisie.
+    expect(const EffectiveAccent(color: Color(0xFF60A5FA), onColor: Colors.black).isKartBlue, isFalse);
+
+    await _pump(tester, _FakeService(settings: const PublicCardSettings(theme: 'dark'), accent: dark));
+    await tester.pumpAndSettle();
+    bool selected(String key) => tester
+        .widget<Semantics>(find.ancestor(of: find.byKey(Key(key)), matching: find.byType(Semantics)).first)
+        .properties
+        .selected!;
+    expect(selected('accent-#2563EB'), isTrue);
+
+    // La toucher ne change rien : elle est déjà active.
+    await tester.tap(find.byKey(const Key('accent-#2563EB')));
+    await tester.pump();
+    expect(_canSave(tester), isFalse);
+    // Une autre, puis retour au bleu par défaut.
+    await tester.tap(find.byKey(const Key('accent-#4F8EF7')));
+    await tester.pump();
+    expect(_canSave(tester), isTrue);
+    expect(selected('accent-#2563EB'), isFalse);
+  });
+
+  testWidgets('« Réinitialiser » se lit aussi quand l\'app est en clair',
+      (tester) async {
+    await _pump(tester, _FakeService(settings: const PublicCardSettings(theme: 'dark')), theme: AppTheme.light());
+    await tester.pumpAndSettle();
+    expect(_canReset(tester), isTrue);
+    final label = tester.widget<Text>(find.text('Réinitialiser')).style!.color!;
+    expect(PublicCardStyles.contrast(label, AppTheme.light().scaffoldBackgroundColor), greaterThanOrEqualTo(4.5));
+  });
+
   testWidgets('quitter avec des changements : confirmation partagée',
       (tester) async {
     await _pump(tester, _FakeService());
     await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const Key('theme-light')));
+    await tester.tap(find.byKey(const Key('theme-dark')));
     await tester.pump();
 
     // Retour (bouton de la barre ou geste du système).

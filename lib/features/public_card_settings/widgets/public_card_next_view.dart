@@ -112,6 +112,7 @@ class PublicCardNextView extends StatelessWidget {
         initials: identity == null
             ? const SizedBox.shrink()
             : Text(identity!.initials,
+                textScaler: TextScaler.noScaling,
                 style: _syne(fontSize, Colors.white, weight: FontWeight.w800)),
       );
 

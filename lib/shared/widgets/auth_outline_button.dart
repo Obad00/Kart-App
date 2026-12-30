@@ -8,6 +8,10 @@ class AuthOutlineButton extends StatefulWidget {
   final bool expanded;
   final bool loading;
 
+  /// Couleur du texte et du contour. Blanc par défaut (écrans toujours
+  /// sombres) ; à donner sur un écran qui suit le thème de l'app.
+  final Color foreground;
+
   const AuthOutlineButton({
     super.key,
     required this.label,
@@ -15,6 +19,7 @@ class AuthOutlineButton extends StatefulWidget {
     this.icon,
     this.expanded = true,
     this.loading = false,
+    this.foreground = Colors.white,
   });
 
   @override
@@ -95,12 +100,12 @@ class _AuthOutlineButtonState extends State<AuthOutlineButton>
           ),
           decoration: BoxDecoration(
             color: _isHovered
-                ? Colors.white.withValues(alpha: 0.08)
+                ? widget.foreground.withValues(alpha: 0.08)
                 : Colors.transparent,
             borderRadius: BorderRadius.circular(16),
             border: Border.all(
               color: isEnabled
-                  ? Colors.white.withValues(alpha: _isHovered ? 0.5 : 0.25)
+                  ? widget.foreground.withValues(alpha: _isHovered ? 0.5 : 0.25)
                   : Colors.grey[700]!,
               width: 1.5,
             ),
@@ -122,7 +127,7 @@ class _AuthOutlineButtonState extends State<AuthOutlineButton>
                       if (widget.icon != null) ...[
                         Icon(
                           widget.icon,
-                          color: isEnabled ? Colors.white70 : Colors.grey[600],
+                          color: isEnabled ? widget.foreground.withValues(alpha: 0.7) : Colors.grey[600],
                           size: 20,
                         ),
                         const SizedBox(width: 10),
@@ -136,7 +141,7 @@ class _AuthOutlineButtonState extends State<AuthOutlineButton>
                             maxLines: 1,
                             style: TextStyle(
                               color:
-                                  isEnabled ? Colors.white : Colors.grey[600],
+                                  isEnabled ? widget.foreground : Colors.grey[600],
                               fontWeight: FontWeight.w600,
                               fontSize: KartType.body,
                               letterSpacing: 0.3,

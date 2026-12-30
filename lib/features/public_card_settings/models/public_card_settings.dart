@@ -8,7 +8,7 @@ import 'package:flutter/material.dart';
 class PublicCardSettings {
   const PublicCardSettings({
     this.layout = 'physical',
-    this.theme = 'dark',
+    this.theme = defaultTheme,
     this.cardStyle = 'mat',
     this.order = defaultOrder,
     this.hiddenSections = const [],
@@ -21,6 +21,9 @@ class PublicCardSettings {
   /// propre et bouton « Enregistrer le contact » fixé en bas de l'écran.
   static const nextLayouts = ['bento', 'editorial'];
   static const themes = ['dark', 'light'];
+
+  /// Thème d'une carte sans réglage, et après « Réinitialiser ».
+  static const defaultTheme = 'light';
   static const cardStyles = ['mat', 'gradient', 'marine'];
 
   static const defaultOrder = [
@@ -65,7 +68,7 @@ class PublicCardSettings {
 
     return PublicCardSettings(
       layout: pick('layout', layouts, 'physical'),
-      theme: pick('theme', themes, 'dark'),
+      theme: pick('theme', themes, defaultTheme),
       cardStyle: pick('card_style', cardStyles, 'mat'),
       order: order,
       hiddenSections: strings('hidden_sections')
@@ -123,10 +126,15 @@ class EffectiveAccent {
     this.byTheme = const {},
   });
 
-  /// Or KART : celui de la page publique quand aucune couleur n'est choisie.
+  /// Bleu KART : celui de la page publique quand aucune couleur n'est
+  /// choisie, une nuance lisible par thème.
   static const fallback = EffectiveAccent(
-    color: Color(0xFFC99A2E),
-    onColor: Color(0xFF000000),
+    color: Color(0xFF2563EB),
+    onColor: Color(0xFFFFFFFF),
+    byTheme: {
+      'light': EffectiveAccent(color: Color(0xFF2563EB), onColor: Color(0xFFFFFFFF)),
+      'dark': EffectiveAccent(color: Color(0xFF60A5FA), onColor: Color(0xFF000000)),
+    },
   );
 
   final Color color;
@@ -138,6 +146,12 @@ class EffectiveAccent {
   final bool fromCompany;
 
   final Map<String, EffectiveAccent> byTheme;
+
+  /// Aucune couleur choisie : les deux nuances du bleu KART.
+  bool get isKartBlue =>
+      !fromCompany &&
+      PublicCardSettings.themes.every((theme) =>
+          forTheme(theme).color == fallback.byTheme[theme]!.color);
 
   /// Couleur pour un thème donné (aperçu d'un thème pas encore enregistré).
   EffectiveAccent forTheme(String theme) => byTheme[theme] ?? this;

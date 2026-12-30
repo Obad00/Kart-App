@@ -128,6 +128,7 @@ class PublicCardHero extends StatelessWidget {
             ? const SizedBox.shrink()
             : Text(
                 identity!.initials,
+                textScaler: TextScaler.noScaling,
                 style: TextStyle(
                   fontFamily: 'Syne',
                   fontWeight: FontWeight.w800,

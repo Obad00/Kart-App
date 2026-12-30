@@ -64,6 +64,10 @@ class PublicCardSettingsProvider extends ChangeNotifier {
   /// true = couleur imposée par l'entreprise : elle ne se change pas ici.
   bool get accentLocked => _saved?.accent.fromCompany ?? false;
 
+  /// Aucune couleur choisie : c'est le bleu KART qui s'affiche.
+  bool get accentIsDefault =>
+      _draftAccent == null && (_saved?.accent ?? EffectiveAccent.fallback).isKartBlue;
+
   bool get hasChanges =>
       _saved != null &&
       (_draft != _saved!.settings ||
@@ -74,6 +78,13 @@ class PublicCardSettingsProvider extends ChangeNotifier {
   /// l'entreprise impose la sienne.
   void setAccent(Color color) {
     if (accentLocked) return;
+    // La pastille du bleu par défaut, déjà active : rien à enregistrer.
+    if (color == EffectiveAccent.fallback.color &&
+        (_saved?.accent ?? EffectiveAccent.fallback).isKartBlue) {
+      _draftAccent = null;
+      _notify();
+      return;
+    }
     final current = (_saved?.accent ?? EffectiveAccent.fallback).color;
     _draftAccent = color.toARGB32() == current.toARGB32() ? null : color;
     _notify();

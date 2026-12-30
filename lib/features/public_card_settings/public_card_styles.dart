@@ -7,15 +7,12 @@ import 'package:flutter/material.dart';
 ///
 /// Référence : le site EN LIGNE (kart-vue-project, main 7e566a0).
 abstract final class PublicCardStyles {
-  /// Couleur d'accent quand aucune n'est choisie (or KART).
-  static const Color defaultAccent = Color(0xFFC99A2E);
-
   /// Fond des initiales (photo absente) et des initiales d'entreprise.
   static const Color initialsBackground = Color(0xFF0E2A57);
 
-  /// Pastilles proposées, dans l'ordre de la maquette.
+  /// Pastilles proposées : le bleu KART, puis l'ordre de la maquette.
   static const List<Color> accentPresets = [
-    Color(0xFFC99A2E),
+    Color(0xFF2563EB),
     Color(0xFF4F8EF7),
     Color(0xFF4ADE80),
     Color(0xFFE5484D),

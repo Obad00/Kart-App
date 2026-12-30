@@ -281,6 +281,7 @@ class _LoadState extends StatelessWidget {
             const SizedBox(height: 20),
             AuthOutlineButton(
               label: 'Réessayer',
+              foreground: ui.text,
               expanded: false,
               onTap: provider.loading ? null : provider.load,
             ),
@@ -383,7 +384,8 @@ class _Content extends StatelessWidget {
         // pas à l'écran.
         section('Disposition', hint: _carouselOverflows(context) ? 'Faire défiler →' : null, [
           SizedBox(
-            height: 150 + 6 + 16,
+            // Vignette, espace et libellé (qui suit la taille du texte).
+            height: 150 + 6 + MediaQuery.textScalerOf(context).scale(16),
             // Déborde à droite jusqu'au bord de l'écran, comme la maquette.
             child: OverflowBox(
               alignment: Alignment.centerLeft,
@@ -636,7 +638,11 @@ class _AccentPicker extends StatelessWidget {
   Widget build(BuildContext context) {
     final ui = _Ui.of(context);
     final provider = context.watch<PublicCardSettingsProvider>();
-    final current = provider.accent.color;
+    // Bleu KART par défaut : la première pastille, quelle que soit la nuance
+    // du thème (plus claire sur une carte sombre).
+    final current = provider.accentIsDefault
+        ? PublicCardStyles.accentPresets.first
+        : provider.accent.color;
     final locked = provider.accentLocked;
     final isPreset = PublicCardStyles.accentPresets.any((c) => c.toARGB32() == current.toARGB32());
 
@@ -937,6 +943,7 @@ class _BottomBar extends StatelessWidget {
                 child: AuthOutlineButton(
                   key: const Key('reset'),
                   label: 'Réinitialiser',
+                  foreground: _Ui.of(context).text,
                   onTap: busy || provider.settings == const PublicCardSettings()
                       ? null
                       : provider.resetToDefaults,

@@ -37,7 +37,7 @@ class _PlanSelectionPageState extends State<PlanSelectionPage>
   final List<Color> _planColors = [
     const Color(0xFF10B981), // Rejoindre entreprise (vert)
     const Color(0xFF2563EB), // Pro (bleu)
-    const Color(0xFFFFD700), // Enterprise (or)
+    const Color(0xFF60A5FA), // Enterprise (bleu clair)
   ];
 
   // Couleur secondaire pour gradient Pro
