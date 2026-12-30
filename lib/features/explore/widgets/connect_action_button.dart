@@ -24,6 +24,10 @@ class ConnectActionButton extends StatelessWidget {
   /// Refuser en toutes lettres, pour un profil ouvert (cf. PublicCardPage).
   final bool compact;
 
+  /// true : boutons ordinaires sur toute la place donnée par le parent, de
+  /// même hauteur dans tous les états (carte d'un profil court).
+  final bool fullWidth;
+
   const ConnectActionButton({
     super.key,
     required this.userId,
@@ -31,6 +35,7 @@ class ConnectActionButton extends StatelessWidget {
     this.initialStatus = ConnectionStatus.none,
     this.initialRequestId,
     this.compact = false,
+    this.fullWidth = false,
   });
 
   ConnectionStore get _store => ConnectionStore.instance;
@@ -66,6 +71,10 @@ class ConnectActionButton extends StatelessWidget {
 
   Widget _buildFor(BuildContext context, ConnectionLink link, bool busy) {
     final requestId = link.requestId;
+    if (fullWidth) {
+      final wide = _fullWidthButton(context, link.status, requestId, busy);
+      if (wide != null) return wide;
+    }
     switch (link.status) {
       case ConnectionStatus.contact:
         // Déjà un contact : un état, rien à proposer. Le contact se gère
@@ -109,6 +118,7 @@ class ConnectActionButton extends StatelessWidget {
         if (!compact) {
           return RequestAnswerButtons(
             busy: busy,
+            stretch: fullWidth,
             onAnswer: (accept) => _respond(context, requestId, accept),
           );
         }
@@ -173,6 +183,62 @@ class ConnectActionButton extends StatelessWidget {
         );
     }
   }
+
+  /// Se connecter et En attente ; les autres états suivent la version normale.
+  Widget? _fullWidthButton(BuildContext context, ConnectionStatus status, int? requestId, bool busy) {
+    final colors = Theme.of(context).colorScheme;
+    final shape = RoundedRectangleBorder(borderRadius: BorderRadius.circular(14));
+    Widget content(String text, Color color, {IconData? icon}) => FittedBox(
+          fit: BoxFit.scaleDown,
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              if (busy)
+                SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2, color: color))
+              else ...[
+                Text(text, maxLines: 1, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700)),
+                if (icon != null) ...[const SizedBox(width: 8), Icon(icon, size: 16)],
+              ],
+            ],
+          ),
+        );
+    switch (status) {
+      case ConnectionStatus.none:
+        return SizedBox.expand(
+          child: ElevatedButton(
+            onPressed: busy ? null : () => _send(context),
+            style: ElevatedButton.styleFrom(
+              backgroundColor: _themeBlue,
+              foregroundColor: Colors.white,
+              disabledBackgroundColor: _themeBlue,
+              disabledForegroundColor: Colors.white,
+              elevation: 0,
+              shape: shape,
+            ),
+            child: content('Se connecter', Colors.white),
+          ),
+        );
+      case ConnectionStatus.pendingSent:
+        // Toucher annule la demande, comme « Envoyée » ailleurs.
+        return SizedBox.expand(
+          child: Tooltip(
+            message: 'Annuler la demande',
+            child: OutlinedButton(
+              onPressed: (busy || requestId == null) ? null : () => _cancel(context, requestId),
+              style: OutlinedButton.styleFrom(
+                foregroundColor: colors.onSurface.withValues(alpha: 0.75),
+                side: BorderSide(color: colors.onSurface.withValues(alpha: 0.2)),
+                shape: shape,
+              ),
+              child: content('En attente', colors.onSurface, icon: requestId == null ? null : Icons.close_rounded),
+            ),
+          ),
+        );
+      case ConnectionStatus.pendingReceived:
+      case ConnectionStatus.contact:
+        return null;
+    }
+  }
 }
 
 /// Réponse à une demande reçue. Un seul message, quel que soit l'écran.
@@ -213,7 +279,10 @@ class RequestAnswerButtons extends StatelessWidget {
   final bool busy;
   final ValueChanged<bool> onAnswer;
 
-  const RequestAnswerButtons({super.key, required this.busy, required this.onAnswer});
+  /// true : remplit la hauteur donnée par le parent.
+  final bool stretch;
+
+  const RequestAnswerButtons({super.key, required this.busy, required this.onAnswer, this.stretch = false});
 
   @override
   Widget build(BuildContext context) {
@@ -225,6 +294,7 @@ class RequestAnswerButtons extends StatelessWidget {
           child: Text(text, maxLines: 1, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700)),
         );
     return Row(
+      crossAxisAlignment: stretch ? CrossAxisAlignment.stretch : CrossAxisAlignment.center,
       children: [
         Expanded(
           child: OutlinedButton(

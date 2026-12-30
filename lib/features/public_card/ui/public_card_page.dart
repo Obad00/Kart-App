@@ -18,8 +18,10 @@ import 'package:provider/provider.dart';
 import '../../../core/network/api_client.dart';
 import '../../../core/network/api_endpoints.dart';
 import '../../../core/network/api_error.dart';
+import '../../../core/theme/kart_tokens.dart';
 import '../data/public_card_service.dart';
 import '../../../shared/services/card_service.dart';
+import '../widgets/compact_profile_card.dart';
 import '../widgets/lead_capture_sheet.dart';
 import '../../../shared/widgets/photo_viewer.dart';
 import '../../../shared/widgets/skill_chip.dart';
@@ -294,12 +296,13 @@ class _PublicCardPageState extends State<PublicCardPage>
     required String avatarUrl,
     required double radius,
     required Color backgroundColor,
+    bool withLogo = true,
     Widget? child,
   }) {
     final circle = CardHeaderImage(
       size: radius * 2,
       avatarUrl: avatarUrl,
-      logoUrl: _headerLogoUrl,
+      logoUrl: withLogo ? _headerLogoUrl : '',
       backgroundColor: backgroundColor,
       initials: child ??
           Text(getInitials(card?['fullname']?.toString() ?? '', fallback: '?')),
@@ -489,6 +492,17 @@ class _PublicCardPageState extends State<PublicCardPage>
     );
     final catalogSection = _buildCatalogSection(colors);
 
+    // Rien d'autre que l'identité à montrer : une seule carte centrée.
+    // WhatsApp ne compte pas, il vient du téléphone et non d'un réseau.
+    final compact = !_isOwner &&
+        bio.isEmpty &&
+        experiences.isEmpty &&
+        educations.isEmpty &&
+        skills.isEmpty &&
+        interests.isEmpty &&
+        catalogSection == null &&
+        socialProfiles.every((p) => p['label'] == 'WhatsApp');
+
     // Même chrome que ProfilePage (AppBar en verre dépoli + carte d'en-tête
     // + sections en cartes arrondies) — plutôt que l'ancien design "carte
     // de visite" propre à cette page, pour que le détail d'un profil
@@ -509,7 +523,9 @@ class _PublicCardPageState extends State<PublicCardPage>
             Navigator.of(context).pop();
           }
         },
-        child: CustomScrollView(
+        child: Stack(children: [
+          if (compact) const Positioned.fill(child: CompactProfileBackground()),
+          CustomScrollView(
           slivers: [
             SliverAppBar(
               expandedHeight: 0,
@@ -538,7 +554,8 @@ class _PublicCardPageState extends State<PublicCardPage>
                   ),
                 ),
               ),
-              title: Text(
+              // Carte compacte : le nom est déjà au centre de la page.
+              title: compact ? null : Text(
                 fullName.isEmpty ? 'Profil' : fullName,
                 style: TextStyle(
                   fontWeight: FontWeight.w600,
@@ -548,6 +565,32 @@ class _PublicCardPageState extends State<PublicCardPage>
               centerTitle: true,
               actions: [_buildSafetyMenu(fullName)],
             ),
+            if (compact)
+              SliverFillRemaining(
+                hasScrollBody: false,
+                child: FadeTransition(
+                  opacity: _fadeAnimation,
+                  child: SafeArea(
+                    top: false,
+                    child: Padding(
+                      padding: const EdgeInsets.fromLTRB(20, 16, 20, 24),
+                      child: Center(
+                        child: _buildCompactCard(
+                          colors: colors,
+                          fullName: fullName,
+                          jobTitle: jobTitle,
+                          company: company,
+                          city: location,
+                          avatarUrl: portraitUrl,
+                          email: email,
+                          phone: phone,
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              )
+            else
             SliverToBoxAdapter(
               child: FadeTransition(
                 opacity: _fadeAnimation,
@@ -607,6 +650,146 @@ class _PublicCardPageState extends State<PublicCardPage>
                   ),
                 ),
               ),
+            ),
+          ],
+        ),
+        ]),
+      ),
+    );
+  }
+
+  /// Profil d'une autre personne sans rien d'autre que son identité.
+  Widget _buildCompactCard({
+    required ColorScheme colors,
+    required String fullName,
+    required String jobTitle,
+    required String company,
+    required String city,
+    required String avatarUrl,
+    required String email,
+    required String phone,
+  }) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final blue = KartTokens.of(context).activeBlue;
+    final background = isDark ? const Color(0xFF1E293B) : const Color(0xFFEFF6FF);
+    final connections = int.tryParse('${card?['connections_count']}') ?? 0;
+    final viewerId = context.watch<AuthProvider>().user?.id;
+    final ownerId = _ownerId;
+    final connected = _isConnected;
+
+    return CompactProfileCard(
+      avatar: _buildAvatarCircle(
+        avatarUrl: avatarUrl,
+        radius: CompactProfileCard.avatarSize / 2,
+        backgroundColor: background,
+        // Photo ou initiales, comme demandé : jamais le logo ici.
+        withLogo: false,
+        child: AvatarInitials(
+          initials: getInitials(fullName, fallback: '?'),
+          accent: blue,
+          background: background,
+          fontSize: 36,
+        ),
+      ),
+      name: fullName.isEmpty ? 'Utilisateur' : fullName,
+      jobTitle: jobTitle,
+      company: company,
+      facts: [
+        if (city.isNotEmpty) city,
+        if (connections > 0) '$connections connexion${connections > 1 ? 's' : ''}',
+      ],
+      action: connected
+          ? _compactContactActions(email)
+          : ownerId == null || ownerId == viewerId
+              ? null
+              : ConnectActionButton(
+                  userId: ownerId,
+                  userName: fullName.isEmpty ? 'ce profil' : fullName,
+                  initialStatus: _link.status,
+                  initialRequestId: _link.requestId,
+                  fullWidth: true,
+                ),
+      hint: _link.status == ConnectionStatus.none ? CompactProfileCard.connectHint : null,
+      details: !connected && widget.organizerContactEmail == null && widget.organizerContactPhone == null
+          ? null
+          : [
+              if (connected && email.isNotEmpty)
+                _compactContactRow(Icons.email_outlined, email, () => _openEmail(email)),
+              if (connected && phone.isNotEmpty)
+                _compactContactRow(Icons.phone_outlined, phone, () => _openPhone(phone)),
+              if (widget.contactId != null)
+                TextButton.icon(
+                  onPressed: _showHighlightPicker,
+                  icon: const Icon(Icons.bookmark_outline_rounded, size: 18),
+                  label: Text(_currentHighlightName(), maxLines: 1, overflow: TextOverflow.ellipsis),
+                  style: TextButton.styleFrom(foregroundColor: colors.onSurface.withValues(alpha: 0.7)),
+                ),
+              if (widget.organizerContactEmail != null || widget.organizerContactPhone != null) ...[
+                const SizedBox(height: 8),
+                _buildOrganizerContactBlock(colors),
+              ],
+            ],
+    );
+  }
+
+  Widget _compactContactActions(String email) {
+    final colors = Theme.of(context).colorScheme;
+    final tokens = KartTokens.of(context);
+    final shape = RoundedRectangleBorder(borderRadius: BorderRadius.circular(14));
+    const padding = EdgeInsets.symmetric(horizontal: 8);
+    final saved = widget.contactId != null;
+    Widget label(String text) => FittedBox(
+          fit: BoxFit.scaleDown,
+          child: Text(text, maxLines: 1, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700)),
+        );
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Expanded(
+          child: ElevatedButton(
+            onPressed: () => email.isNotEmpty ? _openEmail(email) : _showContactForm(),
+            style: ElevatedButton.styleFrom(
+              backgroundColor: tokens.activeBlue,
+              foregroundColor: tokens.onActiveBlue,
+              elevation: 0,
+              padding: padding,
+              shape: shape,
+            ),
+            child: label('Contacter'),
+          ),
+        ),
+        const SizedBox(width: 12),
+        Expanded(
+          child: OutlinedButton(
+            // Mêmes règles que _buildSecondaryActions.
+            onPressed: saved ? _saveToPhoneContacts : _showContactForm,
+            style: OutlinedButton.styleFrom(
+              foregroundColor: colors.onSurface,
+              side: BorderSide(color: colors.onSurface.withValues(alpha: 0.2)),
+              padding: padding,
+              shape: shape,
+            ),
+            child: label(saved ? 'Enregistrer' : 'Partager'),
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _compactContactRow(IconData icon, String value, VoidCallback onTap) {
+    final tokens = KartTokens.of(context);
+    return InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(12),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 8),
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Icon(icon, size: 18, color: tokens.activeBlue),
+            const SizedBox(width: 10),
+            Flexible(
+              child: Text(value, style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: tokens.textPrimary, fontFeatures: const [FontFeature.liningFigures()])),
             ),
           ],
         ),

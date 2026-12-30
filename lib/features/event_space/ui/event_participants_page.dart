@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import '../../../core/network/api_error.dart';
 import '../../../core/theme/kart_tokens.dart';
 import '../../../shared/widgets/app_search_bar.dart';
+import '../../../shared/widgets/filter_pill_chip.dart';
 import '../../../shared/widgets/glass_app_bar.dart';
 import '../../../shared/widgets/glass_sheet.dart';
 import '../../explore/models/explore_user.dart';
@@ -141,7 +142,7 @@ class _EventParticipantsPageState extends State<EventParticipantsPage> {
               children: [
                 Center(child: _Avatar(person: person, radius: 36)),
                 const SizedBox(height: 12),
-                Text(person.name, textAlign: TextAlign.center, style: TextStyle(fontSize: 20, fontWeight: FontWeight.w900, color: tokens.textPrimary)),
+                Text(person.name, textAlign: TextAlign.center, style: TextStyle(fontSize: 20, fontWeight: FontWeight.w700, color: tokens.textPrimary)),
                 if (person.subtitle.isNotEmpty)
                   Text(person.subtitle, textAlign: TextAlign.center, style: TextStyle(color: tokens.textSecondary)),
                 if (person.category != null)
@@ -265,7 +266,7 @@ class _EventParticipantsPageState extends State<EventParticipantsPage> {
         controller: _scroll,
         keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
         physics: const AlwaysScrollableScrollPhysics(),
-        padding: const EdgeInsets.fromLTRB(16, 4, 16, 32),
+        padding: const EdgeInsets.fromLTRB(16, 12, 16, 32),
         itemCount: _people.length + 2,
         itemBuilder: (context, index) {
           if (index == 0) {
@@ -290,8 +291,9 @@ class _EventParticipantsPageState extends State<EventParticipantsPage> {
           return ListTile(
             contentPadding: const EdgeInsets.symmetric(vertical: 2),
             leading: _Avatar(person: person, radius: 22),
-            title: Text(person.name, style: TextStyle(fontWeight: FontWeight.w700, color: tokens.textPrimary)),
-            subtitle: person.subtitle.isEmpty ? null : Text(person.subtitle, maxLines: 1, overflow: TextOverflow.ellipsis),
+            // Même taille et même graisse que dans « Mes demandes ».
+            title: Text(person.name, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 14.5, fontWeight: FontWeight.w700, color: tokens.textPrimary)),
+            subtitle: person.subtitle.isEmpty ? null : Text(person.subtitle, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 12, color: tokens.textSecondary)),
             trailing: ListenableBuilder(
               listenable: ConnectionStore.instance,
               builder: (_, __) => ConnectionStore.instance.linkOf(person.id, fallback: person.connectionStatus).status == ConnectionStatus.contact
@@ -320,7 +322,7 @@ class _EventParticipantsPageState extends State<EventParticipantsPage> {
               ),
               if (categories.isNotEmpty)
                 SizedBox(
-                  height: 44,
+                  height: FilterPillChip.heightOf(context),
                   child: ListView(
                     scrollDirection: Axis.horizontal,
                     padding: const EdgeInsets.symmetric(horizontal: 16),
@@ -328,10 +330,10 @@ class _EventParticipantsPageState extends State<EventParticipantsPage> {
                       for (final c in [null, ...categories])
                         Padding(
                           padding: const EdgeInsets.only(right: 8),
-                          child: ChoiceChip(
-                            label: Text(c ?? 'Tous'),
-                            selected: _category == c,
-                            onSelected: (_) {
+                          child: FilterPillChip(
+                            label: c ?? 'Tous',
+                            active: _category == c,
+                            onTap: () {
                               setState(() => _category = c);
                               _load();
                             },
