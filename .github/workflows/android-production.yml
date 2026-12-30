@@ -1,0 +1,55 @@
+name: Publier Android en PRODUCTION
+
+# Seule voie vers la production, toujours à la main. Rien n'est recompilé :
+# la version déjà testée en interne est promue telle quelle (Google Play
+# refuse d'ailleurs un même numéro envoyé deux fois).
+#
+# Le bouton « Run workflow » n'apparaît que si ce fichier existe sur la
+# branche par défaut du dépôt. Sinon : Play Console, « Promouvoir la version ».
+on:
+  workflow_dispatch:
+    inputs:
+      version_code:
+        description: "Numéro de build testé en interne (ex. 543)"
+        required: true
+        type: string
+      confirmation:
+        description: "Tapez PRODUCTION pour publier à tous les utilisateurs"
+        required: true
+        type: string
+
+concurrency:
+  group: android-release
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  promote:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      VERSION_CODE: ${{ inputs.version_code }}
+      CONFIRMATION: ${{ inputs.confirmation }}
+    steps:
+      - name: Vérifier la branche et la confirmation
+        run: |
+          if [ "$GITHUB_REF" != "refs/heads/release/flutter" ]; then
+            echo "::error::À lancer depuis release/flutter uniquement."
+            exit 1
+          fi
+          if [ "$CONFIRMATION" != "PRODUCTION" ]; then
+            echo "::error::Confirmation absente : rien n'a été publié."
+            exit 1
+          fi
+
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Promouvoir du test interne à la production
+        env:
+          PLAY_JSON: ${{ secrets.PLAY_STORE_SERVICE_ACCOUNT_JSON }}
+        run: |
+          pip3 install --quiet google-auth requests --break-system-packages
+          python3 scripts/play_promote.py "$VERSION_CODE"
