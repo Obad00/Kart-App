@@ -5,9 +5,17 @@ on:
     # Publication : release/flutter uniquement (garde ci-dessous).
     branches: [release/flutter]
 
+# Un seul build iOS à la fois : chaque build révoque le certificat Apple du
+# précédent. Celui en cours se termine, le suivant attend.
+concurrency:
+  group: ios-build
+  cancel-in-progress: false
+
 jobs:
   build:
-    runs-on: macos-15
+    # Mac Intel : pénurie de machines arm64 chez GitHub (« not acquired by Runner »).
+    runs-on: macos-15-intel
+    timeout-minutes: 90
 
     steps:
       - name: Vérifier la branche (release/flutter uniquement)
@@ -30,7 +38,7 @@ jobs:
           KEY_CONTENT: ${{ secrets.APP_STORE_CONNECT_KEY_CONTENT }}
           BUNDLE_ID: com.kartapp.app
         run: |
-          pip3 install PyJWT cryptography --break-system-packages
+          pip3 install PyJWT cryptography --only-binary cryptography --break-system-packages
 
           mkdir -p ~/.appstoreconnect/private_keys
           echo "$KEY_CONTENT" > ~/.appstoreconnect/private_keys/AuthKey_$KEY_ID.p8
@@ -167,7 +175,7 @@ jobs:
           # seulement après avoir mis à jour et testé la chaîne Android.
           channel: "stable"
           flutter-version: "3.47.9"
-          architecture: arm64
+          architecture: x64
 
       - name: Flutter precache iOS
         run: flutter precache --ios
@@ -202,7 +210,7 @@ jobs:
           ISSUER_ID: ${{ secrets.APP_STORE_CONNECT_ISSUER_ID }}
           KEY_CONTENT: ${{ secrets.APP_STORE_CONNECT_KEY_CONTENT }}
         run: |
-          pip3 install PyJWT cryptography --break-system-packages
+          pip3 install PyJWT cryptography --only-binary cryptography --break-system-packages
 
           mkdir -p ~/.appstoreconnect/private_keys
           echo "$KEY_CONTENT" > ~/.appstoreconnect/private_keys/AuthKey_$KEY_ID.p8
