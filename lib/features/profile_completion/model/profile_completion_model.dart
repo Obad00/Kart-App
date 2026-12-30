@@ -1,3 +1,5 @@
+import '../../../shared/widgets/social_row.dart';
+
 class ProfileCompletionModel {
   // Prénom/nom du compte : envoyés seulement depuis la section "Informations
   // de base" (null ailleurs = inchangés côté backend).
@@ -105,6 +107,23 @@ class ProfileCompletionModel {
     );
   }
 
+  /// Un pseudo part en lien complet. Une ancienne valeur invalide n'est pas
+  /// envoyée : le serveur la garde, et ne refuse pas le reste du profil.
+  Map<String, String?> _networks() => {
+        for (final (network, value) in [
+          (SocialNetwork.linkedin, linkedin),
+          (SocialNetwork.instagram, instagram),
+          (SocialNetwork.tiktok, tiktok),
+          (SocialNetwork.github, github),
+          (SocialNetwork.facebook, facebook),
+          (SocialNetwork.website, website),
+        ])
+          if (value == null || value.trim().isEmpty)
+            network.name: value?.trim()
+          else if (network.link(value) case final link?)
+            network.name: '$link',
+      };
+
   Map<String, dynamic> toJson() {
     return {
       if (firstname != null) "firstname": firstname,
@@ -115,13 +134,9 @@ class ProfileCompletionModel {
       "bio": bio,
       "phone": phone,
       "whatsapp_phone": whatsappPhone,
-      "email": email,
-      "linkedin": linkedin,
-      "instagram": instagram,
-      "tiktok": tiktok,
-      "github": github,
-      "facebook": facebook,
-      "website": website,
+      // Absent : non modifié. Envoyé à null, il serait effacé de la carte.
+      if (email != null) "email": email,
+      ..._networks(),
       "activated_fields": activatedFields,
       "is_public": isPublic,
       "listed_in_directory": listedInDirectory,

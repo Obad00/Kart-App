@@ -11,7 +11,7 @@ import '../../../shared/widgets/glass_dialog.dart';
 import '../../../shared/widgets/auth_text_field.dart';
 import '../../../shared/widgets/auth_primary_button.dart';
 import '../model/profile_completion_model.dart';
-import '../../../shared/utils/website_url.dart';
+import '../../../shared/widgets/social_row.dart';
 import '../../../shared/widgets/glass_sheet.dart';
 import '../../profile/widgets/login_email.dart';
 import '../../../core/theme/kart_type.dart';
@@ -134,6 +134,65 @@ class _CompletionFormPageState extends State<CompletionFormPage> {
   bool loading = false;
   String? _errorMessage;
 
+  late final _networkCtrls = {
+    SocialNetwork.linkedin: _linkedinCtrl,
+    SocialNetwork.instagram: _instagramCtrl,
+    SocialNetwork.tiktok: _tiktokCtrl,
+    SocialNetwork.github: _githubCtrl,
+    SocialNetwork.facebook: _facebookCtrl,
+    SocialNetwork.website: _websiteCtrl,
+  };
+  final _networkKeys = {for (final network in SocialNetwork.values) network: GlobalKey()};
+
+  /// Valeurs déjà enregistrées, pour reconnaître une ancienne valeur invalide.
+  Map<SocialNetwork, String> _storedNetworks = {};
+
+  /// Enregistrement déjà tenté : les erreurs suivent alors la saisie.
+  bool _networksChecked = false;
+
+  bool _unchanged(SocialNetwork network) => _networkCtrls[network]!.text == _storedNetworks[network];
+
+  String? _networkError(SocialNetwork network) {
+    final problem = network.inputProblem(_networkCtrls[network]!.text);
+    if (problem == null) return null;
+    if (_unchanged(network)) return '$problem Il reste enregistré tel quel : corrigez-le ou effacez-le.';
+    return _networksChecked ? problem : null;
+  }
+
+  /// Vrai si une saisie nouvelle empêche d'enregistrer. Une ancienne valeur
+  /// laissée telle quelle ne bloque rien.
+  bool _stopOnNetworkError() {
+    final wrong = _networkCtrls.keys.where((n) => !_unchanged(n) && n.inputProblem(_networkCtrls[n]!.text) != null).firstOrNull;
+    if (wrong == null) return false;
+    setState(() => _networksChecked = true);
+    final field = _networkKeys[wrong]!.currentContext;
+    if (field != null) {
+      Scrollable.ensureVisible(field, alignment: 0.2, duration: const Duration(milliseconds: 250));
+    }
+    FeedbackOverlay.showError(context, title: 'Profil non enregistré', subtitle: wrong.inputProblem(_networkCtrls[wrong]!.text)!);
+    return true;
+  }
+
+  List<Widget> _networkField(SocialNetwork network, {required String label, required IconData icon, required String hint, required String switchTitle}) => [
+        AuthTextField(
+          key: _networkKeys[network],
+          label: label,
+          controller: _networkCtrls[network]!,
+          keyboardType: TextInputType.url,
+          prefixIcon: icon,
+          hint: hint,
+          helperText: network.inputHelp,
+          errorText: _networkError(network),
+          onChanged: (_) => setState(() {}),
+        ),
+        const SizedBox(height: 8),
+        _buildPremiumSwitch(
+          title: switchTitle,
+          value: _activeFields[network.name] ?? false,
+          onChanged: (v) => setState(() => _activeFields[network.name] = v),
+        ),
+      ];
+
   bool _showSection(String key) =>
       widget.section == null || widget.section == key;
 
@@ -163,6 +222,7 @@ class _CompletionFormPageState extends State<CompletionFormPage> {
       _githubCtrl.text = m.github ?? '';
       _facebookCtrl.text = m.facebook ?? '';
       _websiteCtrl.text = m.website ?? '';
+      _storedNetworks = _networkCtrls.map((network, ctrl) => MapEntry(network, ctrl.text));
 
       for (final field in m.activatedFields) {
         if (_activeFields.containsKey(field)) {
@@ -368,7 +428,7 @@ class _CompletionFormPageState extends State<CompletionFormPage> {
   }
 
   Future<void> _save() async {
-    if (!_formKey.currentState!.validate()) return;
+    if (!_formKey.currentState!.validate() || _stopOnNetworkError()) return;
 
     final editsBasic = _showSection('basic');
     if (editsBasic &&
@@ -455,15 +515,13 @@ class _CompletionFormPageState extends State<CompletionFormPage> {
       phone: _phoneCtrl.text,
       whatsappPhone: _whatsappCtrl.text.trim(),
       email: editsBasic ? newEmail : null,
+      // Pseudos complétés à l'envoi (cf. ProfileCompletionModel.toJson).
       linkedin: _linkedinCtrl.text,
       instagram: _instagramCtrl.text,
-      // « tiktok.com/@moi » → « https://tiktok.com/@moi », comme le site.
-      tiktok: completeWebsiteUrl(_tiktokCtrl.text),
+      tiktok: _tiktokCtrl.text,
       github: _githubCtrl.text,
       facebook: _facebookCtrl.text,
-      // « monsite.com » → « https://monsite.com » : sans protocole, le
-      // serveur refusait tout le formulaire.
-      website: completeWebsiteUrl(_websiteCtrl.text),
+      website: _websiteCtrl.text,
       experiences: experiences,
       educations: educations,
       // Ce formulaire n'édite jamais les centres d'intérêt (cf.
@@ -579,22 +637,24 @@ class _CompletionFormPageState extends State<CompletionFormPage> {
                         color: Color(0xFF3B82F6), size: 20),
                   ),
                   const SizedBox(width: 14),
-                  Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      const Text(
-                        'Compléter mon profil',
-                        style: TextStyle(
-                            fontFamily: KartType.titles,
-                            fontSize: KartType.sectionTitle, fontWeight: FontWeight.w600),
-                      ),
-                      Text(
-                        'Renseignez vos informations',
-                        style: TextStyle(
-                            fontSize: KartType.secondary,
-                            color: colors.onSurface.withValues(alpha: 0.65)),
-                      ),
-                    ],
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        const Text(
+                          'Compléter mon profil',
+                          style: TextStyle(
+                              fontFamily: KartType.titles,
+                              fontSize: KartType.sectionTitle, fontWeight: FontWeight.w600),
+                        ),
+                        Text(
+                          'Renseignez vos informations',
+                          style: TextStyle(
+                              fontSize: KartType.secondary,
+                              color: colors.onSurface.withValues(alpha: 0.65)),
+                        ),
+                      ],
+                    ),
                   ),
                 ],
               ),
@@ -735,82 +795,17 @@ class _CompletionFormPageState extends State<CompletionFormPage> {
                 _buildSectionHeader(
                     colors, Icons.share_outlined, 'Réseaux sociaux'),
                 const SizedBox(height: 12),
-                AuthTextField(
-                    label: 'LinkedIn',
-                    controller: _linkedinCtrl,
-                    prefixIcon: Icons.work_outline,
-                    hint: 'https://linkedin.com/in/...'),
-                const SizedBox(height: 8),
-                _buildPremiumSwitch(
-                  title: 'Afficher LinkedIn sur ma carte',
-                  value: _activeFields['linkedin'] ?? false,
-                  onChanged: (v) =>
-                      setState(() => _activeFields['linkedin'] = v),
-                ),
+                ..._networkField(SocialNetwork.linkedin, label: 'LinkedIn', icon: Icons.work_outline, hint: 'https://linkedin.com/in/...', switchTitle: 'Afficher LinkedIn sur ma carte'),
                 const SizedBox(height: 12),
-                AuthTextField(
-                    label: 'Instagram',
-                    controller: _instagramCtrl,
-                    prefixIcon: Icons.camera_alt_outlined,
-                    hint: 'https://instagram.com/...'),
-                const SizedBox(height: 8),
-                _buildPremiumSwitch(
-                  title: 'Afficher Instagram sur ma carte',
-                  value: _activeFields['instagram'] ?? false,
-                  onChanged: (v) =>
-                      setState(() => _activeFields['instagram'] = v),
-                ),
+                ..._networkField(SocialNetwork.instagram, label: 'Instagram', icon: Icons.camera_alt_outlined, hint: 'https://instagram.com/...', switchTitle: 'Afficher Instagram sur ma carte'),
                 const SizedBox(height: 12),
-                AuthTextField(
-                    label: 'TikTok',
-                    controller: _tiktokCtrl,
-                    prefixIcon: Icons.music_note_outlined,
-                    hint: 'https://tiktok.com/@...'),
-                const SizedBox(height: 8),
-                _buildPremiumSwitch(
-                  title: 'Afficher TikTok sur ma carte',
-                  value: _activeFields['tiktok'] ?? false,
-                  onChanged: (v) =>
-                      setState(() => _activeFields['tiktok'] = v),
-                ),
+                ..._networkField(SocialNetwork.tiktok, label: 'TikTok', icon: Icons.music_note_outlined, hint: 'https://tiktok.com/@...', switchTitle: 'Afficher TikTok sur ma carte'),
                 const SizedBox(height: 12),
-                AuthTextField(
-                    label: 'GitHub',
-                    controller: _githubCtrl,
-                    prefixIcon: Icons.code,
-                    hint: 'https://github.com/...'),
-                const SizedBox(height: 8),
-                _buildPremiumSwitch(
-                  title: 'Afficher GitHub sur ma carte',
-                  value: _activeFields['github'] ?? false,
-                  onChanged: (v) => setState(() => _activeFields['github'] = v),
-                ),
+                ..._networkField(SocialNetwork.github, label: 'GitHub', icon: Icons.code, hint: 'https://github.com/...', switchTitle: 'Afficher GitHub sur ma carte'),
                 const SizedBox(height: 12),
-                AuthTextField(
-                    label: 'Facebook',
-                    controller: _facebookCtrl,
-                    prefixIcon: Icons.facebook,
-                    hint: 'https://facebook.com/...'),
-                const SizedBox(height: 8),
-                _buildPremiumSwitch(
-                  title: 'Afficher Facebook sur ma carte',
-                  value: _activeFields['facebook'] ?? false,
-                  onChanged: (v) =>
-                      setState(() => _activeFields['facebook'] = v),
-                ),
+                ..._networkField(SocialNetwork.facebook, label: 'Facebook', icon: Icons.facebook, hint: 'https://facebook.com/...', switchTitle: 'Afficher Facebook sur ma carte'),
                 const SizedBox(height: 12),
-                AuthTextField(
-                    label: 'Site web / Portfolio',
-                    controller: _websiteCtrl,
-                    prefixIcon: Icons.language,
-                    hint: 'https://votresite.com'),
-                const SizedBox(height: 8),
-                _buildPremiumSwitch(
-                  title: 'Afficher le site web sur ma carte',
-                  value: _activeFields['website'] ?? false,
-                  onChanged: (v) =>
-                      setState(() => _activeFields['website'] = v),
-                ),
+                ..._networkField(SocialNetwork.website, label: 'Site web / Portfolio', icon: Icons.language, hint: 'https://votresite.com', switchTitle: 'Afficher le site web sur ma carte'),
                 const SizedBox(height: 24),
               ],
               if (_showSection('experiences')) ...[
@@ -1450,9 +1445,7 @@ class _CompletionFormPageState extends State<CompletionFormPage> {
                   Text(
                     title,
                     style: TextStyle(
-                      color: value
-                          ? const Color(0xFF3B82F6)
-                          : colors.onSurface.withValues(alpha: 0.65),
+                      color: value ? KartTokens.textColor(context, const Color(0xFF3B82F6)) : colors.onSurface.withValues(alpha: 0.65),
                       fontSize: KartType.secondary,
                       fontWeight: FontWeight.w500,
                     ),

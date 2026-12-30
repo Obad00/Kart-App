@@ -15,6 +15,9 @@ class AuthTextField extends StatefulWidget {
   final bool enabled;
   final IconData? prefixIcon;
   final String? errorText;
+
+  /// Aide sous le champ, toujours visible, même avec une erreur.
+  final String? helperText;
   // >1 pour un champ multi-lignes (ex: bio) — le champ garde alors sa
   // hauteur au premier rendu plutôt que de grandir avec le texte, minLines
   // reste à 1 par défaut pour ne rien changer aux champs existants.
@@ -40,6 +43,7 @@ class AuthTextField extends StatefulWidget {
     this.enabled = true,
     this.prefixIcon,
     this.errorText,
+    this.helperText,
     this.maxLines = 1,
     this.minLines = 1,
     this.maxLength,
@@ -220,11 +224,16 @@ class _AuthTextFieldState extends State<AuthTextField>
                 child: Text(
                   widget.errorText!,
                   style: TextStyle(
-                    color: Colors.red[isDark ? 300 : 600],
+                    color: KartTokens.textColor(context, KartTokens.of(context).negative),
                     fontSize: KartType.label,
                     fontWeight: FontWeight.w500,
                   ),
                 ),
+              ),
+            if (widget.helperText != null)
+              Padding(
+                padding: EdgeInsets.only(top: widget.errorText != null ? 4 : 8, left: 4),
+                child: Text(widget.helperText!, style: TextStyle(color: hintColor, fontSize: KartType.label)),
               ),
           ],
         ),

@@ -66,6 +66,25 @@ enum SocialNetwork {
     return _fromHandle(text);
   }
 
+  /// Aide affichée sous le champ de saisie.
+  String get inputHelp => switch (this) {
+        linkedin => 'Le lien de votre profil, ou in/votre-nom',
+        website => 'L’adresse de votre site, par exemple votresite.com',
+        _ => 'Votre pseudo ou le lien de votre profil',
+      };
+
+  /// Ce qui ne va pas dans une saisie, ou null si elle est vide ou valable.
+  String? inputProblem(String value) {
+    final text = value.trim();
+    if (text.isEmpty || link(text) != null) return null;
+    if (this == website) return 'Ce lien n’est pas une adresse de site valable.';
+    final host = text.split(RegExp('[/?#]')).first.toLowerCase();
+    if (text.contains(RegExp('[:/]')) || host.startsWith('www.') || SocialNetwork.values.any((n) => n.domains.any((d) => _within(host, d)))) {
+      return 'Ce lien n’est pas un profil $label.';
+    }
+    return handle == null ? 'Un nom seul ne suffit pas pour retrouver votre profil $label.' : 'Ce pseudo $label n’est pas valable.';
+  }
+
   static final _hostName = RegExp(r'^([a-z0-9-]+\.)+[a-z]{2,}$');
 
   Uri? _checked(String text) {
