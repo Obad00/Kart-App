@@ -127,7 +127,7 @@ void main() {
     ];
     for (final more in contents) {
       await _open(t, _person(more: more));
-      expect(card, findsNothing, reason: '${more.keys.first}');
+      expect(card, findsNothing, reason: more.keys.first);
       expect(find.textContaining('Fatou Modèle'), findsWidgets);
     }
   });
