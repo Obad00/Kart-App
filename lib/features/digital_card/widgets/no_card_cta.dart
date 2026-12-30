@@ -1,12 +1,11 @@
 import 'package:flutter/material.dart';
+import '../../../core/theme/kart_tokens.dart';
 import '../../../core/theme/kart_type.dart';
 
 class NoCardCta extends StatelessWidget {
   final VoidCallback onCreate;
 
   const NoCardCta({super.key, required this.onCreate});
-
-  static const _accent = Color(0xFF3B82F6);
 
   @override
   Widget build(BuildContext context) {
@@ -20,7 +19,7 @@ class NoCardCta extends StatelessWidget {
           height: 88,
           decoration: BoxDecoration(
             shape: BoxShape.circle,
-            color: _accent,
+            color: KartTokens.fillBlue,
           ),
           child: const Icon(Icons.qr_code_2, size: 40, color: Colors.white),
         ),
@@ -49,7 +48,7 @@ class NoCardCta extends StatelessWidget {
           icon: const Icon(Icons.add_rounded, color: Colors.white),
           label: const Text('Créer ma carte'),
           style: ElevatedButton.styleFrom(
-            backgroundColor: _accent,
+            backgroundColor: KartTokens.fillBlue,
             foregroundColor: Colors.white,
             elevation: 0,
             padding: const EdgeInsets.symmetric(horizontal: 28, vertical: 16),

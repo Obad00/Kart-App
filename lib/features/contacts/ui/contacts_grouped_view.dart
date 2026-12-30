@@ -499,7 +499,7 @@ class ContactsGroupedViewState extends State<ContactsGroupedView> {
                           icon: const Icon(Icons.refresh_rounded),
                           label: const Text('Réessayer'),
                           style: ElevatedButton.styleFrom(
-                            backgroundColor: companyColor,
+                            backgroundColor: KartTokens.fillBlue,
                             foregroundColor: Colors.white,
                             padding: const EdgeInsets.symmetric(
                               horizontal: 24,
@@ -637,7 +637,7 @@ class ContactsGroupedViewState extends State<ContactsGroupedView> {
           if (index == 0) {
             final active = _highlightFilterId == null;
             return FilterPillChip(
-              label: 'Tous highlights',
+              label: 'Tous les highlights',
               active: active,
               onTap: () => setState(() => _highlightFilterId = null),
             );
@@ -727,7 +727,7 @@ class ContactsGroupedViewState extends State<ContactsGroupedView> {
                 );
               },
               style: ElevatedButton.styleFrom(
-                backgroundColor: companyColor,
+                backgroundColor: KartTokens.fillBlue,
                 foregroundColor: Colors.white,
                 padding: const EdgeInsets.symmetric(
                   horizontal: 32,

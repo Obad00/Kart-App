@@ -1,4 +1,5 @@
 
+import '../../../core/theme/kart_tokens.dart';
 import '../../event_space/ui/event_share_page.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
@@ -256,7 +257,7 @@ class _CompanyEventParticipantsPageState
           child: TabBar(
             controller: _tabs,
             indicator: BoxDecoration(
-              color: const Color(0xFF3B82F6),
+              color: KartTokens.fillBlue,
               borderRadius: BorderRadius.circular(6),
             ),
             indicatorSize: TabBarIndicatorSize.tab,

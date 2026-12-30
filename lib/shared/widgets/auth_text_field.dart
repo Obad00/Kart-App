@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import '../../core/theme/kart_tokens.dart';
 import '../../core/theme/kart_type.dart';
 import 'touch_target.dart';
 
@@ -137,7 +138,7 @@ class _AuthTextFieldState extends State<AuthTextField>
               style: TextStyle(
                 fontFamily: KartType.text,
                 fontSize: isFocused || hasText ? KartType.label : KartType.body,
-                color: isFocused ? primaryColor : hintColor,
+                color: isFocused ? (isDark ? primaryColor : KartTokens.fillBlue) : hintColor,
                 fontWeight: isFocused ? FontWeight.w600 : FontWeight.w500,
                 letterSpacing: 0.5,
               ),

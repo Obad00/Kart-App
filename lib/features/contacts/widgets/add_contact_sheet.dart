@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import '../../../core/theme/kart_tokens.dart';
 import '../../../core/ui/feedback/feedback_overlay.dart';
 import '../../../shared/widgets/glass_sheet.dart';
 import '../providers/contacts_provider.dart';
@@ -173,14 +174,14 @@ class _AddContactSheetState extends State<_AddContactSheet> {
               width: double.infinity,
               child: ElevatedButton(
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: const Color(0xFF3B82F6),
+                  backgroundColor: KartTokens.fillBlue,
                   foregroundColor: Colors.white,
                   padding: const EdgeInsets.symmetric(vertical: 14),
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(12),
                   ),
                   disabledBackgroundColor:
-                      const Color(0xFF3B82F6).withValues(alpha: 0.4),
+                      KartTokens.fillBlue.withValues(alpha: 0.4),
                 ),
                 onPressed: (_canSubmit && !_isLoading) ? _submit : null,
                 child: _isLoading

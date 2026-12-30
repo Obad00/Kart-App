@@ -124,10 +124,10 @@ class ContactRow extends StatelessWidget {
                     height: 22,
                     decoration: BoxDecoration(
                       shape: BoxShape.circle,
-                      color: isSelected ? _themeBlue : Colors.transparent,
+                      color: isSelected ? KartTokens.fillBlue : Colors.transparent,
                       border: Border.all(
                         color: isSelected
-                            ? _themeBlue
+                            ? KartTokens.fillBlue
                             : colors.onSurface.withValues(alpha: 0.25),
                         width: 1.5,
                       ),

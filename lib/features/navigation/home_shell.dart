@@ -6,6 +6,7 @@ import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:showcaseview/showcaseview.dart';
 import 'package:url_launcher/url_launcher.dart';
+import '../../core/theme/kart_tokens.dart';
 import '../../core/services/app_update_service.dart';
 import '../../core/theme/app_theme.dart';
 import '../../shared/utils/jobmatch_access.dart';
@@ -265,7 +266,7 @@ class _HomeShellState extends State<HomeShell>
                         }
                       },
                       style: ElevatedButton.styleFrom(
-                        backgroundColor: const Color(0xFF3B82F6),
+                        backgroundColor: KartTokens.fillBlue,
                         foregroundColor: Colors.white,
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(12),

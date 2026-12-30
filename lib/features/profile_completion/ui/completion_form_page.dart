@@ -1476,8 +1476,6 @@ class _CompletionFormPageState extends State<CompletionFormPage> {
               child: Switch.adaptive(
                 value: value,
                 onChanged: onChanged,
-                activeThumbColor: Colors.white,
-                activeTrackColor: const Color(0xFF3B82F6),
                 inactiveThumbColor: colors.onSurface.withValues(alpha: 0.4),
                 inactiveTrackColor: colors.onSurface.withValues(alpha: 0.15),
               ),

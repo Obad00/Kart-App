@@ -155,7 +155,7 @@ class ConnectActionButton extends StatelessWidget {
           return ElevatedButton(
             onPressed: busy ? null : () => _send(context),
             style: ElevatedButton.styleFrom(
-              backgroundColor: _themeBlue,
+              backgroundColor: KartTokens.fillBlue,
               foregroundColor: Colors.white,
               elevation: 0,
               minimumSize: Size(0, _compactHeight(context)),
@@ -229,9 +229,9 @@ class ConnectActionButton extends StatelessWidget {
           child: ElevatedButton(
             onPressed: busy ? null : () => _send(context),
             style: ElevatedButton.styleFrom(
-              backgroundColor: _themeBlue,
+              backgroundColor: KartTokens.fillBlue,
               foregroundColor: Colors.white,
-              disabledBackgroundColor: _themeBlue,
+              disabledBackgroundColor: KartTokens.fillBlue,
               disabledForegroundColor: Colors.white,
               elevation: 0,
               shape: shape,
@@ -378,7 +378,7 @@ class RequestAnswerButtons extends StatelessWidget {
           child: ElevatedButton(
             onPressed: busy ? null : () => onAnswer(true),
             style: ElevatedButton.styleFrom(
-              backgroundColor: _themeBlue,
+              backgroundColor: KartTokens.fillBlue,
               foregroundColor: Colors.white,
               elevation: 0,
               padding: padding,
@@ -494,7 +494,7 @@ class _SlideToConnectButtonState extends State<_SlideToConnectButton>
               return Container(
                 decoration: BoxDecoration(
                   color: Color.lerp(
-                      _themeBlue.withValues(alpha: 0.12), _themeBlue, progress),
+                      _themeBlue.withValues(alpha: 0.12), KartTokens.fillBlue, progress),
                   borderRadius: BorderRadius.circular(_height / 2),
                   border: Border.all(color: _themeBlue.withValues(alpha: 0.3)),
                 ),
@@ -539,7 +539,7 @@ class _SlideToConnectButtonState extends State<_SlideToConnectButton>
                           width: _thumbSize,
                           height: _thumbSize,
                           decoration: const BoxDecoration(
-                              color: _themeBlue, shape: BoxShape.circle),
+                              color: KartTokens.fillBlue, shape: BoxShape.circle),
                           child: widget.busy
                               ? const Padding(
                                   padding: EdgeInsets.all(10),

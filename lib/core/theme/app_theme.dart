@@ -35,6 +35,22 @@ class AppTheme {
   /// source de vérité pour que les deux suivent le même arrondi.
   static const double cardRadius = 20.0;
 
+  /// Boutons pleins et interrupteurs : bleu KART et blanc, dans les deux thèmes.
+  static final ButtonStyle _filledColors = ElevatedButton.styleFrom(
+    backgroundColor: KartTokens.fillBlue,
+    foregroundColor: Colors.white,
+  );
+
+  static final SwitchThemeData _switchTheme = SwitchThemeData(
+    thumbColor: _whenOn(Colors.white),
+    trackColor: _whenOn(KartTokens.fillBlue),
+    trackOutlineColor: _whenOn(Colors.transparent),
+  );
+
+  /// [color] quand l'interrupteur est allumé et actif, sinon l'aspect par défaut.
+  static WidgetStateProperty<Color?> _whenOn(Color color) => WidgetStateProperty.resolveWith((states) =>
+      states.contains(WidgetState.selected) && !states.contains(WidgetState.disabled) ? color : null);
+
   static ThemeData light() {
     final base = ThemeData.light(useMaterial3: true);
     return base.copyWith(
@@ -88,7 +104,7 @@ class AppTheme {
         ),
         elevatedButtonTheme: ElevatedButtonThemeData(
           style: ElevatedButton.styleFrom(
-            backgroundColor: _accentBlue,
+            backgroundColor: KartTokens.fillBlue,
             foregroundColor: Colors.white,
             padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 24),
             elevation: 0,
@@ -96,6 +112,9 @@ class AppTheme {
                 RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
           ),
         ),
+        filledButtonTheme: FilledButtonThemeData(style: _filledColors),
+        switchTheme: _switchTheme,
+        adaptations: const [_SwitchAdaptation()],
         outlinedButtonTheme: OutlinedButtonThemeData(
           style: OutlinedButton.styleFrom(
             foregroundColor: _accentBlue,
@@ -139,9 +158,22 @@ class AppTheme {
           side: const BorderSide(color: _outlineDark),
         ),
       ),
+      elevatedButtonTheme: ElevatedButtonThemeData(style: _filledColors),
+      filledButtonTheme: FilledButtonThemeData(style: _filledColors),
+      switchTheme: _switchTheme,
+      adaptations: const [_SwitchAdaptation()],
       dividerColor: Colors.white12,
       splashColor: Colors.white10,
       highlightColor: Colors.white10,
     );
   }
+}
+
+/// Sur iPhone, Flutter ignore le thème des interrupteurs « adaptive » et les
+/// dessine en vert : on garde les couleurs de KART.
+class _SwitchAdaptation extends Adaptation<SwitchThemeData> {
+  const _SwitchAdaptation();
+
+  @override
+  SwitchThemeData adapt(ThemeData theme, SwitchThemeData defaultValue) => defaultValue;
 }

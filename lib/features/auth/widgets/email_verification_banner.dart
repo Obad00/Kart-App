@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../../../core/theme/kart_tokens.dart';
 import '../data/email_verification_service.dart';
 import '../providers/auth_provider.dart';
 import '../ui/email_verification_page.dart';
@@ -150,8 +151,8 @@ class _EmailVerificationBannerState extends State<EmailVerificationBanner> {
                     MaterialPageRoute(builder: (_) => EmailVerificationPage(blocking: false, service: widget.service)),
                   ),
                   style: FilledButton.styleFrom(
-                    backgroundColor: colors.onSurface,
-                    foregroundColor: colors.surface,
+                    backgroundColor: KartTokens.fillBlue,
+                    foregroundColor: Colors.white,
                     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                   ),
                   child: const Text('Saisir le code', style: TextStyle(fontSize: KartType.secondary, fontWeight: FontWeight.w600)),

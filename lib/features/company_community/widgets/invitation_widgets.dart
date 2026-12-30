@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../core/theme/kart_tokens.dart';
 import '../../../shared/widgets/glass_menu.dart';
 import '../models/event_invitation.dart';
 import '../utils/phone_display.dart';
@@ -355,9 +356,7 @@ class _MoreMenu extends StatelessWidget {
   }
 }
 
-/// Bouton principal du design system, dans les deux thèmes : blanc plein en
-/// sombre, bleu KART (#002842) en clair. (AuthPrimaryButton est prévu pour
-/// les écrans de connexion, toujours sombres.)
+/// Bouton principal : bleu KART plein, dans les deux thèmes.
 class InvitationPrimaryButton extends StatelessWidget {
   final String label;
   final VoidCallback? onTap;
@@ -368,16 +367,13 @@ class InvitationPrimaryButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final dark = Theme.of(context).brightness == Brightness.dark;
-    final background = dark ? Colors.white : const Color(0xFF002842);
-    final foreground = dark ? Colors.black : Colors.white;
     final colors = Theme.of(context).colorScheme;
     return SizedBox(
       width: double.infinity,
       child: ElevatedButton(
         style: ElevatedButton.styleFrom(
-          backgroundColor: background,
-          foregroundColor: foreground,
+          backgroundColor: KartTokens.fillBlue,
+          foregroundColor: Colors.white,
           disabledBackgroundColor: colors.onSurface.withValues(alpha: 0.08),
           disabledForegroundColor: colors.onSurface.withValues(alpha: 0.4),
           elevation: 0,
@@ -391,7 +387,7 @@ class InvitationPrimaryButton extends StatelessWidget {
                 width: 20,
                 height: 20,
                 child: CircularProgressIndicator(
-                    strokeWidth: 2, color: foreground))
+                    strokeWidth: 2, color: Colors.white))
             : Text(label,
                 textAlign: TextAlign.center,
                 style:

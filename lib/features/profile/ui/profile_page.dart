@@ -1,3 +1,4 @@
+import '../../../core/theme/kart_tokens.dart';
 import '../../../shared/widgets/legal_consent_checkbox.dart' show kSupportEmail, kTermsUrl;
 import '../../event_space/ui/blocked_users_page.dart';
 import 'dart:io' show Platform;
@@ -511,7 +512,7 @@ class _ProfilePageState extends State<ProfilePage>
                       child: Container(
                         padding: const EdgeInsets.all(5),
                         decoration: BoxDecoration(
-                          color: context.companyFill,
+                          color: context.companyButtonFill,
                           shape: BoxShape.circle,
                           border: Border.all(
                             color: colors.surface,
@@ -521,7 +522,7 @@ class _ProfilePageState extends State<ProfilePage>
                         child: Icon(
                           Icons.camera_alt_rounded,
                           size: 11,
-                          color: readableForegroundOn(context.companyFill),
+                          color: readableForegroundOn(context.companyButtonFill),
                         ),
                       ),
                     ),
@@ -674,8 +675,8 @@ class _ProfilePageState extends State<ProfilePage>
                 style: ElevatedButton.styleFrom(
                   // Fond plein : la couleur de marque exacte, texte noir
                   // ou blanc selon elle.
-                  backgroundColor: context.companyFill,
-                  foregroundColor: readableForegroundOn(context.companyFill),
+                  backgroundColor: context.companyButtonFill,
+                  foregroundColor: readableForegroundOn(context.companyButtonFill),
                   elevation: 0,
                   padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 12),
                   // fontFamily explicite : ElevatedButton.styleFrom(textStyle: ...)
@@ -1986,8 +1987,8 @@ class _BrandingEditorState extends State<_BrandingEditor> {
               child: ElevatedButton(
                 onPressed: _saving ? null : _save,
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: colors.primary,
-                  foregroundColor: colors.onPrimary,
+                  backgroundColor: KartTokens.fillBlue,
+                  foregroundColor: Colors.white,
                   padding: const EdgeInsets.symmetric(vertical: 16),
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(14),
@@ -2002,7 +2003,7 @@ class _BrandingEditorState extends State<_BrandingEditor> {
                             height: 20,
                             child: CircularProgressIndicator(
                               strokeWidth: 2,
-                              color: colors.onPrimary,
+                              color: Colors.white,
                             ),
                           ),
                           // L'envoi d'un logo peut prendre quelques

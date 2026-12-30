@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import '../../core/theme/kart_tokens.dart';
 import '../../core/theme/theme_provider.dart';
 import '../../core/theme/kart_type.dart';
 
@@ -12,6 +13,7 @@ class ThemeToggleWidget extends StatelessWidget {
   Widget build(BuildContext context) {
     final themeProvider = context.watch<ThemeProvider>();
     final colors = Theme.of(context).colorScheme;
+    final blue = KartTokens.of(context).activeBlue;
 
     return Container(
       padding: const EdgeInsets.all(16),
@@ -31,12 +33,12 @@ class ThemeToggleWidget extends StatelessWidget {
                 width: 40,
                 height: 40,
                 decoration: BoxDecoration(
-                  color: _iconColor(themeProvider.themeMode).withValues(alpha: 0.15),
+                  color: blue.withValues(alpha: 0.15),
                   borderRadius: BorderRadius.circular(10),
                 ),
                 child: Icon(
                   _icon(themeProvider.themeMode),
-                  color: _iconColor(themeProvider.themeMode),
+                  color: blue,
                   size: 22,
                 ),
               ),
@@ -56,7 +58,7 @@ class ThemeToggleWidget extends StatelessWidget {
                     ),
                     const SizedBox(height: 2),
                     Text(
-                      _label(themeProvider.themeMode),
+                      _label(themeProvider.themeMode, Theme.of(context).brightness),
                       style: TextStyle(
                         fontSize: KartType.secondary,
                         color: colors.onSurface.withValues(alpha: 0.65),
@@ -133,7 +135,7 @@ class ThemeToggleWidget extends StatelessWidget {
           duration: const Duration(milliseconds: 200),
           padding: const EdgeInsets.symmetric(vertical: 10),
           decoration: BoxDecoration(
-            color: active ? colors.primary : Colors.transparent,
+            color: active ? KartTokens.fillBlue : Colors.transparent,
             borderRadius: BorderRadius.circular(9),
           ),
           child: Column(
@@ -142,7 +144,7 @@ class ThemeToggleWidget extends StatelessWidget {
               Icon(
                 icon,
                 size: 18,
-                color: active ? colors.onPrimary : colors.onSurface.withValues(alpha: 0.6),
+                color: active ? Colors.white : colors.onSurface.withValues(alpha: 0.6),
               ),
               const SizedBox(height: 4),
               Text(
@@ -150,7 +152,7 @@ class ThemeToggleWidget extends StatelessWidget {
                 style: TextStyle(
                   fontSize: KartType.label,
                   fontWeight: FontWeight.w600,
-                  color: active ? colors.onPrimary : colors.onSurface.withValues(alpha: 0.65),
+                  color: active ? Colors.white : colors.onSurface.withValues(alpha: 0.65),
                 ),
               ),
             ],
@@ -171,25 +173,15 @@ class ThemeToggleWidget extends StatelessWidget {
     }
   }
 
-  Color _iconColor(ThemeMode mode) {
-    switch (mode) {
-      case ThemeMode.light:
-        return Colors.amber;
-      case ThemeMode.dark:
-        return Colors.indigo;
-      case ThemeMode.system:
-        return Colors.teal;
-    }
-  }
-
-  String _label(ThemeMode mode) {
+  String _label(ThemeMode mode, Brightness shown) {
     switch (mode) {
       case ThemeMode.light:
         return 'Mode clair activé';
       case ThemeMode.dark:
         return 'Mode sombre activé';
       case ThemeMode.system:
-        return 'Suit le réglage du téléphone';
+        final name = shown == Brightness.dark ? 'sombre' : 'clair';
+        return 'Mode $name activé, comme le téléphone';
     }
   }
 }
@@ -220,7 +212,7 @@ class ThemeToggleButton extends StatelessWidget {
         child: Icon(
           isLightMode ? Icons.dark_mode : Icons.light_mode,
           key: ValueKey(isLightMode),
-          color: isLightMode ? Colors.indigo : Colors.amber,
+          color: KartTokens.of(context).activeBlue,
         ),
       ),
       tooltip: isLightMode ? 'Activer le mode sombre' : 'Activer le mode clair',

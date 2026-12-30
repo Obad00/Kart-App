@@ -726,7 +726,7 @@ class _PublicCardPageState extends State<PublicCardPage>
           child: ElevatedButton(
             onPressed: () => email.isNotEmpty ? _openEmail(email) : _showContactForm(),
             style: ElevatedButton.styleFrom(
-              backgroundColor: tokens.activeBlue,
+              backgroundColor: KartTokens.fillBlue,
               foregroundColor: tokens.onActiveBlue,
               elevation: 0,
               padding: padding,
@@ -1096,7 +1096,7 @@ class _PublicCardPageState extends State<PublicCardPage>
             ),
           ),
           style: ElevatedButton.styleFrom(
-            backgroundColor: _accentColor,
+            backgroundColor: KartTokens.fillFor(_accentColor),
             foregroundColor: readableForegroundOn(_accentColor),
             padding: const EdgeInsets.symmetric(vertical: 16),
             shape: RoundedRectangleBorder(
@@ -1761,7 +1761,7 @@ class _PublicCardPageState extends State<PublicCardPage>
       children: [
         ...visible.map((i) => SkillChip(label: i, color: color)),
         if (overflowing)
-          InkWell(
+          RaisedTouchTarget(
             onTap: onToggle,
             borderRadius: BorderRadius.circular(999),
             child: Padding(
@@ -2197,7 +2197,7 @@ class _PublicCardPageState extends State<PublicCardPage>
     }
     if (_getFieldValue('website').isNotEmpty) {
       profiles.add({
-        'label': 'Website',
+        'label': 'Site web',
         'icon': FontAwesomeIcons.globe,
         'value': _getFieldValue('website'),
         'bgColor': const Color(0xFFEFF6FF),

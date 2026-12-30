@@ -71,8 +71,7 @@ class NfcCardVisual extends StatelessWidget {
   }
 }
 
-/// Bouton principal du design system : blanc plein en thème sombre, bleu
-/// KART plein en thème clair.
+/// Bouton principal : bleu KART plein, dans les deux thèmes.
 class NfcPrimaryButton extends StatelessWidget {
   final String label;
   final VoidCallback? onPressed;
@@ -87,17 +86,15 @@ class NfcPrimaryButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final t = KartTokens.of(context);
-
     return SizedBox(
       width: double.infinity,
       child: ElevatedButton(
         onPressed: busy ? null : onPressed,
         style: ElevatedButton.styleFrom(
-          backgroundColor: t.textPrimary,
-          foregroundColor: t.pageBackground,
-          disabledBackgroundColor: t.textPrimary.withValues(alpha: 0.5),
-          disabledForegroundColor: t.pageBackground,
+          backgroundColor: KartTokens.fillBlue,
+          foregroundColor: Colors.white,
+          disabledBackgroundColor: KartTokens.fillBlue.withValues(alpha: 0.5),
+          disabledForegroundColor: Colors.white,
           elevation: 0,
           padding: const EdgeInsets.symmetric(vertical: 16),
           shape: RoundedRectangleBorder(
@@ -110,7 +107,7 @@ class NfcPrimaryButton extends StatelessWidget {
                 height: 20,
                 child: CircularProgressIndicator(
                   strokeWidth: 2,
-                  color: t.pageBackground,
+                  color: Colors.white,
                 ),
               )
             : Text(

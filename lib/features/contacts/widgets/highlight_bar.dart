@@ -623,17 +623,16 @@ class _CreateHighlightSheetState extends State<_CreateHighlightSheet> {
               child: ElevatedButton(
                 style: ElevatedButton.styleFrom(
                   backgroundColor: widget.isCompanyUser
-                      ? widget.accentColor
-                      : t.activeBlue,
-                  foregroundColor:
-                      widget.isCompanyUser ? Colors.white : t.onActiveBlue,
+                      ? KartTokens.fillFor(widget.accentColor)
+                      : KartTokens.fillBlue,
+                  foregroundColor: Colors.white,
                   padding: const EdgeInsets.symmetric(vertical: 14),
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(12),
                   ),
                   disabledBackgroundColor: (widget.isCompanyUser
-                          ? widget.accentColor
-                          : t.activeBlue)
+                          ? KartTokens.fillFor(widget.accentColor)
+                          : KartTokens.fillBlue)
                       .withValues(alpha: 0.5),
                 ),
                 onPressed: _isLoading ? null : _submit,

@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 import 'package:showcaseview/showcaseview.dart';
+import '../../../core/theme/kart_tokens.dart';
 import '../../../shared/tour/tour_prefs.dart';
 import '../../../shared/tour/tab_bar_tour_gate.dart';
 import '../../../shared/widgets/app_search_bar.dart';
@@ -1240,7 +1241,7 @@ class _FilterChip extends StatelessWidget {
         fontWeight: FontWeight.w600,
         color: active ? Colors.white : colors.onSurface.withValues(alpha: 0.7),
       ),
-      selectedColor: _themeBlue,
+      selectedColor: KartTokens.fillBlue,
       backgroundColor: colors.onSurface.withValues(alpha: 0.06),
       // Même contour que le bouton "Se connecter" (cf. _CategoryChip
       // ci-dessus, même correctif) — avant, ce chip n'avait aucun trait.

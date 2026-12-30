@@ -250,8 +250,8 @@ class _LogoPickerFieldState extends State<LogoPickerField> {
                   onPressed: () =>
                       Navigator.pop(sheetContext, _LogoMode.fit),
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: colors.primary,
-                    foregroundColor: colors.onPrimary,
+                    backgroundColor: KartTokens.fillBlue,
+                    foregroundColor: Colors.white,
                     padding: const EdgeInsets.symmetric(vertical: 14),
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(14),
@@ -484,12 +484,7 @@ class _LogoPickerFieldState extends State<LogoPickerField> {
                             child: Container(
                               padding: const EdgeInsets.symmetric(vertical: 10),
                               decoration: BoxDecoration(
-                                gradient: const LinearGradient(
-                                  colors: [
-                                    Color(0xFF2563EB),
-                                    Color(0xFF3B82F6),
-                                  ],
-                                ),
+                                color: KartTokens.fillBlue,
                                 borderRadius: BorderRadius.circular(10),
                               ),
                               child: Row(

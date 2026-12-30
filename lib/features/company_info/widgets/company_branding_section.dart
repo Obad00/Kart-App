@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 
+import '../../../core/theme/kart_tokens.dart';
 import '../../../core/ui/feedback/feedback_overlay.dart';
 import '../../../shared/utils/logo_upload.dart';
 import '../services/company_branding_service.dart';
@@ -147,7 +148,7 @@ class _CompanyBrandingSectionState extends State<CompanyBrandingSection> {
             const SizedBox(height: 16),
             ElevatedButton(
               onPressed: _primary == null || _saving ? null : _saveColors,
-              style: ElevatedButton.styleFrom(backgroundColor: _themeBlue, foregroundColor: Colors.white, elevation: 0),
+              style: ElevatedButton.styleFrom(backgroundColor: KartTokens.fillBlue, foregroundColor: Colors.white, elevation: 0),
               child: Text(_saving ? 'Enregistrement…' : 'Enregistrer les couleurs'),
             ),
           ],

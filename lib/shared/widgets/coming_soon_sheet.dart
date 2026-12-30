@@ -58,8 +58,8 @@ class ComingSoonSheet extends StatelessWidget {
                 // Bleu actif du thème plutôt que le bouton sombre par défaut
                 // du thème sombre, peu visible sur le fond de la feuille.
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: t.activeBlue,
-                  foregroundColor: t.onActiveBlue,
+                  backgroundColor: KartTokens.fillBlue,
+                  foregroundColor: Colors.white,
                   elevation: 0,
                   padding: const EdgeInsets.symmetric(vertical: 14),
                   shape: RoundedRectangleBorder(

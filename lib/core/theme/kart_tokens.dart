@@ -14,6 +14,13 @@ class KartTokens extends ThemeExtension<KartTokens> {
   /// Bleu nuit éclairci pour le thème sombre, où [night] se perd dans le fond.
   static const Color nightOnDark = Color(0xFF1D4E73);
 
+  /// Bleu des boutons pleins, interrupteurs et choix actifs, dans les deux
+  /// thèmes : 5,2:1 avec le blanc. Icônes et liens gardent [activeBlue].
+  static const Color fillBlue = Color(0xFF2563EB);
+
+  /// Fond plein d'une couleur choisie : celle par défaut devient [fillBlue].
+  static Color fillFor(Color color) => color == light.activeBlue ? fillBlue : color;
+
   /// [color] éclaircie ou foncée juste assez pour un texte lisible (4,5:1) sur
   /// la page, une carte ou une pastille légèrement teintée de cette couleur.
   static Color textColor(BuildContext context, Color color) => ColorContrast.readableOn(
@@ -45,8 +52,8 @@ class KartTokens extends ThemeExtension<KartTokens> {
   /// Contour fin des cercles/boutons secondaires.
   final Color softBorder;
 
-  /// Bleu des éléments actifs (icônes d'action, boutons pleins) — même bleu
-  /// que les boutons de l'Explorer (#3B82F6), dans les deux thèmes.
+  /// Bleu des éléments actifs (icônes d'action, liens), dans les deux
+  /// thèmes. Les fonds pleins prennent [fillBlue].
   final Color activeBlue;
 
   /// Fond léger derrière un élément actif bleu (bouton menu, pastilles).

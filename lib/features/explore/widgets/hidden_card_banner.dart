@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../../../core/theme/kart_tokens.dart';
 import '../../../core/ui/feedback/feedback_overlay.dart';
 import '../../digital_card/providers/card_provider.dart';
 import '../../../core/theme/kart_type.dart';
@@ -94,7 +95,7 @@ class _HiddenCardBannerState extends State<HiddenCardBanner> {
                 ElevatedButton(
                   onPressed: _busy ? null : _makeVisible,
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: const Color(0xFF3B82F6),
+                    backgroundColor: KartTokens.fillBlue,
                     foregroundColor: Colors.white,
                     elevation: 0,
                     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),

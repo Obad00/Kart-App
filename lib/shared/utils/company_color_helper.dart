@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import '../../core/theme/kart_tokens.dart';
 import '../../features/digital_card/providers/card_provider.dart';
 import 'color_contrast.dart';
 
@@ -38,10 +39,17 @@ class CompanyColorHelper {
         color, dark ? _darkBackground : _lightBackground);
   }
 
+  /// Fond d'un bouton plein : la couleur choisie, sinon le bleu des boutons
+  /// (avec watch).
+  static Color getButtonFill(BuildContext context) => KartTokens.fillFor(
+      _chosen(context.watch<CardProvider>(), Theme.of(context)) ?? KartTokens.fillBlue);
+
   static Color _brand(CardProvider card, ThemeData theme) =>
+      _chosen(card, theme) ?? theme.colorScheme.primary;
+
+  static Color? _chosen(CardProvider card, ThemeData theme) =>
       _parseColor(card.companyPrimaryColor) ??
-      _personalAccent(card, theme.colorScheme.brightness) ??
-      theme.colorScheme.primary;
+      _personalAccent(card, theme.colorScheme.brightness);
 
   /// Couleur d'accent personnelle. En thème clair, sa variante assombrie
   /// quand le serveur en a calculé une (couleur trop pâle sur fond blanc).
@@ -94,6 +102,9 @@ extension CompanyColorContext on BuildContext {
 
   /// Couleur de marque exacte, pour un fond plein (avec watch)
   Color get companyFill => CompanyColorHelper.getCompanyFill(this);
+
+  /// Fond d'un bouton plein aux couleurs de l'entreprise, sinon bleu KART.
+  Color get companyButtonFill => CompanyColorHelper.getButtonFill(this);
 
   /// Vérifie si une couleur d'entreprise existe
   bool get hasCompanyColor => CompanyColorHelper.hasCompanyColor(this);

@@ -613,7 +613,6 @@ class _CreateCardFormState extends State<CreateCardForm> {
     IconData? icon,
   }) {
     final colors = Theme.of(context).colorScheme;
-    final isDark = Theme.of(context).brightness == Brightness.dark;
 
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
@@ -683,10 +682,6 @@ class _CreateCardFormState extends State<CreateCardForm> {
             child: Switch.adaptive(
               value: value,
               onChanged: onChanged,
-              activeThumbColor: isDark ? Colors.white : const Color(0xFF3B82F6),
-              activeTrackColor: isDark
-                  ? const Color(0xFF3B82F6)
-                  : const Color(0xFF3B82F6).withValues(alpha: 0.5),
               inactiveThumbColor: colors.onSurface.withValues(alpha: 0.4),
               inactiveTrackColor: colors.onSurface.withValues(alpha: 0.2),
             ),

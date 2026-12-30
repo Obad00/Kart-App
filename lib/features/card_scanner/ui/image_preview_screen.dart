@@ -3,6 +3,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:image_picker/image_picker.dart';
+import '../../../core/theme/kart_tokens.dart';
 import '../providers/card_scan_provider.dart';
 import '../../../shared/utils/status_bar_style.dart';
 import '../../../core/theme/kart_type.dart';
@@ -254,14 +255,14 @@ class _ImagePreviewScreenState extends State<ImagePreviewScreen> {
                         height: 20,
                         child: CircularProgressIndicator(
                           strokeWidth: 2,
-                          color: Colors.black54,
+                          color: Colors.white70,
                         ),
                       )
                     : const Icon(Icons.document_scanner_rounded),
                 label: Text(isScanning ? 'Analyse...' : 'Scanner la carte'),
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: isDark ? Colors.white : Colors.black,
-                  foregroundColor: isDark ? Colors.black : Colors.white,
+                  backgroundColor: KartTokens.fillBlue,
+                  foregroundColor: Colors.white,
                   padding: const EdgeInsets.symmetric(vertical: 16),
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(14),

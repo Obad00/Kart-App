@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import '../../../core/theme/kart_tokens.dart';
 import '../providers/card_scan_provider.dart';
 import '../../../core/ui/feedback/feedback_overlay.dart';
 import '../../contacts/providers/contacts_provider.dart';
@@ -353,17 +354,15 @@ class _ScanResultScreenState extends State<ScanResultScreen> {
                         height: 20,
                         child: CircularProgressIndicator(
                           strokeWidth: 2,
-                          valueColor: AlwaysStoppedAnimation<Color>(
-                            isDark ? Colors.black54 : Colors.white54,
-                          ),
+                          valueColor: const AlwaysStoppedAnimation<Color>(Colors.white70),
                         ),
                       )
                     : const Icon(Icons.save_rounded),
                 label: Text(isSaving ? 'Enregistrement...' : 'Enregistrer le contact'),
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: isDark ? Colors.white : Colors.black,
-                  foregroundColor: isDark ? Colors.black : Colors.white,
-                  disabledBackgroundColor: (isDark ? Colors.white : Colors.black).withValues(alpha: 0.5),
+                  backgroundColor: KartTokens.fillBlue,
+                  foregroundColor: Colors.white,
+                  disabledBackgroundColor: KartTokens.fillBlue.withValues(alpha: 0.5),
                   padding: const EdgeInsets.symmetric(vertical: 16),
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(14),

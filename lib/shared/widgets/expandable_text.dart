@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../../core/theme/kart_type.dart';
 import '../../core/theme/kart_tokens.dart';
+import 'touch_target.dart';
 
 /// Texte tronqué à [maxLines] avec un bascule "Voir plus / Voir moins" (et
 /// son chevron qui pivote) quand le texte dépasse — pour les descriptions
@@ -54,7 +55,7 @@ class _ExpandableTextState extends State<ExpandableText> {
               overflow:
                   _expanded ? TextOverflow.visible : TextOverflow.ellipsis,
             ),
-            InkWell(
+            RaisedTouchTarget(
               onTap: () => setState(() => _expanded = !_expanded),
               child: Padding(
                 padding: const EdgeInsets.only(top: 4),

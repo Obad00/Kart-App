@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../core/theme/kart_tokens.dart';
 import '../../../shared/widgets/bottom_nav_metrics.dart';
 import 'contacts_grouped_view.dart';
 
@@ -83,8 +84,6 @@ class _ContactsPageState extends State<ContactsPage> {
             child: ValueListenableBuilder<int>(
               valueListenable: _selectedCountNotifier,
               builder: (context, selectedCount, _) {
-                const Color themeBlue = Color(0xFF3B82F6);
-
                 if (!_isSelectionMode) {
                   // La sélection démarre maintenant depuis le menu "..." en
                   // haut de la page (Exporter/Sélectionner/Supprimer) — plus
@@ -141,7 +140,7 @@ class _ContactsPageState extends State<ContactsPage> {
                             }
                           : null,
                       backgroundColor: selectedCount > 0
-                          ? themeBlue
+                          ? KartTokens.fillBlue
                           : Colors.grey.withValues(alpha: 0.5),
                       elevation: 6,
                       shape: RoundedRectangleBorder(

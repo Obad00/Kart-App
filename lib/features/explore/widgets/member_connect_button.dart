@@ -108,7 +108,7 @@ class MemberConnectButton extends StatelessWidget {
       height: _round,
       alignment: Alignment.center,
       decoration: BoxDecoration(
-        color: filled ? tokens.activeBlue : Colors.white,
+        color: filled ? KartTokens.fillBlue : Colors.white,
         shape: BoxShape.circle,
         border: Border.all(color: Colors.white, width: 2),
       ),
