@@ -1,4 +1,4 @@
-// Profil presque vide d'une autre personne.
+// Les deux designs de profil : grande photo (0 à 3 rubriques) ou page complète.
 // Données fictives.
 import 'dart:convert';
 import 'dart:io';
@@ -13,8 +13,10 @@ import 'package:kart_app/features/auth/models/user.dart';
 import 'package:kart_app/features/auth/providers/auth_provider.dart';
 import 'package:kart_app/features/contacts/providers/contacts_provider.dart';
 import 'package:kart_app/features/contacts/providers/highlight_provider.dart';
+import 'package:kart_app/features/public_card/models/profile_content.dart';
 import 'package:kart_app/features/public_card/ui/public_card_page.dart';
 import 'package:kart_app/features/public_card/widgets/sparse_profile_view.dart';
+import 'package:kart_app/shared/widgets/social_row.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -142,35 +144,121 @@ void main() {
 
   final view = find.byType(SparseProfileView);
 
-  testWidgets('un seul élément de contenu : page normale', (t) async {
-    final contents = <Map<String, dynamic>>[
-      {'bio': 'Bonjour.'},
-      {
-        'experiences': [
-          {'title': 'Vendeuse', 'company': 'Test', 'start_date': '2020-01-01'}
-        ]
+  // Dans l'ordre : bio, réseaux, expériences, formations, compétences,
+  // centres d'intérêt, catalogue.
+  const longBio = 'Je dessine des écoles et des logements avec des matériaux '
+      'locaux, puis je suis les chantiers avec les artisans du quartier. '
+      'Je donne aussi des cours du soir et je prépare un livre sur le sujet.';
+  Map<String, dynamic> withSections(int count, {String status = 'none'}) {
+    final base = _person(status: status);
+    final all = <String, dynamic>{
+      'bio': longBio,
+      'fields': {
+        ...base['fields'] as Map,
+        'linkedin': 'https://linkedin.com/in/fatou',
+        'x': 'https://x.com/fatou'
       },
-      {
-        'educations': [
-          {'degree': 'Licence', 'school': 'École Exemple'}
-        ]
-      },
-      {
-        'skills': ['Vente']
-      },
-      {
-        'interests': ['Photo']
-      },
-      {
-        'fields': {'linkedin': 'https://linkedin.example.test/fatou'},
-        'linkedin': 'https://linkedin.example.test/fatou',
-        'activated_fields': ['linkedin']
-      },
-    ];
-    for (final more in contents) {
-      await _open(t, _person(more: more));
-      expect(view, findsNothing, reason: more.keys.first);
-      expect(find.textContaining('Fatou Modèle'), findsWidgets);
+      'experiences': [
+        {'title': 'Vendeuse', 'company': 'Test', 'start_date': '2020-01-01'}
+      ],
+      'educations': [
+        {'degree': 'Licence', 'school': 'École Exemple'}
+      ],
+      'skills': ['Vente'],
+      'interests': ['Photo'],
+      'catalog_preview': [
+        {'name': 'Produit Exemple', 'is_available': true}
+      ],
+    };
+    return {...base, ...Map.fromEntries(all.entries.take(count))};
+  }
+
+  const shownBySection = [
+    'Voir plus',
+    null,
+    'Expériences',
+    'Formation',
+    'Compétences',
+    "Centres d'intérêt",
+    'Catalogue'
+  ];
+
+  for (final count in [0, 1, 3, 4, 7]) {
+    testWidgets('$count rubriques : ${count <= 3 ? 'grande photo' : 'page complète'}',
+        (t) async {
+      await _open(t, withSections(count), size: const Size(400, 2600));
+      expect(view, count <= 3 ? findsOneWidget : findsNothing);
+      for (final (i, title) in shownBySection.indexed) {
+        if (title != null) {
+          expect(find.text(title), i < count ? findsOneWidget : findsNothing,
+              reason: title);
+        }
+      }
+      expect(find.byType(SocialRow), count >= 2 ? findsOneWidget : findsNothing);
+      // Le même bouton dans les deux designs.
+      expect(t.getSize(find.widgetWithText(ElevatedButton, 'Se connecter')),
+          const Size(360, 52));
+    });
+  }
+
+  test('ce qui compte comme une rubrique', () {
+    int count(Map<String, dynamic> more) =>
+        ProfileContent.fromCard(_person(more: more)).sectionCount;
+    expect(ProfileContent.fromCard(null).sectionCount, 0);
+    // Téléphone, email et ville : déjà dans _person().
+    expect(count({}), 0);
+    expect(count({'fields': {'whatsapp': 'https://wa.me/221700000000'}}), 0);
+    expect(
+        count({
+          'fields': {
+            'linkedin': 'https://linkedin.com/in/fatou',
+            'x': 'https://x.com/fatou',
+            'github': 'https://github.com/fatou'
+          }
+        }),
+        1);
+    expect(
+        count({
+          'bio': '  ',
+          'fields': {'linkedin': '', 'x': 'javascript:alert(1)'},
+          'skills': ['', null],
+          'experiences': [
+            {'title': '', 'company': null}
+          ],
+          'catalog_preview': []
+        }),
+        0);
+  });
+
+  testWidgets('contenu long : la feuille défile, le bouton reste visible',
+      (t) async {
+    await _open(t, withSections(3), size: const Size(360, 560));
+    final button = find.widgetWithText(ElevatedButton, 'Se connecter');
+    final before = t.getRect(button);
+    expect(before.bottom, lessThanOrEqualTo(560));
+    await t.drag(find.byType(CustomScrollView), const Offset(0, -200));
+    await _settle(t);
+    await t.tap(find.text('Voir plus'));
+    await _settle(t);
+    expect(find.text('Voir moins'), findsOneWidget);
+    await t.drag(find.byType(CustomScrollView), const Offset(0, -900));
+    await _settle(t);
+    expect(t.getRect(button), before);
+    expect(t.getBottomLeft(find.text('Vendeuse')).dy, lessThan(before.top));
+    // Le nom reste en haut quand la photo est passée.
+    expect(find.text('Fatou Modèle').hitTestable(), findsOneWidget);
+  });
+
+  testWidgets('aucune fonction perdue avec des rubriques', (t) async {
+    for (final count in [3, 4]) {
+      await _open(t, withSections(count, status: 'pending_received'));
+      expect(find.text('Refuser'), findsOneWidget);
+      expect(find.text('Accepter'), findsOneWidget);
+      expect(find.byTooltip('Plus'), findsOneWidget);
+      await _open(t, withSections(count, status: 'contact'));
+      expect(find.textContaining('Contacter'), findsOneWidget);
+      expect(find.text('Partager'), findsOneWidget);
+      expect(find.bySemanticsLabel('WhatsApp'), findsOneWidget);
     }
   });
 
@@ -334,7 +422,7 @@ void main() {
         dark: true,
       );
       expect(t.takeException(), isNull, reason: status);
-      final name = find.textContaining('Marie-Antoinette');
+      final name = find.textContaining('Marie-Antoinette').first;
       final top = t.getTopLeft(name).dy;
       await t.drag(find.byType(CustomScrollView), const Offset(0, -200));
       await _settle(t);

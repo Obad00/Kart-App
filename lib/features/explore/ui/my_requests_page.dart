@@ -307,7 +307,6 @@ class _MyRequestRow extends StatelessWidget {
                 userName: user.name,
                 initialStatus: ConnectionStatus.pendingReceived,
                 initialRequestId: item.id,
-                compact: true,
               )
             else
               Container(

@@ -20,14 +20,9 @@ class ConnectActionButton extends StatelessWidget {
   final ConnectionStatus initialStatus;
   final int? initialRequestId;
 
-  /// true : bouton "Se connecter" compact (simple tap), pour une rangée
-  /// étroite où la piste à glisser n'a pas la place de fonctionner.
-  /// false (défaut) : "glisser pour se connecter" et boutons Accepter /
-  /// Refuser en toutes lettres, pour un profil ouvert (cf. PublicCardPage).
-  final bool compact;
-
   /// true : boutons ordinaires sur toute la place donnée par le parent, de
-  /// même hauteur dans tous les états (carte d'un profil court).
+  /// même hauteur dans tous les états (profil, fiche d'un participant).
+  /// false : petit bouton, pour une ligne de liste.
   final bool fullWidth;
 
   const ConnectActionButton({
@@ -36,7 +31,6 @@ class ConnectActionButton extends StatelessWidget {
     required this.userName,
     this.initialStatus = ConnectionStatus.none,
     this.initialRequestId,
-    this.compact = false,
     this.fullWidth = false,
   });
 
@@ -122,10 +116,10 @@ class ConnectActionButton extends StatelessWidget {
         if (requestId == null) {
           return const _Badge(label: 'Vous a invité·e', color: _themeBlue);
         }
-        if (!compact) {
+        if (fullWidth) {
           return RequestAnswerButtons(
             busy: busy,
-            stretch: fullWidth,
+            stretch: true,
             onAnswer: (accept) => _respond(context, requestId, accept),
           );
         }
@@ -151,48 +145,43 @@ class ConnectActionButton extends StatelessWidget {
         );
 
       case ConnectionStatus.none:
-        if (compact) {
-          return ElevatedButton(
-            onPressed: busy ? null : () => _send(context),
-            style: ElevatedButton.styleFrom(
-              backgroundColor: KartTokens.fillBlue,
-              foregroundColor: Colors.white,
-              elevation: 0,
-              minimumSize: Size(0, _compactHeight(context)),
-              maximumSize: Size(double.infinity, _compactHeight(context)),
-              tapTargetSize: MaterialTapTargetSize.padded,
-              padding: const EdgeInsets.symmetric(horizontal: 14),
-              shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(10)),
-            ),
-            child: busy
-                ? const SizedBox(
-                    width: 14,
-                    height: 14,
-                    child: CircularProgressIndicator(
-                        strokeWidth: 2, color: Colors.white),
-                  )
-                // Rétrécit plutôt que d'être coupé (police agrandie, Android).
-                : const FittedBox(
-                    fit: BoxFit.scaleDown,
-                    child: Text(
-                      'Se connecter',
-                      maxLines: 1,
-                      style: TextStyle(
-                          fontSize: KartType.secondary,
-                          fontWeight: FontWeight.w600),
-                    ),
+        return ElevatedButton(
+          onPressed: busy ? null : () => _send(context),
+          style: ElevatedButton.styleFrom(
+            backgroundColor: KartTokens.fillBlue,
+            foregroundColor: Colors.white,
+            elevation: 0,
+            minimumSize: Size(0, _compactHeight(context)),
+            maximumSize: Size(double.infinity, _compactHeight(context)),
+            tapTargetSize: MaterialTapTargetSize.padded,
+            padding: const EdgeInsets.symmetric(horizontal: 14),
+            shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(10)),
+          ),
+          child: busy
+              ? const SizedBox(
+                  width: 14,
+                  height: 14,
+                  child: CircularProgressIndicator(
+                      strokeWidth: 2, color: Colors.white),
+                )
+              // Rétrécit plutôt que d'être coupé (police agrandie, Android).
+              : const FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Text(
+                    'Se connecter',
+                    maxLines: 1,
+                    style: TextStyle(
+                        fontSize: KartType.secondary,
+                        fontWeight: FontWeight.w600),
                   ),
-          );
-        }
-        return _SlideToConnectButton(
-          busy: busy,
-          onConfirm: () => _send(context),
+                ),
         );
     }
   }
 
-  /// Se connecter et En attente ; les autres états suivent la version normale.
+  /// Se connecter, En attente et Contact ; Refuser / Accepter suivent la
+  /// version normale.
   Widget? _fullWidthButton(BuildContext context, ConnectionStatus status,
       int? requestId, bool busy) {
     final colors = Theme.of(context).colorScheme;
@@ -259,9 +248,10 @@ class ConnectActionButton extends StatelessWidget {
             ),
           ),
         );
-      case ConnectionStatus.pendingReceived:
       case ConnectionStatus.contact:
-        return null;
+        return const Center(child: _Badge(label: 'Contact', color: Colors.green, icon: Icons.check_rounded));
+      case ConnectionStatus.pendingReceived:
+        return requestId == null ? const Center(child: _Badge(label: 'Vous a invité·e', color: _themeBlue)) : null;
     }
   }
 }
@@ -392,186 +382,12 @@ class RequestAnswerButtons extends StatelessWidget {
   }
 }
 
-/// Piste "glisser pour se connecter" façon iOS, à la place d'un simple
-/// bouton — sert uniquement pour l'action principale (aucune demande en
-/// cours) ; les autres états (envoyée/reçue) restent des contrôles compacts
-/// classiques, un geste de glissement n'y apportant rien.
-class _SlideToConnectButton extends StatefulWidget {
-  final bool busy;
-  final VoidCallback onConfirm;
-
-  const _SlideToConnectButton({required this.busy, required this.onConfirm});
-
-  @override
-  State<_SlideToConnectButton> createState() => _SlideToConnectButtonState();
-}
-
-class _SlideToConnectButtonState extends State<_SlideToConnectButton>
-    with SingleTickerProviderStateMixin {
-  static const double _height = 46;
-  static const double _thumbSize = 38;
-  static const double _padding = 4;
-
-  late final AnimationController _snapController;
-  double _dragX = 0;
-  double _maxDrag = 0;
-  bool _confirmed = false;
-
-  @override
-  void initState() {
-    super.initState();
-    _snapController = AnimationController(
-      vsync: this,
-      duration: const Duration(milliseconds: 220),
-    )..addListener(() {
-        setState(() => _dragX = _snapController.value);
-      });
-  }
-
-  @override
-  void dispose() {
-    _snapController.dispose();
-    super.dispose();
-  }
-
-  @override
-  void didUpdateWidget(covariant _SlideToConnectButton old) {
-    super.didUpdateWidget(old);
-    // Envoi refusé : le curseur revient au départ.
-    if (old.busy && !widget.busy) {
-      _confirmed = false;
-      _dragX = 0;
-    }
-  }
-
-  void _onDragUpdate(DragUpdateDetails details) {
-    if (_confirmed || widget.busy) return;
-    setState(() {
-      _dragX = (_dragX + details.delta.dx).clamp(0.0, _maxDrag);
-    });
-  }
-
-  void _onDragEnd(DragEndDetails details) {
-    if (_confirmed || widget.busy) return;
-    final threshold = _maxDrag * 0.7;
-    if (_dragX >= threshold) {
-      setState(() {
-        _confirmed = true;
-        _dragX = _maxDrag;
-      });
-      widget.onConfirm();
-    } else {
-      _snapController.value = _dragX;
-      _snapController.animateBack(0, curve: Curves.easeOut);
-    }
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final locked = _confirmed || widget.busy;
-
-    // Piste volontairement plus étroite que la carte (pas toute la largeur)
-    // — un slider aussi large que le bouton "Voir la carte" d'avant donnait
-    // l'impression d'un gros bouton plein plutôt que d'un geste ponctuel.
-    // Alignment.center (pas centerLeft) : le seul appelant (PublicCardPage)
-    // enveloppe déjà ce widget dans un Center, mais un Align sans
-    // widthFactor s'étend à toute la largeur disponible dès que l'axe est
-    // borné — ce Center-là n'avait donc aucun effet visible, le bouton
-    // restait collé à gauche.
-    return Align(
-      alignment: Alignment.center,
-      child: FractionallySizedBox(
-        widthFactor: 0.68,
-        child: SizedBox(
-          height: _height,
-          child: LayoutBuilder(
-            builder: (context, constraints) {
-              _maxDrag = (constraints.maxWidth - _thumbSize - _padding * 2)
-                  .clamp(0.0, double.infinity);
-              final progress =
-                  _maxDrag == 0 ? 0.0 : (_dragX / _maxDrag).clamp(0.0, 1.0);
-
-              return Container(
-                decoration: BoxDecoration(
-                  color: Color.lerp(
-                      _themeBlue.withValues(alpha: 0.12), KartTokens.fillBlue, progress),
-                  borderRadius: BorderRadius.circular(_height / 2),
-                  border: Border.all(color: _themeBlue.withValues(alpha: 0.3)),
-                ),
-                child: Stack(
-                  alignment: Alignment.center,
-                  children: [
-                    Opacity(
-                      opacity: (1 - progress * 1.4).clamp(0.0, 1.0),
-                      child: Padding(
-                        padding: EdgeInsets.symmetric(
-                            horizontal: _thumbSize + _padding * 2),
-                        child: FittedBox(
-                          fit: BoxFit.scaleDown,
-                          // "Se connecter" plutôt que "Glisser pour
-                          // connecter" : plus court et plus lisible dans la
-                          // piste à 68% de largeur, ce qui permet aussi une
-                          // taille de texte plus grande sans être réduite
-                          // par le FittedBox.
-                          child: Text(
-                            'Se connecter',
-                            maxLines: 1,
-                            style: TextStyle(
-                              fontSize: KartType.sectionTitle,
-                              fontWeight: FontWeight.w600,
-                              color: KartTokens.textColor(context, _themeBlue),
-                            ),
-                          ),
-                        ),
-                      ),
-                    ),
-                    AnimatedPositioned(
-                      duration: locked
-                          ? const Duration(milliseconds: 200)
-                          : Duration.zero,
-                      curve: Curves.easeOut,
-                      left: _padding + (locked ? _maxDrag : _dragX),
-                      top: _padding,
-                      child: GestureDetector(
-                        onHorizontalDragUpdate: _onDragUpdate,
-                        onHorizontalDragEnd: _onDragEnd,
-                        child: Container(
-                          width: _thumbSize,
-                          height: _thumbSize,
-                          decoration: const BoxDecoration(
-                              color: KartTokens.fillBlue, shape: BoxShape.circle),
-                          child: widget.busy
-                              ? const Padding(
-                                  padding: EdgeInsets.all(10),
-                                  child: CircularProgressIndicator(
-                                      strokeWidth: 2, color: Colors.white),
-                                )
-                              : Icon(
-                                  _confirmed
-                                      ? Icons.check_rounded
-                                      : Icons.arrow_forward_rounded,
-                                  color: Colors.white,
-                                  size: 18,
-                                ),
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              );
-            },
-          ),
-        ),
-      ),
-    );
-  }
-}
-
 class _Badge extends StatelessWidget {
   final String label;
   final Color color;
+  final IconData? icon;
 
-  const _Badge({required this.label, required this.color});
+  const _Badge({required this.label, required this.color, this.icon});
 
   @override
   Widget build(BuildContext context) {
@@ -581,12 +397,23 @@ class _Badge extends StatelessWidget {
         color: color.withValues(alpha: 0.12),
         borderRadius: BorderRadius.circular(999),
       ),
-      child: Text(
-        label,
-        style: TextStyle(
-            fontSize: KartType.label,
-            fontWeight: FontWeight.w600,
-            color: KartTokens.textColor(context, color)),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          if (icon != null) ...[
+            Icon(icon, size: 14, color: KartTokens.textColor(context, color)),
+            const SizedBox(width: 4),
+          ],
+          Flexible(
+            child: Text(
+              label,
+              style: TextStyle(
+                  fontSize: KartType.label,
+                  fontWeight: FontWeight.w600,
+                  color: KartTokens.textColor(context, color)),
+            ),
+          ),
+        ],
       ),
     );
   }

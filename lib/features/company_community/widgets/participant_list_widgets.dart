@@ -240,7 +240,6 @@ class ParticipantDetailSheet extends StatelessWidget {
         userName: displayName,
         initialStatus: initial,
         initialRequestId: connectionRequestId,
-        compact: true,
       );
     }
     return Row(

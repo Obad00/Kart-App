@@ -14,6 +14,7 @@ import '../../../shared/widgets/glass_dialog.dart';
 import '../../../shared/widgets/glass_menu.dart';
 import '../../public_card/widgets/sparse_profile_view.dart' show RoundWhiteButton;
 import '../models/community.dart';
+import '../models/community_palette.dart';
 import '../models/explore_user.dart';
 import '../providers/connection_store.dart';
 import '../services/community_service.dart';
@@ -30,10 +31,14 @@ enum _Filter {
 }
 
 /// Page d'une communauté, ouverte depuis Explorer, y compris avant de
-/// l'avoir rejointe : bloc bleu nuit, puis feuille avec les membres.
+/// l'avoir rejointe : bloc à la couleur de la communauté, puis feuille avec les membres.
 class CommunityMembersPage extends StatefulWidget {
   final int communityId;
   final String communityName;
+
+  /// Couleur déjà connue d'Explorer : la bonne dès l'ouverture.
+  final Color? communityColor;
+  final CommunityLook look;
 
   /// Adhésion ou départ enregistré : la carte d'Explorer se met à jour.
   final ValueChanged<Community>? onMembershipChanged;
@@ -42,6 +47,8 @@ class CommunityMembersPage extends StatefulWidget {
     super.key,
     required this.communityId,
     required this.communityName,
+    this.communityColor,
+    this.look = CommunityLook.full,
     this.onMembershipChanged,
   });
 
@@ -156,6 +163,13 @@ class _CommunityMembersPageState extends State<CommunityMembersPage> {
     return _isDark ? tokens.pageBackground : tokens.sheetBackground;
   }
 
+  CommunityPalette get _palette => CommunityPalette.of(
+        _community?.color ?? widget.communityColor ?? KartTokens.night,
+        widget.look,
+        sheet: _sheet,
+        tokens: KartTokens.of(context),
+      );
+
   /// Rond blanc à icône bleu nuit, ou sombre à icône blanche.
   Widget _roundButton(Widget child) => RoundWhiteButton(
         color: _isDark ? KartTokens.of(context).pageBackground : Colors.white,
@@ -167,17 +181,18 @@ class _CommunityMembersPageState extends State<CommunityMembersPage> {
   Widget build(BuildContext context) {
     final tokens = KartTokens.of(context);
     final top = MediaQuery.paddingOf(context).top;
+    final palette = _palette;
     return AnnotatedRegion<SystemUiOverlayStyle>(
-      value: SystemUiOverlayStyle.light,
+      value: palette.lightStatusBar ? SystemUiOverlayStyle.light : SystemUiOverlayStyle.dark,
       child: Scaffold(
         backgroundColor: _sheet,
         body: Stack(
           children: [
-            // Rebond d'iOS en haut de page : le bleu continue au-dessus.
+            // Rebond d'iOS en haut de page : la couleur continue au-dessus.
             AnimatedBuilder(
               animation: _scroll,
               builder: (_, __) => Container(
-                color: KartTokens.night,
+                color: palette.background,
                 height: _scroll.hasClients ? math.max(0, -_scroll.offset) + 1 : 1,
               ),
             ),
@@ -185,7 +200,7 @@ class _CommunityMembersPageState extends State<CommunityMembersPage> {
               controller: _scroll,
               keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
               slivers: [
-                SliverToBoxAdapter(child: _top(top)),
+                SliverToBoxAdapter(child: _top(top, palette)),
                 ListenableBuilder(
                   listenable: ConnectionStore.instance,
                   builder: (context, _) => _content(tokens),
@@ -196,17 +211,17 @@ class _CommunityMembersPageState extends State<CommunityMembersPage> {
                 ),
               ],
             ),
-            _bar(top),
+            _bar(top, palette),
           ],
         ),
       ),
     );
   }
 
-  /// Bloc bleu nuit, puis le haut arrondi de la feuille par-dessus.
-  Widget _top(double topInset) {
+  /// Bloc de couleur, puis le haut arrondi de la feuille par-dessus.
+  Widget _top(double topInset, CommunityPalette palette) {
     return ColoredBox(
-      color: KartTokens.night,
+      color: palette.background,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -218,6 +233,7 @@ class _CommunityMembersPageState extends State<CommunityMembersPage> {
               members: _members,
               busy: _joining,
               onJoin: () => _setJoined(true),
+              palette: palette,
             ),
           ),
           Container(
@@ -316,8 +332,8 @@ class _CommunityMembersPageState extends State<CommunityMembersPage> {
       );
 
   /// Boutons toujours en place. Quand le grand nom est passé dessous, une
-  /// barre bleu nuit apparaît derrière eux avec le nom.
-  Widget _bar(double topInset) {
+  /// barre de la même couleur apparaît derrière eux avec le nom.
+  Widget _bar(double topInset, CommunityPalette palette) {
     return AnimatedBuilder(
       animation: _scroll,
       builder: (context, _) {
@@ -326,7 +342,7 @@ class _CommunityMembersPageState extends State<CommunityMembersPage> {
         return Container(
           height: topInset + _barHeight,
           padding: EdgeInsets.fromLTRB(16, topInset + 8, 16, 8),
-          color: collapsed ? KartTokens.night : null,
+          color: collapsed ? palette.background : null,
           child: Row(
             children: [
               _roundButton(
@@ -350,11 +366,11 @@ class _CommunityMembersPageState extends State<CommunityMembersPage> {
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         textAlign: TextAlign.center,
-                        style: const TextStyle(
+                        style: TextStyle(
                             fontFamily: KartType.titles,
                             fontSize: KartType.barTitle,
                             fontWeight: KartType.bold,
-                            color: Colors.white),
+                            color: palette.text),
                       ),
                     ),
                   ),

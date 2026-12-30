@@ -263,7 +263,6 @@ class ExploreProfileCard extends StatelessWidget {
                             userName: user.name,
                             initialStatus: user.connectionStatus,
                             initialRequestId: user.connectionRequestId,
-                            compact: true,
                           ),
                         ),
                       ],

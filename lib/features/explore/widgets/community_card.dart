@@ -40,6 +40,9 @@ class CommunityCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
     final isDark = Theme.of(context).brightness == Brightness.dark;
+    final shadow = Colors.black.withValues(alpha: isDark ? 0.12 : 0.05);
+    // L'ombre passe aussi sous le contenu : le vrai fond est un peu plus foncé.
+    final behind = Color.alphaBlend(shadow, colors.surface);
 
     return Material(
       color: colors.surface,
@@ -48,13 +51,13 @@ class CommunityCard extends StatelessWidget {
         borderRadius: BorderRadius.circular(20),
         onTap: onTap,
         child: Container(
-          padding: const EdgeInsets.only(top: 14, left: 14, right: 14),
+          padding: const EdgeInsets.all(14),
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(20),
             border: Border.all(color: colors.onSurface.withValues(alpha: 0.06)),
             boxShadow: [
               BoxShadow(
-                color: Colors.black.withValues(alpha: isDark ? 0.12 : 0.05),
+                color: shadow,
                 blurRadius: 10,
                 offset: const Offset(0, 3),
               ),
@@ -124,7 +127,7 @@ class CommunityCard extends StatelessWidget {
                         : community.color.withValues(alpha: Community.badgeAlpha),
                     foregroundColor: community.isJoined
                         ? colors.onSurface.withValues(alpha: 0.7)
-                        : community.readableOn(colors.surface),
+                        : community.readableOn(behind),
                     elevation: 0,
                     padding: const EdgeInsets.symmetric(vertical: 9),
                     shape: RoundedRectangleBorder(

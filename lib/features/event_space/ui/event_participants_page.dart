@@ -8,7 +8,8 @@ import '../../../core/theme/kart_tokens.dart';
 import '../../../shared/widgets/app_search_bar.dart';
 import '../../../shared/widgets/filter_pill_chip.dart';
 import '../../../shared/widgets/glass_app_bar.dart';
-import '../../../shared/widgets/glass_sheet.dart';
+import '../../../shared/widgets/social_row.dart';
+import '../../../shared/widgets/text_scale_clamp.dart';
 import '../../explore/models/explore_user.dart';
 import '../../explore/providers/connection_store.dart';
 import '../../explore/widgets/connect_action_button.dart';
@@ -128,105 +129,112 @@ class _EventParticipantsPageState extends State<EventParticipantsPage> {
 
   void _openPerson(SpacePerson person) {
     final tokens = KartTokens.of(context);
+    final links = socialLinks(person.fields);
     showModalBottomSheet(
       context: context,
-      backgroundColor: Colors.transparent,
+      backgroundColor: tokens.sheetBackground,
+      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(24))),
       isScrollControlled: true,
-      builder: (sheetContext) => GlassSheet(
-        child: SafeArea(
-          top: false,
-          child: SingleChildScrollView(
-            padding: const EdgeInsets.fromLTRB(20, 20, 20, 24),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Center(child: _Avatar(person: person, radius: 36)),
+      builder: (sheetContext) => SafeArea(
+        top: false,
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.fromLTRB(20, 20, 20, 24),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Center(child: _Avatar(person: person, radius: 36)),
+              const SizedBox(height: 12),
+              Text(person.name, textAlign: TextAlign.center, style: TextStyle(fontFamily: KartType.titles, fontSize: KartType.sectionTitle, fontWeight: FontWeight.w600, color: tokens.textPrimary)),
+              if (person.subtitle.isNotEmpty)
+                Text(person.subtitle, textAlign: TextAlign.center, style: TextStyle(color: tokens.textSecondary)),
+              if (person.category != null)
+                Text(person.category!, textAlign: TextAlign.center, style: TextStyle(color: tokens.textSecondary, fontSize: KartType.label)),
+              if (_last?.teamView == true && person.networkingVisible != null) ...[
+                const SizedBox(height: 6),
+                Text(
+                  [person.networkingVisible! ? 'Visible pour le networking' : 'Non visible des autres participants', if (person.entrySourceLabel != null) person.entrySourceLabel!].join(' · '),
+                  textAlign: TextAlign.center,
+                  style: TextStyle(color: tokens.textSecondary, fontSize: KartType.label),
+                ),
+              ],
+              const SizedBox(height: 12),
+              if (links.isNotEmpty) ...[
+                SocialRow(links: links, alignment: Alignment.center),
                 const SizedBox(height: 12),
-                Text(person.name, textAlign: TextAlign.center, style: TextStyle(fontFamily: KartType.titles, fontSize: KartType.sectionTitle, fontWeight: FontWeight.w600, color: tokens.textPrimary)),
-                if (person.subtitle.isNotEmpty)
-                  Text(person.subtitle, textAlign: TextAlign.center, style: TextStyle(color: tokens.textSecondary)),
-                if (person.category != null)
-                  Text(person.category!, textAlign: TextAlign.center, style: TextStyle(color: tokens.textSecondary, fontSize: KartType.label)),
-                if (_last?.teamView == true && person.networkingVisible != null) ...[
-                  const SizedBox(height: 6),
-                  Text(
-                    [person.networkingVisible! ? 'Visible pour le networking' : 'Non visible des autres participants', if (person.entrySourceLabel != null) person.entrySourceLabel!].join(' · '),
-                    textAlign: TextAlign.center,
-                    style: TextStyle(color: tokens.textSecondary, fontSize: KartType.label),
+              ],
+              // Coordonnées : l'API ne les donne qu'à l'équipe qui organise.
+              for (final key in const ['phone', 'email'])
+                if (person.fields[key] case final value?)
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: 8),
+                    child: SelectableText(value, textAlign: TextAlign.center, style: TextStyle(fontSize: KartType.body, color: tokens.textPrimary)),
                   ),
-                ],
-                const SizedBox(height: 12),
-                for (final entry in person.fields.entries)
-                  ListTile(
-                    dense: true,
-                    contentPadding: EdgeInsets.zero,
-                    leading: Icon(_fieldIcon(entry.key), color: tokens.textSecondary),
-                    title: SelectableText(entry.value, style: TextStyle(color: tokens.textPrimary)),
-                  ),
-                const SizedBox(height: 12),
-                ConnectActionButton(
+              const SizedBox(height: 4),
+              SizedBox(
+                height: TextScaleClamp.grow(context, 48),
+                child: ConnectActionButton(
                   userId: person.id,
                   userName: person.name,
                   initialStatus: person.connectionStatus,
                   initialRequestId: person.connectionRequestId,
-                  compact: true,
+                  fullWidth: true,
                 ),
-                if (person.cardSlug != null) ...[
-                  const SizedBox(height: 8),
-                  OutlinedButton(
-                    onPressed: () {
-                      Navigator.of(sheetContext).pop();
-                      Navigator.of(context).push(MaterialPageRoute(
-                        builder: (_) => PublicCardPage(
-                          slug: person.cardSlug!,
-                          initialConnectionStatus: person.connectionStatus,
-                          initialConnectionRequestId: person.connectionRequestId,
-                        ),
-                      ));
-                    },
-                    child: const Text('Voir la carte'),
-                  ),
-                ],
+              ),
+              if (person.cardSlug != null) ...[
                 const SizedBox(height: 8),
-                Row(
-                  children: [
-                    Expanded(
-                      child: TextButton(
-                        onPressed: () {
-                          Navigator.of(sheetContext).pop();
-                          showReportSheet(context, targetType: 'user', targetId: person.id, targetName: person.name);
-                        },
-                        child: const Text('Signaler'),
+                OutlinedButton(
+                  style: OutlinedButton.styleFrom(
+                    foregroundColor: tokens.textPrimary,
+                    minimumSize: Size.fromHeight(TextScaleClamp.grow(context, 48)),
+                    side: BorderSide(color: tokens.textPrimary.withValues(alpha: 0.2)),
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+                  ),
+                  onPressed: () {
+                    Navigator.of(sheetContext).pop();
+                    Navigator.of(context).push(MaterialPageRoute(
+                      builder: (_) => PublicCardPage(
+                        slug: person.cardSlug!,
+                        initialConnectionStatus: person.connectionStatus,
+                        initialConnectionRequestId: person.connectionRequestId,
                       ),
-                    ),
-                    Expanded(
-                      child: TextButton(
-                        style: TextButton.styleFrom(foregroundColor: tokens.negative),
-                        onPressed: () async {
-                          Navigator.of(sheetContext).pop();
-                          final blocked = await confirmAndBlock(context, userId: person.id, name: person.name);
-                          if (blocked && mounted) setState(() => _people.removeWhere((p) => p.id == person.id));
-                        },
-                        child: const Text('Bloquer'),
-                      ),
-                    ),
-                  ],
+                    ));
+                  },
+                  child: const Text('Voir la carte'),
                 ),
               ],
-            ),
+              const SizedBox(height: 8),
+              Row(
+                children: [
+                  Expanded(
+                    child: TextButton(
+                      style: TextButton.styleFrom(foregroundColor: tokens.textPrimary),
+                      onPressed: () {
+                        Navigator.of(sheetContext).pop();
+                        showReportSheet(context, targetType: 'user', targetId: person.id, targetName: person.name);
+                      },
+                      child: const Text('Signaler'),
+                    ),
+                  ),
+                  Expanded(
+                    child: TextButton(
+                      style: TextButton.styleFrom(foregroundColor: tokens.negative),
+                      onPressed: () async {
+                        Navigator.of(sheetContext).pop();
+                        final blocked = await confirmAndBlock(context, userId: person.id, name: person.name);
+                        if (blocked && mounted) setState(() => _people.removeWhere((p) => p.id == person.id));
+                      },
+                      child: const Text('Bloquer'),
+                    ),
+                  ),
+                ],
+              ),
+            ],
           ),
         ),
       ),
     );
   }
-
-  IconData _fieldIcon(String key) => switch (key) {
-        'phone' => Icons.phone_outlined,
-        'email' => Icons.mail_outline,
-        'website' => Icons.language_rounded,
-        _ => Icons.link_rounded,
-      };
 
   @override
   Widget build(BuildContext context) {

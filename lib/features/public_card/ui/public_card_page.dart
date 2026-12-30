@@ -14,18 +14,20 @@ import '../../../shared/widgets/avatar_initials.dart';
 import '../../../shared/widgets/card_header_image.dart';
 import '../../../shared/utils/company_color_helper.dart'
     show readableForegroundOn;
-import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:provider/provider.dart';
 import '../../../core/network/api_client.dart';
 import '../../../core/network/api_endpoints.dart';
 import '../../../core/network/api_error.dart';
 import '../../../core/theme/kart_tokens.dart';
 import '../data/public_card_service.dart';
+import '../models/profile_content.dart';
 import '../../../shared/services/card_service.dart';
 import '../widgets/lead_capture_sheet.dart';
 import '../widgets/sparse_profile_view.dart';
 import '../../../shared/widgets/photo_viewer.dart';
 import '../../../shared/widgets/skill_chip.dart';
+import '../../../shared/widgets/social_row.dart';
+import '../../../shared/widgets/text_scale_clamp.dart';
 import '../../../shared/utils/initials.dart';
 import '../../../shared/widgets/bottom_nav_metrics.dart';
 import '../../contacts/providers/contacts_provider.dart';
@@ -72,8 +74,6 @@ class PublicCardPage extends StatefulWidget {
   /// exactement comme partout ailleurs dans l'app (Explorer, "voir tout"...).
   final String? organizerContactEmail;
   final String? organizerContactPhone;
-
-  /// Disposition d'un profil presque vide (deux à l'essai).
 
   const PublicCardPage({
     super.key,
@@ -382,18 +382,6 @@ class _PublicCardPageState extends State<PublicCardPage>
     }
   }
 
-  Future<void> _openUrl(String url) async {
-    if (url.isEmpty) return;
-    try {
-      final uri = Uri.parse(url);
-      if (await canLaunchUrl(uri)) {
-        await launchUrl(uri);
-      }
-    } catch (_) {
-      // Ignorer les erreurs de lancement URL.
-    }
-  }
-
   Future<void> _openEmail(String email) async {
     if (email.isEmpty) return;
     final uri = Uri(scheme: 'mailto', path: email);
@@ -428,12 +416,8 @@ class _PublicCardPageState extends State<PublicCardPage>
     // réseaux sociaux/téléphone — 'location' n'y a jamais existé).
     final location = card?['city']?.toString() ?? '';
     final firstName = _getFirstName();
-    final skills = _skillsList();
-    final experiences = _getExperiences();
-    final educations = _getEducations();
-    final interests = _getInterests();
-    final bio = card?['bio']?.toString().trim() ?? '';
-    final socialProfiles = _socialProfiles();
+    final content = ProfileContent.fromCard(card);
+    final networks = [...content.networks, ..._whatsApp(phone)];
     // Le backend renvoie 'avatar' (chemin relatif, ex. "avatars/foo.jpg"),
     // pas 'avatar_url' — il faut le préfixer avec le domaine de stockage,
     // sauf s'il s'agit déjà d'une URL complète (ex. photo Google OAuth).
@@ -495,20 +479,13 @@ class _PublicCardPageState extends State<PublicCardPage>
       phone: phone,
       location: location,
     );
-    final catalogSection = _buildCatalogSection(colors);
+    final catalogSection = _buildCatalogSection(colors, content.products);
 
-    // Rien d'autre que l'identité à montrer : page courte.
-    // WhatsApp ne compte pas, il vient du téléphone et non d'un réseau.
-    final sparse = !_isOwner &&
-        bio.isEmpty &&
-        experiences.isEmpty &&
-        educations.isEmpty &&
-        skills.isEmpty &&
-        interests.isEmpty &&
-        catalogSection == null &&
-        socialProfiles.every((p) => p['label'] == 'WhatsApp');
-    if (sparse) {
-      return _buildSparseProfile(
+    // Sa propre carte garde la page complète, avec les invitations à remplir.
+    if (!_isOwner && content.usesLargePhoto) {
+      return _buildLargePhotoProfile(
+        content: content,
+        networks: networks,
         fullName: fullName,
         jobTitle: jobTitle,
         company: company,
@@ -593,19 +570,16 @@ class _PublicCardPageState extends State<PublicCardPage>
                           fullName: fullName,
                           jobTitle: jobTitle,
                           company: company,
-                          bio: bio,
+                          bio: content.bio,
+                          networks: networks,
                           avatarUrl: portraitUrl,
-                          experiences: experiences,
+                          experiences: content.experiences,
                           connectionsCount:
                               card?['connections_count'] as int? ?? 0,
                           email: email,
                           firstName: firstName,
                         ),
                         const SizedBox(height: 16),
-                        if (socialProfiles.isNotEmpty) ...[
-                          _buildSocialNetworks(colors, socialProfiles),
-                          const SizedBox(height: 16),
-                        ],
                         if (infoSection != null) ...[
                           infoSection,
                           const SizedBox(height: 16),
@@ -614,20 +588,20 @@ class _PublicCardPageState extends State<PublicCardPage>
                           catalogSection,
                           const SizedBox(height: 16),
                         ],
-                        if (experiences.isNotEmpty || _isOwner) ...[
-                          _buildExperiencesSection(colors, experiences),
+                        if (content.experiences.isNotEmpty || _isOwner) ...[
+                          _buildExperiencesSection(colors, content.experiences),
                           const SizedBox(height: 8),
                         ],
-                        if (educations.isNotEmpty || _isOwner) ...[
-                          _buildEducationsSection(colors, educations),
+                        if (content.educations.isNotEmpty || _isOwner) ...[
+                          _buildEducationsSection(colors, content.educations),
                           const SizedBox(height: 8),
                         ],
-                        if (skills.isNotEmpty || _isOwner) ...[
-                          _buildSkillsSection(colors, skills),
+                        if (content.skills.isNotEmpty || _isOwner) ...[
+                          _buildSkillsSection(colors, content.skills),
                           const SizedBox(height: 8),
                         ],
-                        if (interests.isNotEmpty || _isOwner) ...[
-                          _buildInterestsSection(colors, interests),
+                        if (content.interests.isNotEmpty || _isOwner) ...[
+                          _buildInterestsSection(colors, content.interests),
                           const SizedBox(height: 8),
                         ],
                         const SizedBox(
@@ -644,8 +618,10 @@ class _PublicCardPageState extends State<PublicCardPage>
     );
   }
 
-  /// Profil d'une autre personne sans rien d'autre que son identité.
-  Widget _buildSparseProfile({
+  /// Profil d'une autre personne avec peu de rubriques.
+  Widget _buildLargePhotoProfile({
+    required ProfileContent content,
+    required List<SocialLink> networks,
     required String fullName,
     required String jobTitle,
     required String company,
@@ -658,6 +634,8 @@ class _PublicCardPageState extends State<PublicCardPage>
     final ownerId = _ownerId;
     final connected = _isConnected;
     final name = fullName.isEmpty ? 'Utilisateur' : fullName;
+    final colors = Theme.of(context).colorScheme;
+    final catalog = _buildCatalogSection(colors, content.products);
 
     return Scaffold(
       body: GestureDetector(
@@ -674,6 +652,8 @@ class _PublicCardPageState extends State<PublicCardPage>
             name: name,
             jobTitle: jobTitle,
             company: company,
+            networks: networks,
+            bio: content.bio,
             city: city,
             connections: int.tryParse('${card?['connections_count']}') ?? 0,
             menu: ownerId == null || viewerId == null ? null : _buildSafetyMenu(fullName, icon: const Icon(Icons.more_horiz_rounded)),
@@ -702,7 +682,14 @@ class _PublicCardPageState extends State<PublicCardPage>
                   style: TextButton.styleFrom(foregroundColor: KartTokens.of(context).textPrimary),
                 ),
               if (widget.organizerContactEmail != null || widget.organizerContactPhone != null)
-                _buildOrganizerContactBlock(Theme.of(context).colorScheme),
+                _buildOrganizerContactBlock(colors),
+            ],
+            sections: [
+              if (catalog != null) catalog,
+              if (content.experiences.isNotEmpty) _buildExperiencesSection(colors, content.experiences),
+              if (content.educations.isNotEmpty) _buildEducationsSection(colors, content.educations),
+              if (content.skills.isNotEmpty) _buildSkillsSection(colors, content.skills),
+              if (content.interests.isNotEmpty) _buildInterestsSection(colors, content.interests),
             ],
           ),
         ),
@@ -766,6 +753,7 @@ class _PublicCardPageState extends State<PublicCardPage>
     required String jobTitle,
     required String company,
     required String bio,
+    required List<SocialLink> networks,
     required String avatarUrl,
     required List<dynamic> experiences,
     required int connectionsCount,
@@ -859,23 +847,27 @@ class _PublicCardPageState extends State<PublicCardPage>
                         overflow: TextOverflow.ellipsis,
                       ),
                     ],
-                    if (bio.isNotEmpty) ...[
-                      const SizedBox(height: 10),
-                      ExpandableText(
-                        bio,
-                        maxLines: 3,
-                        style: TextStyle(
-                          fontSize: KartType.body,
-                          height: 1.5,
-                          color: colors.onSurface.withValues(alpha: 0.75),
-                        ),
-                      ),
-                    ],
                   ],
                 ),
               ),
             ],
           ),
+          if (networks.isNotEmpty) ...[
+            const SizedBox(height: 14),
+            SocialRow(links: networks),
+          ],
+          if (bio.isNotEmpty) ...[
+            const SizedBox(height: 14),
+            ExpandableText(
+              bio,
+              maxLines: 3,
+              style: TextStyle(
+                fontSize: KartType.body,
+                height: 1.5,
+                color: colors.onSurface.withValues(alpha: 0.75),
+              ),
+            ),
+          ],
           ..._buildStats(colors, experienceYears, connectionsCount),
           if (widget.organizerContactEmail != null ||
               widget.organizerContactPhone != null) ...[
@@ -1177,7 +1169,7 @@ class _PublicCardPageState extends State<PublicCardPage>
     );
   }
 
-  /// Bouton "Se connecter" — même widget que dans la liste Explorer,
+  /// Bouton "Se connecter" — le même que sur le profil à grande photo,
   /// affiché à la place de Contacter/Partager tant que ce profil n'est pas
   /// encore un contact établi (mise en relation avec consentement mutuel).
   Widget _buildConnectSection(String fullName) {
@@ -1189,12 +1181,14 @@ class _PublicCardPageState extends State<PublicCardPage>
     final id = int.tryParse(targetUserId.toString());
     if (id == null || id == currentUserId) return const SizedBox.shrink();
 
-    return Center(
+    return SizedBox(
+      height: TextScaleClamp.grow(context, 52),
       child: ConnectActionButton(
         userId: id,
         userName: fullName.isNotEmpty ? fullName : 'ce profil',
         initialStatus: _link.status,
         initialRequestId: _link.requestId,
+        fullWidth: true,
       ),
     );
   }
@@ -1217,72 +1211,6 @@ class _PublicCardPageState extends State<PublicCardPage>
       }
     }
     return 'Highlight';
-  }
-
-  // Contrairement à la version "checklist" de ProfilePage (LinkedIn/
-  // Instagram/... rempli ou non, cf. CompletionSections), ce profil n'est
-  // pas le sien : le contenu utile ici est une liste de liens cliquables,
-  // pas un statut de complétion — seul le chrome de carte (icône + titre)
-  // reprend celui de Profil.
-  Widget _buildSocialNetworks(
-      ColorScheme colors, List<Map<String, dynamic>> socialProfiles) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    final titleColor = isDark ? Colors.white : const Color(0xFF111827);
-    final borderColor =
-        isDark ? const Color(0xFF334155) : const Color(0xFFE5E7EB);
-
-    return _buildSection(
-      colors: colors,
-      icon: Icons.share_outlined,
-      title: 'Réseaux sociaux',
-      children: [
-        Padding(
-          padding: const EdgeInsets.fromLTRB(0, 0, 0, 16),
-          // Icône/texte réduits + espacements resserrés : au format
-          // d'avant, seuls 2 réseaux tenaient sur la première ligne avant
-          // de passer à la ligne — 3 tiennent maintenant confortablement.
-          child: Wrap(
-            spacing: 8,
-            runSpacing: 8,
-            children: socialProfiles.map((profile) {
-              return OutlinedButton.icon(
-                onPressed: () => _openUrl(profile['value'] as String),
-                icon: profile['icon'] is IconData
-                    ? Icon(
-                        profile['icon'] as IconData,
-                        color: profile['iconColor'] as Color,
-                        size: 14,
-                      )
-                    : FaIcon(
-                        profile['icon'],
-                        color: profile['iconColor'] as Color,
-                        size: 14,
-                      ),
-                label: Text(
-                  profile['label'] as String,
-                  style: TextStyle(
-                    fontSize: KartType.label,
-                    fontWeight: FontWeight.w600,
-                    color: titleColor,
-                  ),
-                ),
-                style: OutlinedButton.styleFrom(
-                  foregroundColor: titleColor,
-                  side: BorderSide(color: borderColor),
-                  padding:
-                      const EdgeInsets.symmetric(vertical: 9, horizontal: 10),
-                  minimumSize: Size.zero,
-                  tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                ),
-              );
-            }).toList(),
-          ),
-        ),
-      ],
-    );
   }
 
   /// Ouvre un sélecteur permettant de déplacer ce contact vers un highlight
@@ -1460,10 +1388,8 @@ class _PublicCardPageState extends State<PublicCardPage>
     );
   }
 
-  Widget? _buildCatalogSection(ColorScheme colors) {
-    final rawProducts = card?['catalog_preview'];
-    if (rawProducts is! List || rawProducts.isEmpty) return null;
-    final products = rawProducts.whereType<Map>().toList();
+  Widget? _buildCatalogSection(ColorScheme colors, List<Map<dynamic, dynamic>> products) {
+    if (products.isEmpty) return null;
 
     return _buildSection(
       colors: colors,
@@ -1543,9 +1469,9 @@ class _PublicCardPageState extends State<PublicCardPage>
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
                                 style: TextStyle(
-                                  color: isAvailable
+                                  color: KartTokens.textColor(context, isAvailable
                                       ? colors.primary
-                                      : colors.error,
+                                      : colors.error),
                                   fontWeight: FontWeight.w600,
                                   fontSize: KartType.smallest,
                                 ),
@@ -1575,6 +1501,8 @@ class _PublicCardPageState extends State<PublicCardPage>
               );
             }
           },
+          style: OutlinedButton.styleFrom(
+              foregroundColor: KartTokens.textColor(context, colors.primary)),
           icon: const Icon(Icons.open_in_new, size: 16),
           label: const Text('Voir le catalogue complet'),
         ),
@@ -2131,117 +2059,12 @@ class _PublicCardPageState extends State<PublicCardPage>
   // lit que 'fields' — LinkedIn/téléphone/etc.) : lire par erreur via
   // _getFieldValue('skills') renvoyait toujours une liste vide, même pour
   // un profil avec de vraies compétences.
-  List<String> _skillsList() {
-    final raw = card?['skills'];
-    if (raw is! List) return [];
-    return raw.map((e) => e.toString()).where((e) => e.isNotEmpty).toList();
-  }
-
-  List<Map<String, dynamic>> _socialProfiles() {
-    final profiles = <Map<String, dynamic>>[];
-
-    if (_getFieldValue('linkedin').isNotEmpty) {
-      profiles.add({
-        'label': 'LinkedIn',
-        'icon': FontAwesomeIcons.linkedin,
-        'value': _getFieldValue('linkedin'),
-        'bgColor': const Color(0xFFE8F0FE),
-        'iconColor': const Color(0xFF0A66C2),
-      });
-    }
-    if (_getFieldValue('x').isNotEmpty) {
-      profiles.add({
-        'label': 'X',
-        'icon': FontAwesomeIcons.xTwitter,
-        'value': _getFieldValue('x'),
-        'bgColor': const Color(0xFFF3F4F6),
-        'iconColor': const Color(0xFF000000),
-      });
-    }
-    if (_getFieldValue('instagram').isNotEmpty) {
-      profiles.add({
-        'label': 'Instagram',
-        'icon': FontAwesomeIcons.instagram,
-        'value': _getFieldValue('instagram'),
-        'bgColor': const Color(0xFFFCE7F3),
-        'iconColor': const Color(0xFFE4405F),
-      });
-    }
-    if (_getFieldValue('tiktok').isNotEmpty) {
-      profiles.add({
-        'label': 'TikTok',
-        'icon': FontAwesomeIcons.tiktok,
-        'value': _getFieldValue('tiktok'),
-        'bgColor': const Color(0xFFFFE4EA),
-        // Rose TikTok : le logo noir disparaît sur le thème sombre.
-        'iconColor': const Color(0xFFFE2C55),
-      });
-    }
-    if (_getFieldValue('facebook').isNotEmpty) {
-      profiles.add({
-        'label': 'Facebook',
-        'icon': FontAwesomeIcons.facebook,
-        'value': _getFieldValue('facebook'),
-        'bgColor': const Color(0xFFEAF2FF),
-        'iconColor': const Color(0xFF1877F2),
-      });
-    }
-    if (_getFieldValue('github').isNotEmpty) {
-      profiles.add({
-        'label': 'GitHub',
-        'icon': FontAwesomeIcons.github,
-        'value': _getFieldValue('github'),
-        'bgColor': const Color(0xFFF3F4F6),
-        'iconColor': const Color(0xFF111827),
-      });
-    }
-    if (_getFieldValue('website').isNotEmpty) {
-      profiles.add({
-        'label': 'Site web',
-        'icon': FontAwesomeIcons.globe,
-        'value': _getFieldValue('website'),
-        'bgColor': const Color(0xFFEFF6FF),
-        'iconColor': _accentColor,
-      });
-    }
-
-    final phone = _getFieldValue('phone');
-    final ownerName = card?['fullname']?.toString() ?? '';
-
-    // Même principe que l'email/téléphone affichés dans l'en-tête : pas de
-    // WhatsApp (dérivé du numéro) tant que ce profil n'est pas un contact
-    // établi.
-    if (phone.isNotEmpty && _isConnected) {
-      final formattedPhone = phone.replaceAll(RegExp(r'\D'), '');
-
-      profiles.add({
-        'label': 'WhatsApp',
-        'icon': FontAwesomeIcons.whatsapp,
-        'value': 'https://wa.me/$formattedPhone?text=Bonjour%20$ownerName',
-        'bgColor': const Color(0xFFE7FCEB),
-        'iconColor': const Color(0xFF25D366),
-      });
-    }
-
-    return profiles;
-  }
-
-  List<dynamic> _getExperiences() {
-    final experiences = card?['experiences'];
-    if (experiences is List) return experiences;
-    return [];
-  }
-
-  List<dynamic> _getEducations() {
-    final educations = card?['educations'];
-    if (educations is List) return educations;
-    return [];
-  }
-
-  List<String> _getInterests() {
-    final interests = card?['interests'];
-    if (interests is List) return interests.map((e) => e.toString()).toList();
-    return [];
+  /// Dérivé du téléphone : seulement pour un contact établi, comme lui.
+  List<SocialLink> _whatsApp(String phone) {
+    final digits = phone.replaceAll(RegExp(r'\D'), '');
+    if (digits.isEmpty || !_isConnected) return const [];
+    final text = Uri.encodeComponent('Bonjour ${card?['fullname'] ?? ''}'.trim());
+    return [(network: SocialNetwork.whatsapp, uri: Uri.parse('https://wa.me/$digits?text=$text'))];
   }
 }
 

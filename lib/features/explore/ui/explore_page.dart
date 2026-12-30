@@ -1293,7 +1293,7 @@ class _CommunitiesSection extends StatelessWidget {
             const SizedBox.shrink()
           else
             SizedBox(
-              height: TextScaleClamp.grow(context, 196),
+              height: TextScaleClamp.grow(context, 210),
               child: ListView.separated(
                 padding: const EdgeInsets.symmetric(horizontal: 16),
                 scrollDirection: Axis.horizontal,
@@ -1312,6 +1312,7 @@ class _CommunitiesSection extends StatelessWidget {
                           builder: (_) => CommunityMembersPage(
                             communityId: community.id,
                             communityName: community.name,
+                            communityColor: community.color,
                             onMembershipChanged: onMembershipChanged,
                           ),
                         ),

@@ -353,7 +353,7 @@ class SpacePerson {
     this.entrySourceLabel,
   });
 
-  static const cardFields = ['phone', 'email', 'linkedin', 'instagram', 'tiktok', 'github', 'facebook', 'website'];
+  static const cardFields = ['phone', 'email', 'linkedin', 'x', 'instagram', 'tiktok', 'facebook', 'youtube', 'github', 'website'];
 
   factory SpacePerson.fromJson(Map<String, dynamic> json) {
     final fields = <String, String>{};

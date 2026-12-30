@@ -1,14 +1,15 @@
 import 'package:flutter/material.dart';
 
-import '../../../core/theme/kart_tokens.dart';
 import '../../../core/theme/kart_type.dart';
 import '../../../shared/utils/filled_text.dart';
 import '../../../shared/widgets/fit_words_text.dart';
 import '../models/community.dart';
+import '../models/community_palette.dart';
 import '../models/explore_user.dart';
 import 'community_member_views.dart';
 
-/// Haut de la page d'une communauté : bleu nuit uni, nom, description,
+/// Haut de la page d'une communauté : couleur de la
+/// communauté, nom, description,
 /// membres et adhésion. Les boutons ronds sont posés par la page, pour
 /// rester en place au défilement.
 class CommunityHeader extends StatelessWidget {
@@ -19,6 +20,7 @@ class CommunityHeader extends StatelessWidget {
   final List<ExploreUser> members;
   final bool busy;
   final VoidCallback onJoin;
+  final CommunityPalette palette;
 
   const CommunityHeader({
     super.key,
@@ -27,9 +29,8 @@ class CommunityHeader extends StatelessWidget {
     required this.members,
     required this.busy,
     required this.onJoin,
+    required this.palette,
   });
-
-  static const _muted = Color(0xFFB9C6D0);
 
   @override
   Widget build(BuildContext context) {
@@ -44,12 +45,12 @@ class CommunityHeader extends StatelessWidget {
             name,
             maxLines: 3,
             shrinkToMaxLines: true,
-            style: const TextStyle(
+            style: TextStyle(
                 fontFamily: KartType.titles,
                 fontSize: KartType.tabTitle,
                 fontWeight: KartType.bold,
                 height: 1.2,
-                color: Colors.white),
+                color: palette.text),
           ),
         ),
         if (description != null) ...[
@@ -57,7 +58,7 @@ class CommunityHeader extends StatelessWidget {
           Text(description,
               maxLines: 2,
               overflow: TextOverflow.ellipsis,
-              style: const TextStyle(fontSize: KartType.body, height: 1.4, color: _muted)),
+              style: TextStyle(fontSize: KartType.body, height: 1.4, color: palette.muted)),
         ],
         if (community != null) ...[
           const SizedBox(height: 18),
@@ -97,7 +98,7 @@ class CommunityHeader extends StatelessWidget {
                       width: size,
                       height: size,
                       padding: const EdgeInsets.all(2),
-                      decoration: const BoxDecoration(color: KartTokens.night, shape: BoxShape.circle),
+                      decoration: BoxDecoration(color: palette.background, shape: BoxShape.circle),
                       child: ClipOval(
                         child: MemberPhoto(
                             avatar: member.avatar,
@@ -114,7 +115,7 @@ class CommunityHeader extends StatelessWidget {
         ],
         Flexible(
           child: Text('$count ${count > 1 ? 'membres' : 'membre'}${community.isJoined && count > 1 ? ', dont vous' : ''}',
-            style: const TextStyle(fontSize: KartType.body, fontWeight: KartType.bold, color: Colors.white)),
+            style: TextStyle(fontSize: KartType.body, fontWeight: KartType.bold, color: palette.text)),
         ),
       ],
     );
@@ -122,30 +123,30 @@ class CommunityHeader extends StatelessWidget {
 
   Widget _membership(Community community) {
     if (community.isJoined) {
-      return const Row(
+      return Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(Icons.check_rounded, size: 16, color: _muted),
-          SizedBox(width: 5),
-          Text('Membre', style: TextStyle(fontSize: KartType.secondary, color: _muted)),
+          Icon(Icons.check_rounded, size: 16, color: palette.muted),
+          const SizedBox(width: 5),
+          Text('Membre', style: TextStyle(fontSize: KartType.secondary, color: palette.muted)),
         ],
       );
     }
     return FilledButton(
       onPressed: busy ? null : onJoin,
       style: FilledButton.styleFrom(
-        backgroundColor: Colors.white,
-        foregroundColor: KartTokens.night,
-        disabledBackgroundColor: Colors.white,
-        disabledForegroundColor: KartTokens.night,
+        backgroundColor: palette.button,
+        foregroundColor: palette.onButton,
+        disabledBackgroundColor: palette.button,
+        disabledForegroundColor: palette.onButton,
         elevation: 0,
         minimumSize: const Size(0, 44),
         padding: const EdgeInsets.symmetric(horizontal: 24),
         shape: const StadiumBorder(),
       ),
       child: busy
-          ? const SizedBox.square(
-              dimension: 16, child: CircularProgressIndicator(strokeWidth: 2, color: KartTokens.night))
+          ? SizedBox.square(
+              dimension: 16, child: CircularProgressIndicator(strokeWidth: 2, color: palette.onButton))
           : const Text('Rejoindre', style: TextStyle(fontSize: KartType.body, fontWeight: KartType.bold)),
     );
   }

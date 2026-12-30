@@ -1,17 +1,22 @@
 import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 
 import '../../../core/theme/kart_tokens.dart';
 import '../../../core/theme/kart_type.dart';
+import '../../../shared/widgets/expandable_text.dart';
+import '../../../shared/widgets/social_row.dart';
 import '../../../shared/widgets/text_scale_clamp.dart';
 
-/// Profil d'une autre personne qui n'a ni bio, ni parcours, ni compétences,
-/// ni réseaux. Aplats seulement : pas de dégradé, de flou ni de halo.
+/// Profil d'une autre personne qui a peu de rubriques (voir
+/// [ProfileContent.usesLargePhoto]). Aplats seulement : pas de dégradé, de
+/// flou ni de halo.
 ///
 /// La feuille a la hauteur de son contenu et reste en bas, collée au bouton ;
 /// la photo (ou le bleu nuit) prend tout le reste, au moins 40 % de l'écran.
+/// Si le contenu est long, l'ensemble défile et le bouton reste en place.
 /// Le bouton garde sa hauteur dans tous les états.
 class SparseProfileView extends StatefulWidget {
   static const connectHint = 'Connectez-vous pour échanger vos coordonnées.';
@@ -28,6 +33,8 @@ class SparseProfileView extends StatefulWidget {
   final String name;
   final String jobTitle;
   final String company;
+  final List<SocialLink> networks;
+  final String bio;
   final String city;
   final int connections;
 
@@ -40,6 +47,9 @@ class SparseProfileView extends StatefulWidget {
   final List<({IconData icon, String value, VoidCallback onTap})> contactLines;
   final List<Widget> extra;
 
+  /// Rubriques remplies (parcours, compétences…), après l'identité.
+  final List<Widget> sections;
+
   const SparseProfileView({
     super.key,
     required this.initials,
@@ -48,6 +58,8 @@ class SparseProfileView extends StatefulWidget {
     this.onPhotoTap,
     this.jobTitle = '',
     this.company = '',
+    this.networks = const [],
+    this.bio = '',
     this.city = '',
     this.connections = 0,
     this.menu,
@@ -55,6 +67,7 @@ class SparseProfileView extends StatefulWidget {
     this.showHint = false,
     this.contactLines = const [],
     this.extra = const [],
+    this.sections = const [],
   });
 
   @override
@@ -70,64 +83,69 @@ class _SparseProfileViewState extends State<SparseProfileView> {
   static Color _blockColor(BuildContext context) =>
       Theme.of(context).brightness == Brightness.dark ? const Color(0xFF2A2A2A) : const Color(0xFFF1F3F5);
 
+  final _sheetKey = GlobalKey();
+
+  /// La feuille a atteint les boutons du haut : barre unie avec le nom.
+  bool _collapsed = false;
+
+  static const _barHeight = 60.0;
+
+  /// Il reste du contenu sous le bouton : un filet les sépare.
+  bool _more = false;
+
+  /// La position de la feuille vient de la mise en page, pas de l'écran : au
+  /// moment du message, le défilement n'est pas encore dessiné.
+  bool _onMetrics(ScrollMetrics metrics) {
+    final slot = _sheetKey.currentContext?.findRenderObject()?.parentData;
+    if (metrics.axis != Axis.vertical || slot is! _SlotData) return false;
+    final collapsed = slot.offset.dy - metrics.pixels < MediaQuery.paddingOf(context).top + _barHeight;
+    final more = metrics.extentAfter > 1;
+    if (collapsed != _collapsed || more != _more) {
+      setState(() {
+        _collapsed = collapsed;
+        _more = more;
+      });
+    }
+    return false;
+  }
+
   @override
   Widget build(BuildContext context) {
-    final tokens = KartTokens.of(context);
-    final surface = tokens.sheetBackground;
+    final surface = KartTokens.of(context).sheetBackground;
     final statusBar = MediaQuery.paddingOf(context).top;
+    final lightBehindStatusBar = _collapsed ? Theme.of(context).brightness == Brightness.light : _top == PhotoTop.light;
     return AnnotatedRegion<SystemUiOverlayStyle>(
-      value: _top == PhotoTop.light ? SystemUiOverlayStyle.dark : SystemUiOverlayStyle.light,
+      value: lightBehindStatusBar ? SystemUiOverlayStyle.dark : SystemUiOverlayStyle.light,
       child: ColoredBox(
         color: surface,
         child: Column(
           children: [
             Expanded(
-              child: CustomScrollView(
-                physics: const ClampingScrollPhysics(),
-                slivers: [
-                  SliverFillRemaining(
-                    hasScrollBody: false,
-                    child: Stack(
-                      children: [
-                        Column(
-                          crossAxisAlignment: CrossAxisAlignment.stretch,
-                          children: [
-                            Expanded(
-                              child: Stack(
-                                clipBehavior: Clip.none,
-                                children: [
-                                  SizedBox(height: MediaQuery.sizeOf(context).height * SparseProfileView.minPhotoShare),
-                                  // Passe sous les coins arrondis de la feuille.
-                                  Positioned(
-                                    top: 0,
-                                    left: 0,
-                                    right: 0,
-                                    bottom: -_corner,
-                                    child: GestureDetector(
-                                      onTap: widget.onPhotoTap,
-                                      child: SharpPhoto(
-                                        photo: widget.photo,
-                                        initials: widget.initials,
-                                        onTop: (top) {
-                                          if (mounted && top != _top) setState(() => _top = top);
-                                        },
-                                      ),
-                                    ),
-                                  ),
-                                  // Haut de photo à la fois clair et sombre : aucune
-                                  // couleur d'icône ne suffit, une bande unie aide.
-                                  if (_top == PhotoTop.mixed)
-                                    Positioned(top: 0, left: 0, right: 0, height: statusBar, child: const ColoredBox(color: Color(0x8C000000))),
-                                ],
+              child: Stack(
+                children: [
+                  LayoutBuilder(
+                    builder: (context, constraints) => NotificationListener<ScrollNotification>(
+                      onNotification: (notification) => _onMetrics(notification.metrics),
+                      child: NotificationListener<ScrollMetricsNotification>(
+                        onNotification: (notification) => _onMetrics(notification.metrics),
+                        child: CustomScrollView(
+                          physics: const ClampingScrollPhysics(),
+                          slivers: [
+                            SliverToBoxAdapter(
+                              child: _PhotoAboveSheet(
+                                available: constraints.maxHeight,
+                                minPhoto: MediaQuery.sizeOf(context).height * SparseProfileView.minPhotoShare,
+                                overlap: _corner,
+                                children: [_photo(statusBar), KeyedSubtree(key: _sheetKey, child: _sheet(context, surface))],
                               ),
                             ),
-                            _sheet(context, surface),
                           ],
                         ),
-                        _topButtons(context, statusBar),
-                      ],
+                      ),
                     ),
                   ),
+                  if (_collapsed) _bar(context, surface, statusBar),
+                  _topButtons(context, statusBar),
                 ],
               ),
             ),
@@ -138,22 +156,65 @@ class _SparseProfileViewState extends State<SparseProfileView> {
     );
   }
 
+  Widget _photo(double statusBar) => Stack(
+        fit: StackFit.expand,
+        children: [
+          GestureDetector(
+            onTap: widget.onPhotoTap,
+            child: SharpPhoto(
+              photo: widget.photo,
+              initials: widget.initials,
+              onTop: (top) {
+                if (mounted && top != _top) setState(() => _top = top);
+              },
+            ),
+          ),
+          // Haut de photo à la fois clair et sombre : aucune couleur d'icône
+          // ne suffit, une bande unie aide.
+          if (_top == PhotoTop.mixed) Positioned(top: 0, left: 0, right: 0, height: statusBar, child: const ColoredBox(color: Color(0x8C000000))),
+        ],
+      );
+
+  Widget _bar(BuildContext context, Color surface, double statusBar) {
+    final tokens = KartTokens.of(context);
+    return Positioned(
+      top: 0,
+      left: 0,
+      right: 0,
+      height: statusBar + _barHeight,
+      child: Container(
+        padding: EdgeInsets.fromLTRB(76, statusBar, 76, 0),
+        alignment: Alignment.center,
+        decoration: BoxDecoration(color: surface, border: Border(bottom: BorderSide(color: tokens.softBorder))),
+        child: Text(
+          widget.name,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: TextStyle(fontFamily: KartType.titles, fontSize: KartType.barTitle, fontWeight: KartType.bold, color: tokens.textPrimary),
+        ),
+      ),
+    );
+  }
+
   Widget _bottomAction(BuildContext context) {
     final theme = Theme.of(context);
     const family = TextStyle(fontFamily: KartType.text);
-    return SafeArea(
-      top: false,
-      minimum: const EdgeInsets.only(bottom: 16),
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(20, 12, 20, 0),
-        child: SizedBox(
-          height: TextScaleClamp.grow(context, 52),
-          child: Theme(
-            data: theme.copyWith(
-              elevatedButtonTheme: ElevatedButtonThemeData(style: ElevatedButton.styleFrom(textStyle: family)),
-              outlinedButtonTheme: OutlinedButtonThemeData(style: OutlinedButton.styleFrom(textStyle: family)),
+    return DecoratedBox(
+      decoration: BoxDecoration(border: _more ? Border(top: BorderSide(color: KartTokens.of(context).softBorder)) : null),
+      child: SafeArea(
+        top: false,
+        minimum: const EdgeInsets.only(bottom: 16),
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(20, 12, 20, 0),
+          child: SizedBox(
+            height: TextScaleClamp.grow(context, 52),
+            child: Theme(
+              data: theme.copyWith(
+                elevatedButtonTheme: ElevatedButtonThemeData(style: ElevatedButton.styleFrom(textStyle: family)),
+                outlinedButtonTheme: OutlinedButtonThemeData(style: OutlinedButton.styleFrom(textStyle: family)),
+              ),
+              child: widget.action!,
             ),
-            child: widget.action!,
           ),
         ),
       ),
@@ -203,6 +264,11 @@ class _SparseProfileViewState extends State<SparseProfileView> {
             const SizedBox(height: 2),
             Text(widget.company, style: TextStyle(fontSize: KartType.body, height: 1.35, color: tokens.textSecondary)),
           ],
+          if (widget.networks.isNotEmpty) ...[const SizedBox(height: 14), SocialRow(links: widget.networks)],
+          if (widget.bio.isNotEmpty) ...[
+            const SizedBox(height: 14),
+            ExpandableText(widget.bio, maxLines: 3, style: TextStyle(fontSize: KartType.body, height: 1.5, color: tokens.textPrimary)),
+          ],
           if (cells.isNotEmpty) ...[
             const SizedBox(height: 16),
             IntrinsicHeight(
@@ -223,6 +289,7 @@ class _SparseProfileViewState extends State<SparseProfileView> {
             Text(SparseProfileView.connectHint, style: TextStyle(fontSize: KartType.secondary, height: 1.35, color: tokens.textSecondary)),
           ],
           for (final extra in widget.extra) ...[const SizedBox(height: 12), extra],
+          ...widget.sections,
         ],
       ),
     );
@@ -271,6 +338,65 @@ class _SparseProfileViewState extends State<SparseProfileView> {
       ),
     );
   }
+}
+
+/// Photo puis feuille. La feuille est mesurée d'abord ; la photo prend ce qui
+/// reste de la hauteur visible, avec un minimum, et passe sous ses coins.
+class _PhotoAboveSheet extends MultiChildRenderObjectWidget {
+  final double available;
+  final double minPhoto;
+  final double overlap;
+
+  const _PhotoAboveSheet({required this.available, required this.minPhoto, required this.overlap, required super.children});
+
+  @override
+  _RenderPhotoAboveSheet createRenderObject(BuildContext context) => _RenderPhotoAboveSheet(available, minPhoto, overlap);
+
+  @override
+  void updateRenderObject(BuildContext context, _RenderPhotoAboveSheet renderObject) => renderObject.update(available, minPhoto, overlap);
+}
+
+class _SlotData extends ContainerBoxParentData<RenderBox> {}
+
+class _RenderPhotoAboveSheet extends RenderBox
+    with ContainerRenderObjectMixin<RenderBox, _SlotData>, RenderBoxContainerDefaultsMixin<RenderBox, _SlotData> {
+  double _available;
+  double _minPhoto;
+  double _overlap;
+
+  _RenderPhotoAboveSheet(this._available, this._minPhoto, this._overlap);
+
+  void update(double available, double minPhoto, double overlap) {
+    if (available == _available && minPhoto == _minPhoto && overlap == _overlap) return;
+    _available = available;
+    _minPhoto = minPhoto;
+    _overlap = overlap;
+    markNeedsLayout();
+  }
+
+  @override
+  void setupParentData(RenderBox child) {
+    if (child.parentData is! _SlotData) child.parentData = _SlotData();
+  }
+
+  @override
+  void performLayout() {
+    final width = constraints.maxWidth;
+    final photo = firstChild!;
+    final sheet = lastChild!;
+    sheet.layout(BoxConstraints.tightFor(width: width), parentUsesSize: true);
+    final rest = _available - sheet.size.height;
+    final photoHeight = rest > _minPhoto ? rest : _minPhoto;
+    photo.layout(BoxConstraints.tightFor(width: width, height: photoHeight + _overlap));
+    (sheet.parentData! as _SlotData).offset = Offset(0, photoHeight);
+    size = constraints.constrain(Size(width, photoHeight + sheet.size.height));
+  }
+
+  @override
+  void paint(PaintingContext context, Offset offset) => defaultPaint(context, offset);
+
+  @override
+  bool hitTestChildren(BoxHitTestResult result, {required Offset position}) => defaultHitTestChildren(result, position: position);
 }
 
 /// Rond blanc posé sur la photo ou le fond, avec une ombre très légère.

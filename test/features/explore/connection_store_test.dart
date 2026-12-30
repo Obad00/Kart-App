@@ -189,8 +189,11 @@ void main() {
     await tester.pumpWidget(const MaterialApp(
       home: Scaffold(
         body: Column(children: [
-          ConnectActionButton(userId: 2, userName: 'Awa', initialStatus: ConnectionStatus.pendingReceived, initialRequestId: 10, compact: true),
           ConnectActionButton(userId: 2, userName: 'Awa', initialStatus: ConnectionStatus.pendingReceived, initialRequestId: 10),
+          SizedBox(
+            height: 52,
+            child: ConnectActionButton(userId: 2, userName: 'Awa', initialStatus: ConnectionStatus.pendingReceived, initialRequestId: 10, fullWidth: true),
+          ),
         ]),
       ),
     ));

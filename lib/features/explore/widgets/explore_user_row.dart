@@ -181,9 +181,6 @@ class ExploreUserRow extends StatelessWidget {
             ),
             child: LayoutBuilder(
               builder: (context, constraints) {
-                // compact:true — un simple bouton tap, le geste "glisser
-                // pour se connecter" n'a pas la place de fonctionner dans
-                // une rangée aussi étroite (cf. ConnectActionButton).
                 final button = ConnectActionButton(
                   // Cf. ExploreProfileCard : nécessaire pour que
                   // ExploreProvider.updateUserConnection() (déclenché
@@ -196,7 +193,6 @@ class ExploreUserRow extends StatelessWidget {
                   userName: user.name,
                   initialStatus: user.connectionStatus,
                   initialRequestId: user.connectionRequestId,
-                  compact: true,
                 );
                 final identity = _identity(context);
                 // Petit écran et texte agrandi : le bouton passe sous le nom,
