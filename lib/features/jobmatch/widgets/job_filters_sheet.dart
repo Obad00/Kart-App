@@ -270,11 +270,6 @@ class _JobFiltersSheetState extends State<_JobFiltersSheet> {
                       style: ElevatedButton.styleFrom(
                         backgroundColor: _accentBlue,
                         foregroundColor: Colors.white,
-                        padding: const EdgeInsets.symmetric(vertical: 16),
-                        elevation: 0,
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(14),
-                        ),
                       ),
                       child: Text(
                         _draft.isEmpty

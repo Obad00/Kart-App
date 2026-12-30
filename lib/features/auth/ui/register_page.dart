@@ -7,6 +7,7 @@ import '../../../shared/widgets/auth_primary_button.dart';
 import '../../../shared/widgets/auth_outline_button.dart';
 import '../../../shared/widgets/legal_consent_checkbox.dart';
 import '../../../core/theme/kart_type.dart';
+import '../../../core/theme/kart_buttons.dart';
 
 class RegisterPage extends StatefulWidget {
   const RegisterPage({super.key});
@@ -575,11 +576,13 @@ class _RegisterPageState extends State<RegisterPage>
     return Row(
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
-        Text(
-          'Déjà un compte ? ',
-          style: TextStyle(
-            color: colors.onSurface.withValues(alpha: 0.65),
-            fontSize: KartType.body,
+        Flexible(
+          child: Text(
+            'Déjà un compte ? ',
+            style: TextStyle(
+              color: colors.onSurface.withValues(alpha: 0.65),
+              fontSize: KartType.body,
+            ),
           ),
         ),
         GestureDetector(
@@ -591,7 +594,7 @@ class _RegisterPageState extends State<RegisterPage>
             ),
             decoration: BoxDecoration(
               color: colors.onSurface.withValues(alpha: 0.05),
-              borderRadius: BorderRadius.circular(8),
+              borderRadius: KartButtons.borderRadius,
             ),
             child: Text(
               'Se connecter',

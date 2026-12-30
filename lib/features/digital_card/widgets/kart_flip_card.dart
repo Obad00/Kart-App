@@ -6,6 +6,7 @@ import '../../../core/theme/kart_tokens.dart';
 import 'kart_card_faces.dart';
 import '../../../core/theme/kart_type.dart';
 import '../../../shared/widgets/touch_target.dart';
+import '../../../core/theme/kart_buttons.dart';
 
 /// Carte de visite à deux faces : une face au premier plan et l'autre qui
 /// dépasse derrière, à droite. Changer de face fait passer la carte de
@@ -207,9 +208,12 @@ class KartFlipButton extends StatelessWidget {
     // ronds (CardQuickActions) : l'ensemble sous la carte reste homogène.
     return Material(
       color: t.softFill,
-      shape: StadiumBorder(side: BorderSide(color: t.buttonStroke, width: 1)),
+      shape: RoundedRectangleBorder(
+        borderRadius: KartButtons.borderRadius,
+        side: BorderSide(color: t.buttonStroke),
+      ),
       child: InkWell(
-        customBorder: const StadiumBorder(),
+        customBorder: KartButtons.shape,
         onTap: onTap,
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 12),

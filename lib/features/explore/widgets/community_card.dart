@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import '../../../core/network/api_endpoints.dart';
 import '../models/community.dart';
 import '../../../core/theme/kart_type.dart';
+import '../../../core/theme/kart_buttons.dart';
 
 /// Carte d'une communauté dans le carrousel "Réseaux populaires" — icône
 /// colorée, nom, nombre de membres, pile d'avatars des derniers membres et
@@ -128,11 +129,7 @@ class CommunityCard extends StatelessWidget {
                     foregroundColor: community.isJoined
                         ? colors.onSurface.withValues(alpha: 0.7)
                         : community.readableOn(behind),
-                    elevation: 0,
-                    padding: const EdgeInsets.symmetric(vertical: 9),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(999),
-                    ),
+          minimumSize: const Size(0, KartButtons.compactHeight),
                   ),
                   child: Text(
                     community.isJoined ? 'Membre' : 'Rejoindre',

@@ -6,6 +6,7 @@ import '../providers/connection_store.dart';
 import '../../../shared/widgets/text_scale_clamp.dart';
 import '../../../core/theme/kart_type.dart';
 import '../../../core/theme/kart_tokens.dart';
+import '../../../core/theme/kart_buttons.dart';
 
 const _themeBlue = Color(0xFF3B82F6);
 
@@ -65,9 +66,9 @@ class ConnectActionButton extends StatelessWidget {
         ),
       );
 
-  /// Bouton dessiné à 34, avec une zone à toucher de 48 autour.
+  /// Bouton de liste, avec une zone à toucher de 48 autour.
   static double _compactHeight(BuildContext context) =>
-      TextScaleClamp.grow(context, 34);
+      TextScaleClamp.grow(context, KartButtons.compactHeight);
 
   Widget _buildFor(BuildContext context, ConnectionLink link, bool busy) {
     final requestId = link.requestId;
@@ -87,28 +88,27 @@ class ConnectActionButton extends StatelessWidget {
               ? null
               : () => _cancel(context, requestId),
           style: OutlinedButton.styleFrom(
-            foregroundColor: Colors.grey,
+            foregroundColor: KartTokens.of(context).textSecondary,
             minimumSize: Size(0, _compactHeight(context)),
             maximumSize: Size(double.infinity, _compactHeight(context)),
             tapTargetSize: MaterialTapTargetSize.padded,
-            side: const BorderSide(color: Colors.grey),
+            side: KartButtons.outline(KartTokens.of(context)),
             padding: const EdgeInsets.symmetric(horizontal: 12),
-            shape:
-                RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+            shape: KartButtons.shape,
           ),
           icon: busy
               ? const SizedBox(
                   width: 12,
                   height: 12,
                   child: CircularProgressIndicator(
-                      strokeWidth: 2, color: Colors.grey),
+                      strokeWidth: 2),
                 )
               : const Icon(Icons.close_rounded, size: 14),
           // Rétrécit plutôt que d'être coupé (police agrandie, Android).
           label: const FittedBox(
             fit: BoxFit.scaleDown,
             child: Text('Envoyée',
-                maxLines: 1, style: TextStyle(fontSize: KartType.secondary)),
+                maxLines: 1, style: TextStyle(fontSize: KartType.secondary, fontWeight: FontWeight.w600)),
           ),
         );
 
@@ -155,8 +155,7 @@ class ConnectActionButton extends StatelessWidget {
             maximumSize: Size(double.infinity, _compactHeight(context)),
             tapTargetSize: MaterialTapTargetSize.padded,
             padding: const EdgeInsets.symmetric(horizontal: 14),
-            shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(10)),
+            shape: KartButtons.shape,
           ),
           child: busy
               ? const SizedBox(
@@ -185,8 +184,7 @@ class ConnectActionButton extends StatelessWidget {
   Widget? _fullWidthButton(BuildContext context, ConnectionStatus status,
       int? requestId, bool busy) {
     final colors = Theme.of(context).colorScheme;
-    final shape =
-        RoundedRectangleBorder(borderRadius: BorderRadius.circular(14));
+    const shape = KartButtons.shape;
     Widget content(String text, Color color, {IconData? icon}) => FittedBox(
           fit: BoxFit.scaleDown,
           child: Row(
@@ -337,8 +335,7 @@ class RequestAnswerButtons extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
-    final shape =
-        RoundedRectangleBorder(borderRadius: BorderRadius.circular(14));
+    const shape = KartButtons.shape;
     const padding = EdgeInsets.symmetric(vertical: 14, horizontal: 8);
     Widget label(String text) => FittedBox(
           fit: BoxFit.scaleDown,

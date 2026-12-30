@@ -624,10 +624,6 @@ class _AdvancedColorPickerState extends State<_AdvancedColorPicker> {
                 foregroundColor: _currentColor.computeLuminance() > 0.5
                     ? Colors.black
                     : Colors.white,
-                padding: const EdgeInsets.symmetric(vertical: 16),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(14),
-                ),
               ),
               child: const Text(
                 'Sélectionner cette couleur',

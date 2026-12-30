@@ -130,8 +130,6 @@ class _EmailVerificationBannerState extends State<EmailVerificationBanner> {
                   onPressed: _cooldown > 0 || _sending ? null : _resend,
                   style: OutlinedButton.styleFrom(
                     foregroundColor: colors.onSurface,
-                    side: BorderSide(color: colors.onSurface.withValues(alpha: 0.2)),
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                   ),
                   child: Text(
                     'Renvoyer$cooldown',
@@ -153,7 +151,6 @@ class _EmailVerificationBannerState extends State<EmailVerificationBanner> {
                   style: FilledButton.styleFrom(
                     backgroundColor: KartTokens.fillBlue,
                     foregroundColor: Colors.white,
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                   ),
                   child: const Text('Saisir le code', style: TextStyle(fontSize: KartType.secondary, fontWeight: FontWeight.w600)),
                 ),

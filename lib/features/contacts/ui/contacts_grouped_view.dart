@@ -501,13 +501,6 @@ class ContactsGroupedViewState extends State<ContactsGroupedView> {
                           style: ElevatedButton.styleFrom(
                             backgroundColor: KartTokens.fillBlue,
                             foregroundColor: Colors.white,
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 24,
-                              vertical: 12,
-                            ),
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(12),
-                            ),
                           ),
                         ),
                       ],
@@ -729,14 +722,6 @@ class ContactsGroupedViewState extends State<ContactsGroupedView> {
               style: ElevatedButton.styleFrom(
                 backgroundColor: KartTokens.fillBlue,
                 foregroundColor: Colors.white,
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 32,
-                  vertical: 16,
-                ),
-                elevation: 0,
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(14),
-                ),
               ),
               child: const Row(
                 mainAxisSize: MainAxisSize.min,

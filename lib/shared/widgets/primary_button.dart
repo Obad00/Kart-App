@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../core/theme/kart_buttons.dart';
 
 class PrimaryButton extends StatelessWidget {
   final String text;
@@ -20,7 +21,7 @@ class PrimaryButton extends StatelessWidget {
           backgroundColor: Colors.black,
           foregroundColor: Colors.white,
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(6),
+            borderRadius: BorderRadius.circular(KartButtons.radius),
           ),
         ),
         onPressed: onPressed,

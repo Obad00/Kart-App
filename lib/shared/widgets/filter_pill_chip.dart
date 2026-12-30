@@ -27,7 +27,6 @@ class FilterPillChip extends StatelessWidget {
   final VoidCallback onTap;
   final IconData? icon;
 
-  static const _themeBlue = Color(0xFF3B82F6);
   static const _verticalPadding = 10.0;
 
   /// Marge transparente au-dessus et au-dessous : 44 à toucher, 36 à voir.
@@ -72,7 +71,8 @@ class FilterPillChip extends StatelessWidget {
           color: active ? KartTokens.fillBlue : colors.onSurface.withValues(alpha: 0.06),
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(8),
-            side: BorderSide(color: _themeBlue.withValues(alpha: 0.3)),
+            side: BorderSide(
+                color: active ? KartTokens.fillBlue : KartTokens.of(context).softBorder),
           ),
           child: InkWell(
             borderRadius: BorderRadius.circular(8),

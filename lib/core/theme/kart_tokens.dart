@@ -28,6 +28,10 @@ class KartTokens extends ThemeExtension<KartTokens> {
         ColorContrast.composite(color.withValues(alpha: 0.14), of(context).softFill),
       );
 
+  /// Bleu KART en texte ou en icône : 4,5:1 sur tous les fonds de l'app.
+  static Color readableBlue(BuildContext context) =>
+      Theme.of(context).brightness == Brightness.dark ? const Color(0xFF60A5FA) : fillBlue;
+
   /// Fond des initiales, visible sur la page dans les deux thèmes.
   static Color initialsBackground(BuildContext context) =>
       Theme.of(context).brightness == Brightness.dark ? nightOnDark : night;

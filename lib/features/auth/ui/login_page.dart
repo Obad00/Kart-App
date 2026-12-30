@@ -6,6 +6,7 @@ import '../../../shared/widgets/auth_primary_button.dart';
 import '../widgets/social_auth_buttons.dart';
 import '../../../core/theme/kart_type.dart';
 import '../../../shared/widgets/touch_target.dart';
+import '../../../core/theme/kart_buttons.dart';
 
 class LoginPage extends StatefulWidget {
   const LoginPage({super.key});
@@ -386,7 +387,7 @@ class _LoginPageState extends State<LoginPage>
             ),
             decoration: BoxDecoration(
               color: colors.onSurface.withValues(alpha: 0.05),
-              borderRadius: BorderRadius.circular(8),
+              borderRadius: KartButtons.borderRadius,
             ),
             child: Text(
               'Créer un compte',

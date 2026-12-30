@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../core/theme/kart_type.dart';
+import '../../core/theme/kart_buttons.dart';
 
 class AuthOutlineButton extends StatefulWidget {
   final String label;
@@ -91,7 +92,7 @@ class _AuthOutlineButtonState extends State<AuthOutlineButton>
           constraints: BoxConstraints(
             minWidth: widget.expanded ? double.infinity : 200,
           ),
-          height: 58,
+          height: KartButtons.heightOf(context),
           padding: EdgeInsets.symmetric(
             // 12 (et non 24) : dans un Expanded étroit (ex: "Retour" à côté
             // de "Continuer" sur l'inscription), 24 de chaque côté ne
@@ -102,12 +103,12 @@ class _AuthOutlineButtonState extends State<AuthOutlineButton>
             color: _isHovered
                 ? widget.foreground.withValues(alpha: 0.08)
                 : Colors.transparent,
-            borderRadius: BorderRadius.circular(16),
+            borderRadius: KartButtons.borderRadius,
             border: Border.all(
               color: isEnabled
                   ? widget.foreground.withValues(alpha: _isHovered ? 0.5 : 0.25)
                   : Colors.grey[700]!,
-              width: 1.5,
+              width: 1,
             ),
           ),
           child: Center(
@@ -144,7 +145,6 @@ class _AuthOutlineButtonState extends State<AuthOutlineButton>
                                   isEnabled ? widget.foreground : Colors.grey[600],
                               fontWeight: FontWeight.w600,
                               fontSize: KartType.body,
-                              letterSpacing: 0.3,
                             ),
                           ),
                         ),

@@ -50,11 +50,6 @@ class NoCardCta extends StatelessWidget {
           style: ElevatedButton.styleFrom(
             backgroundColor: KartTokens.fillBlue,
             foregroundColor: Colors.white,
-            elevation: 0,
-            padding: const EdgeInsets.symmetric(horizontal: 28, vertical: 16),
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(16),
-            ),
             // fontFamily explicite : sans lui, ce textStyle remplace le
             // DefaultTextStyle ambiant du thème (Syne) par la police système
             // par défaut — cf. même correctif sur ProfilePage.

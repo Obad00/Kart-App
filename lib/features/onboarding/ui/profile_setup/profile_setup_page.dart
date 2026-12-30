@@ -491,9 +491,6 @@ class _ProfileSetupPageState extends State<ProfileSetupPage> {
           onPressed: _saving ? null : onTap,
           style: OutlinedButton.styleFrom(
             foregroundColor: t.textPrimary,
-            side: BorderSide(color: t.softBorder),
-            padding: const EdgeInsets.symmetric(vertical: 16),
-            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
           ),
           child: Text(label, textAlign: TextAlign.center, style: const TextStyle(fontSize: KartType.body, fontWeight: FontWeight.w600)),
         );

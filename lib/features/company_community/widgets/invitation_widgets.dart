@@ -5,6 +5,7 @@ import '../../../shared/widgets/glass_menu.dart';
 import '../models/event_invitation.dart';
 import '../utils/phone_display.dart';
 import '../../../core/theme/kart_type.dart';
+import '../../../core/theme/kart_buttons.dart';
 
 const _themeBlue = Color(0xFF3B82F6);
 const whatsappGreen = Color(0xFF25D366);
@@ -258,13 +259,13 @@ class _SendChip extends StatelessWidget {
     return Material(
       color: filled ? whatsappGreen : whatsappGreen.withValues(alpha: 0.12),
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(10),
+        borderRadius: KartButtons.borderRadius,
         side: filled
             ? BorderSide.none
             : BorderSide(color: whatsappGreen.withValues(alpha: 0.5)),
       ),
       child: InkWell(
-        borderRadius: BorderRadius.circular(10),
+        borderRadius: KartButtons.borderRadius,
         onTap: busy ? null : onTap,
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
@@ -376,10 +377,6 @@ class InvitationPrimaryButton extends StatelessWidget {
           foregroundColor: Colors.white,
           disabledBackgroundColor: colors.onSurface.withValues(alpha: 0.08),
           disabledForegroundColor: colors.onSurface.withValues(alpha: 0.4),
-          elevation: 0,
-          padding: const EdgeInsets.symmetric(vertical: 15),
-          shape:
-              RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
         ),
         onPressed: loading ? () {} : onTap,
         child: loading
@@ -414,10 +411,6 @@ class InvitationOutlineButton extends StatelessWidget {
       child: OutlinedButton(
         style: OutlinedButton.styleFrom(
           foregroundColor: colors.onSurface,
-          side: BorderSide(color: colors.onSurface.withValues(alpha: 0.18)),
-          padding: const EdgeInsets.symmetric(vertical: 13, horizontal: 12),
-          shape:
-              RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
         ),
         onPressed: onTap,
         child: Row(

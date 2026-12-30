@@ -198,10 +198,6 @@ void showDeleteAccountDialog(BuildContext pageContext) {
                             ? null
                             : () => Navigator.of(dialogContext).pop(),
                         style: OutlinedButton.styleFrom(
-                          padding: const EdgeInsets.symmetric(vertical: 13),
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(12),
-                          ),
                         ),
                         child: const Text('Annuler'),
                       ),
@@ -213,10 +209,6 @@ void showDeleteAccountDialog(BuildContext pageContext) {
                         style: ElevatedButton.styleFrom(
                           backgroundColor: Colors.red,
                           foregroundColor: Colors.white,
-                          padding: const EdgeInsets.symmetric(vertical: 13),
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(12),
-                          ),
                         ),
                         child: isLoading
                             ? const SizedBox(

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'kart_buttons.dart';
 import 'kart_tokens.dart';
 import 'kart_type.dart';
 
@@ -13,10 +14,6 @@ class AppTheme {
   // #1A1A1A déjà utilisé par l'app (icône, feuilles).
   static final Color _softBlack = KartTokens.dark.pageBackground;
   static final Color _surface = KartTokens.dark.pageBackground;
-  // Bordure discrète des cartes en mode sombre (même rôle que _outlineLight).
-  // ~12% était quasi invisible sur fond quasi noir — remonté à ~24% pour
-  // qu'elle se voie autant que la bordure grise du mode clair.
-  static const Color _outlineDark = Color(0x3DFFFFFF); // Colors.white ~24%
 
   // Couleurs pour le mode light premium
   // Fond de page clair, identique sur toutes les pages (cf. KartTokens).
@@ -28,18 +25,11 @@ class AppTheme {
   static const Color _lightTextPrimary = Color(0xFF1A1A2E);
   static const Color _lightTextSecondary = Color(0xFF5B6270);
   static const Color _accentBlue = Color(0xFF3B82F6);
-  static const Color _outlineLight = Color(0xFFE5E7EB);
 
   /// Rayon partagé par toutes les cartes du design system (CardTheme) et
   /// par la pilule de navigation flottante de HomeShell — une seule
   /// source de vérité pour que les deux suivent le même arrondi.
   static const double cardRadius = 20.0;
-
-  /// Boutons pleins et interrupteurs : bleu KART et blanc, dans les deux thèmes.
-  static final ButtonStyle _filledColors = ElevatedButton.styleFrom(
-    backgroundColor: KartTokens.fillBlue,
-    foregroundColor: Colors.white,
-  );
 
   static final SwitchThemeData _switchTheme = SwitchThemeData(
     thumbColor: _whenOn(Colors.white),
@@ -64,7 +54,9 @@ class AppTheme {
           onPrimary: Colors.white,
           onSurface: _lightTextPrimary,
           onSecondary: Colors.white,
-          outline: _outlineLight,
+          outline: KartTokens.light.softBorder,
+          // Sans elle, Flutter prend la couleur du texte : des contours noirs.
+          outlineVariant: KartTokens.light.softBorder,
         ),
         appBarTheme: AppBarTheme(
           backgroundColor: _lightSurface,
@@ -76,11 +68,10 @@ class AppTheme {
         textTheme: KartType.theme(base.textTheme, primary: _lightTextPrimary, secondaryColor: _lightTextSecondary),
         cardTheme: CardThemeData(
           color: _lightCardBg,
-          elevation: 2,
-          shadowColor: Colors.black.withValues(alpha: 0.08),
+          elevation: 0,
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(cardRadius),
-            side: const BorderSide(color: _outlineLight),
+            side: BorderSide(color: KartTokens.light.softBorder),
           ),
         ),
         inputDecorationTheme: InputDecorationTheme(
@@ -102,35 +93,19 @@ class AppTheme {
           hintStyle:
               TextStyle(color: _lightTextSecondary.withValues(alpha: 0.6)),
         ),
-        elevatedButtonTheme: ElevatedButtonThemeData(
-          style: ElevatedButton.styleFrom(
-            backgroundColor: KartTokens.fillBlue,
-            foregroundColor: Colors.white,
-            padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 24),
-            elevation: 0,
-            shape:
-                RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-          ),
-        ),
-        filledButtonTheme: FilledButtonThemeData(style: _filledColors),
+        elevatedButtonTheme: ElevatedButtonThemeData(style: KartButtons.filled()),
+        filledButtonTheme: FilledButtonThemeData(style: KartButtons.filled()),
+        outlinedButtonTheme: OutlinedButtonThemeData(style: KartButtons.outlined(KartTokens.light)),
+        textButtonTheme: TextButtonThemeData(style: KartButtons.text(foreground: KartTokens.fillBlue)),
         switchTheme: _switchTheme,
         adaptations: const [_SwitchAdaptation()],
-        outlinedButtonTheme: OutlinedButtonThemeData(
-          style: OutlinedButton.styleFrom(
-            foregroundColor: _accentBlue,
-            padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 24),
-            shape:
-                RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-            side: const BorderSide(color: _accentBlue),
-          ),
-        ),
         bottomNavigationBarTheme: BottomNavigationBarThemeData(
           backgroundColor: _lightSurface,
           selectedItemColor: _accentBlue,
           unselectedItemColor: _lightTextSecondary,
           elevation: 8,
         ),
-        dividerColor: const Color(0xFFE5E7EB),
+        dividerColor: KartTokens.light.softBorder,
         splashColor: _accentBlue.withValues(alpha: 0.1),
         highlightColor: _accentBlue.withValues(alpha: 0.05));
   }
@@ -147,22 +122,25 @@ class AppTheme {
         surface: _surface,
         onPrimary: _softBlack,
         onSurface: _softWhite,
-        outline: _outlineDark,
+        outline: KartTokens.dark.softBorder,
+        outlineVariant: KartTokens.dark.softBorder,
       ),
       textTheme: KartType.theme(base.textTheme, primary: _softWhite, secondaryColor: _softWhite),
       cardTheme: CardThemeData(
         color: _surface,
-        elevation: 6,
+        elevation: 0,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(cardRadius),
-          side: const BorderSide(color: _outlineDark),
+          side: BorderSide(color: KartTokens.dark.softBorder),
         ),
       ),
-      elevatedButtonTheme: ElevatedButtonThemeData(style: _filledColors),
-      filledButtonTheme: FilledButtonThemeData(style: _filledColors),
+      elevatedButtonTheme: ElevatedButtonThemeData(style: KartButtons.filled()),
+      filledButtonTheme: FilledButtonThemeData(style: KartButtons.filled()),
+      outlinedButtonTheme: OutlinedButtonThemeData(style: KartButtons.outlined(KartTokens.dark)),
+      textButtonTheme: TextButtonThemeData(style: KartButtons.text()),
       switchTheme: _switchTheme,
       adaptations: const [_SwitchAdaptation()],
-      dividerColor: Colors.white12,
+      dividerColor: KartTokens.dark.softBorder,
       splashColor: Colors.white10,
       highlightColor: Colors.white10,
     );

@@ -8,6 +8,7 @@ import 'connect_action_button.dart';
 import '../../../core/theme/kart_type.dart';
 import '../../../core/theme/kart_tokens.dart';
 import '../../../shared/widgets/text_scale_clamp.dart';
+import '../../../core/theme/kart_buttons.dart';
 
 const _cardWidth = 156.0;
 
@@ -57,9 +58,9 @@ class ExploreProfileCard extends StatelessWidget {
       painter.dispose();
       if (lines == 2) break;
     }
-    // 184 : photo, marges et bouton ; puis nom, métier et entreprise.
+    // 150 : photo et marges ; puis bouton, nom, métier et entreprise.
     final text = scaler.scale(14) * 1.25 * lines + scaler.scale(12) * 1.4 * 2;
-    return (184 + TextScaleClamp.grow(context, 34) - 34 + text + 6).ceilToDouble();
+    return (150 + TextScaleClamp.grow(context, KartButtons.compactHeight) + text + 6).ceilToDouble();
   }
 
   String? get _avatarUrl {

@@ -6,6 +6,7 @@ import '../../../shared/widgets/fit_words_text.dart';
 import '../models/public_card_settings.dart';
 import '../public_card_styles.dart';
 import 'public_card_next_view.dart';
+import '../../../core/theme/kart_buttons.dart';
 
 /// Haut de la page publique pour une disposition, dessiné d'après les
 /// dispositions du site en ligne (LayoutPhysical / LayoutClassic /
@@ -387,7 +388,7 @@ class PublicCardThumbnail extends StatelessWidget {
                 height: 56 * u,
                 decoration: BoxDecoration(
                   color: accent.color,
-                  borderRadius: BorderRadius.circular(16 * u),
+                  borderRadius: BorderRadius.circular(KartButtons.radius * u),
                 ),
               ),
               SizedBox(height: 24 * u),
@@ -546,7 +547,7 @@ class PublicCardLivePreview extends StatelessWidget {
                 alignment: Alignment.center,
                 decoration: BoxDecoration(
                   color: accent.color,
-                  borderRadius: BorderRadius.circular(16 * u),
+                  borderRadius: BorderRadius.circular(KartButtons.radius * u),
                 ),
                 padding: EdgeInsets.symmetric(horizontal: 12 * u),
                 child: Row(

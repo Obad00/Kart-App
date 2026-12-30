@@ -60,11 +60,6 @@ class ComingSoonSheet extends StatelessWidget {
                 style: ElevatedButton.styleFrom(
                   backgroundColor: KartTokens.fillBlue,
                   foregroundColor: Colors.white,
-                  elevation: 0,
-                  padding: const EdgeInsets.symmetric(vertical: 14),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(12),
-                  ),
                 ),
                 onPressed: () => Navigator.pop(context),
                 child: const Text(

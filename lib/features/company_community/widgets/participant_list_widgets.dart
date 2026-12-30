@@ -467,8 +467,6 @@ class _BadgeButtonState extends State<_BadgeButton> {
           : Icon(widget.icon, size: 18),
       label: Text(widget.label),
       style: OutlinedButton.styleFrom(
-        padding: const EdgeInsets.symmetric(vertical: 12),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
       ),
     );
   }

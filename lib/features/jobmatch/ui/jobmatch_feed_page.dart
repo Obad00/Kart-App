@@ -508,12 +508,6 @@ class _JobMatchFeedPageState extends State<JobMatchFeedPage> {
                 style: ElevatedButton.styleFrom(
                   backgroundColor: _accentBlue,
                   foregroundColor: Colors.white,
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 24, vertical: 14),
-                  elevation: 0,
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(14),
-                  ),
                   textStyle: const TextStyle(
                     fontFamily: 'Syne',
                     fontSize: 15,
@@ -536,12 +530,6 @@ class _JobMatchFeedPageState extends State<JobMatchFeedPage> {
                 style: ElevatedButton.styleFrom(
                   backgroundColor: _accentBlue,
                   foregroundColor: Colors.white,
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 24, vertical: 14),
-                  elevation: 0,
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(14),
-                  ),
                   // fontFamily explicite : sans lui, ce textStyle remplace
                   // le DefaultTextStyle ambiant du thème (Syne) par la
                   // police système par défaut — cf. même correctif sur

@@ -471,9 +471,6 @@ class _InvitationFormSheetState extends State<_InvitationFormSheet> {
                   style: ElevatedButton.styleFrom(
                     backgroundColor: KartTokens.fillBlue,
                     foregroundColor: Colors.white,
-                    padding: const EdgeInsets.symmetric(vertical: 14),
-                    shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(12)),
                   ),
                   onPressed: _canSubmit && !_saving ? _submit : null,
                   child: _saving
@@ -686,9 +683,6 @@ class _InvitationReportSheet extends StatelessWidget {
                 style: ElevatedButton.styleFrom(
                   backgroundColor: KartTokens.fillBlue,
                   foregroundColor: Colors.white,
-                  padding: const EdgeInsets.symmetric(vertical: 14),
-                  shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(12)),
                 ),
                 onPressed: () => Navigator.pop(context),
                 child: const Text('Terminé',

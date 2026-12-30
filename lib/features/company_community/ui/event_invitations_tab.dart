@@ -562,10 +562,6 @@ class _EventInvitationsTabState extends State<EventInvitationsTab>
               foregroundColor: const Color(0xFF072E16),
               disabledBackgroundColor: colors.onSurface.withValues(alpha: 0.08),
               disabledForegroundColor: colors.onSurface.withValues(alpha: 0.4),
-              elevation: 0,
-              padding: const EdgeInsets.symmetric(vertical: 14),
-              shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(12)),
             ),
             onPressed: enabled ? _sendNext : null,
             icon: _sendingNext

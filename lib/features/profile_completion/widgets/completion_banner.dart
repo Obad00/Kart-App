@@ -11,6 +11,7 @@ import '../ui/completion_form_page.dart';
 import 'package:provider/provider.dart';
 import '../../../core/theme/kart_type.dart';
 import '../../../core/theme/kart_tokens.dart';
+import '../../../core/theme/kart_buttons.dart';
 
 /// Carte « Complétez votre profil » (Profil) : le score du serveur
 /// (ProfileScoreService, la même source que l'admin et l'Explorer) et
@@ -288,7 +289,7 @@ class CompletionBanner extends StatelessWidget {
                         const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
                     decoration: BoxDecoration(
                       color: blueColor.withValues(alpha: 0.1),
-                      borderRadius: BorderRadius.circular(8),
+                      borderRadius: KartButtons.borderRadius,
                       border:
                           Border.all(color: blueColor.withValues(alpha: 0.2)),
                     ),

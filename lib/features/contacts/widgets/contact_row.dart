@@ -220,9 +220,7 @@ class ContactRow extends StatelessWidget {
                               decoration: BoxDecoration(
                                 color: _themeBlue.withValues(alpha: 0.1),
                                 borderRadius: BorderRadius.circular(999),
-                                border: Border.all(
-                                  color: _themeBlue.withValues(alpha: 0.3),
-                                ),
+                                border: Border.all(color: KartTokens.of(context).softBorder),
                               ),
                               child: Row(
                                 mainAxisSize: MainAxisSize.min,

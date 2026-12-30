@@ -8,6 +8,7 @@ import '../../../shared/utils/color_contrast.dart';
 import '../../../shared/widgets/shrink_to_fit_text.dart';
 import 'brushed_texture.dart';
 import 'kart_card_data.dart';
+import '../../../core/theme/kart_buttons.dart';
 
 /// Largeur de référence des maquettes : les tailles internes de la carte
 /// (marges, polices, logo) sont proportionnelles à la largeur réelle, pour
@@ -352,7 +353,7 @@ class _CustomizeButton extends StatelessWidget {
         ? tint
         : t.onCard;
     final shape = RoundedRectangleBorder(
-      borderRadius: BorderRadius.circular(12),
+      borderRadius: KartButtons.borderRadius,
       side: BorderSide(color: accent, width: 1.2),
     );
 

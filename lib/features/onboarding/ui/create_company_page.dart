@@ -8,6 +8,7 @@ import '../../../shared/widgets/color_picker_field.dart';
 import '../../../shared/widgets/logo_picker_field.dart';
 import '../../../core/ui/feedback/feedback_overlay.dart';
 import '../../../core/theme/kart_type.dart';
+import '../../../core/theme/kart_buttons.dart';
 
 class CreateCompanyPage extends StatefulWidget {
   const CreateCompanyPage({super.key});
@@ -591,20 +592,19 @@ final argb = color.toARGB32();
               child: GestureDetector(
                 onTap: _previousStep,
                 child: Container(
-                  padding: const EdgeInsets.symmetric(vertical: 16),
+                  height: KartButtons.heightOf(context),
                   decoration: BoxDecoration(
                     color: Colors.white.withValues(alpha: 0.05),
-                    borderRadius: BorderRadius.circular(14),
+                    borderRadius: KartButtons.borderRadius,
                     border:
                         Border.all(color: Colors.white.withValues(alpha: 0.1)),
                   ),
                   child: const Center(
                     child: Text('Precedent',
                         style: TextStyle(
-                            fontFamily: KartType.titles,
                             color: Colors.white,
                             fontWeight: FontWeight.w600,
-                            fontSize: KartType.cardTitle)),
+                            fontSize: KartType.body)),
                   ),
                 ),
               ),

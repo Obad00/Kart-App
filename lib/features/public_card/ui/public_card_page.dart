@@ -28,7 +28,6 @@ import '../widgets/sparse_profile_view.dart';
 import '../../../shared/widgets/photo_viewer.dart';
 import '../../../shared/widgets/skill_chip.dart';
 import '../../../shared/widgets/social_row.dart';
-import '../../../shared/widgets/text_scale_clamp.dart';
 import '../../../shared/utils/initials.dart';
 import '../../../shared/widgets/bottom_nav_metrics.dart';
 import '../../contacts/providers/contacts_provider.dart';
@@ -44,6 +43,7 @@ import '../../../shared/widgets/glass_sheet.dart';
 import '../../../core/ui/feedback/feedback_overlay.dart';
 import '../../../core/theme/kart_type.dart';
 import '../../../shared/widgets/touch_target.dart';
+import '../../../core/theme/kart_buttons.dart';
 
 // Même bleu (indigo) que CompletionSections._interestsAccentColor côté
 // profil — cohérence entre l'affichage lecture seule ici et l'éditeur.
@@ -700,7 +700,6 @@ class _PublicCardPageState extends State<PublicCardPage>
   Widget _sparseContactActions(String email) {
     final colors = Theme.of(context).colorScheme;
     final tokens = KartTokens.of(context);
-    final shape = RoundedRectangleBorder(borderRadius: BorderRadius.circular(14));
     const padding = EdgeInsets.symmetric(horizontal: 8);
     final saved = widget.contactId != null;
     Widget label(String text) => FittedBox(
@@ -716,9 +715,7 @@ class _PublicCardPageState extends State<PublicCardPage>
             style: ElevatedButton.styleFrom(
               backgroundColor: KartTokens.fillBlue,
               foregroundColor: tokens.onActiveBlue,
-              elevation: 0,
               padding: padding,
-              shape: shape,
             ),
             child: label('Contacter'),
           ),
@@ -730,9 +727,7 @@ class _PublicCardPageState extends State<PublicCardPage>
             onPressed: saved ? _saveToPhoneContacts : _showContactForm,
             style: OutlinedButton.styleFrom(
               foregroundColor: colors.onSurface,
-              side: BorderSide(color: colors.onSurface.withValues(alpha: 0.2)),
               padding: padding,
-              shape: shape,
             ),
             child: label(saved ? 'Enregistrer' : 'Partager'),
           ),
@@ -1091,10 +1086,6 @@ class _PublicCardPageState extends State<PublicCardPage>
           style: ElevatedButton.styleFrom(
             backgroundColor: KartTokens.fillFor(_accentColor),
             foregroundColor: readableForegroundOn(_accentColor),
-            padding: const EdgeInsets.symmetric(vertical: 16),
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(14),
-            ),
           ),
         ),
       ],
@@ -1132,10 +1123,6 @@ class _PublicCardPageState extends State<PublicCardPage>
             style: OutlinedButton.styleFrom(
               foregroundColor: foregroundColor,
               side: BorderSide(color: borderColor),
-              padding: const EdgeInsets.symmetric(vertical: 14),
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(14),
-              ),
             ),
           ),
         ),
@@ -1158,10 +1145,6 @@ class _PublicCardPageState extends State<PublicCardPage>
                 foregroundColor: const Color(0xFFF59E0B),
                 side: BorderSide(
                     color: const Color(0xFFF59E0B).withValues(alpha: 0.4)),
-                padding: const EdgeInsets.symmetric(vertical: 14),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(14),
-                ),
               ),
             ),
           ),
@@ -1183,7 +1166,7 @@ class _PublicCardPageState extends State<PublicCardPage>
     if (id == null || id == currentUserId) return const SizedBox.shrink();
 
     return SizedBox(
-      height: TextScaleClamp.grow(context, 52),
+      height: KartButtons.heightOf(context),
       child: ConnectActionButton(
         userId: id,
         userName: fullName.isNotEmpty ? fullName : 'ce profil',
@@ -1446,9 +1429,9 @@ class _PublicCardPageState extends State<PublicCardPage>
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
                                 style: TextStyle(
-                                  color: KartTokens.textColor(context, isAvailable
-                                      ? colors.primary
-                                      : colors.error),
+                                  color: isAvailable
+                                      ? KartTokens.readableBlue(context)
+                                      : KartTokens.textColor(context, colors.error),
                                   fontWeight: FontWeight.w600,
                                   fontSize: KartType.smallest,
                                 ),
@@ -1479,7 +1462,7 @@ class _PublicCardPageState extends State<PublicCardPage>
             }
           },
           style: OutlinedButton.styleFrom(
-              foregroundColor: KartTokens.textColor(context, colors.primary)),
+              foregroundColor: KartTokens.readableBlue(context)),
           icon: const Icon(Icons.open_in_new, size: 16),
           label: const Text('Voir le catalogue complet'),
         ),

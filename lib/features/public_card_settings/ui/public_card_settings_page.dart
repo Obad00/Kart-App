@@ -417,7 +417,7 @@ class _Content extends StatelessWidget {
                               foregroundDecoration: BoxDecoration(
                                 borderRadius: BorderRadius.circular(12),
                                 border: Border.all(
-                                  color: selected ? ui.primary : ui.line,
+                                  color: selected ? KartTokens.fillBlue : ui.line,
                                   width: selected ? 2 : 1,
                                 ),
                               ),
@@ -544,7 +544,7 @@ class _ThemeChoice extends StatelessWidget {
           decoration: BoxDecoration(
             color: palette.background,
             borderRadius: BorderRadius.circular(12),
-            border: Border.all(color: selected ? ui.primary : ui.line, width: selected ? 2 : 1),
+            border: Border.all(color: selected ? KartTokens.fillBlue : ui.line, width: selected ? 2 : 1),
           ),
           child: Text(
             theme == 'light' ? 'Clair' : 'Sombre',
@@ -591,7 +591,7 @@ class _StyleChoice extends StatelessWidget {
                 gradient: PublicCardStyles.cardLook(style, accent).gradient,
                 borderRadius: BorderRadius.circular(10),
                 border: Border.all(
-                  color: selected ? ui.primary : ui.line,
+                  color: selected ? KartTokens.fillBlue : ui.line,
                   width: selected ? 2 : 1,
                 ),
               ),

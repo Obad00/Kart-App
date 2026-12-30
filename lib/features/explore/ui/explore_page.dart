@@ -1243,9 +1243,8 @@ class _FilterChip extends StatelessWidget {
       ),
       selectedColor: KartTokens.fillBlue,
       backgroundColor: colors.onSurface.withValues(alpha: 0.06),
-      // Même contour que le bouton "Se connecter" (cf. _CategoryChip
-      // ci-dessus, même correctif) — avant, ce chip n'avait aucun trait.
-      side: BorderSide(color: _themeBlue.withValues(alpha: 0.3)),
+      side: BorderSide(
+          color: active ? KartTokens.fillBlue : KartTokens.of(context).softBorder),
     );
   }
 }

@@ -8,7 +8,7 @@ import '../../../core/theme/kart_tokens.dart';
 import '../../../core/theme/kart_type.dart';
 import '../../../shared/widgets/expandable_text.dart';
 import '../../../shared/widgets/social_row.dart';
-import '../../../shared/widgets/text_scale_clamp.dart';
+import '../../../core/theme/kart_buttons.dart';
 
 /// Profil d'une autre personne qui a peu de rubriques (voir
 /// [ProfileContent.usesLargePhoto]). Aplats seulement : pas de dégradé, de
@@ -207,7 +207,7 @@ class _SparseProfileViewState extends State<SparseProfileView> {
         child: Padding(
           padding: const EdgeInsets.fromLTRB(20, 12, 20, 0),
           child: SizedBox(
-            height: TextScaleClamp.grow(context, 52),
+            height: KartButtons.heightOf(context),
             child: Theme(
               data: theme.copyWith(
                 elevatedButtonTheme: ElevatedButtonThemeData(style: ElevatedButton.styleFrom(textStyle: family)),

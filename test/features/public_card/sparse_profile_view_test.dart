@@ -9,6 +9,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kart_app/core/network/api_client.dart';
 import 'package:kart_app/core/theme/app_theme.dart';
+import 'package:kart_app/core/theme/kart_buttons.dart';
 import 'package:kart_app/features/auth/models/user.dart';
 import 'package:kart_app/features/auth/providers/auth_provider.dart';
 import 'package:kart_app/features/contacts/providers/contacts_provider.dart';
@@ -197,7 +198,7 @@ void main() {
       expect(find.byType(SocialRow), count >= 2 ? findsOneWidget : findsNothing);
       // Le même bouton dans les deux designs.
       expect(t.getSize(find.widgetWithText(ElevatedButton, 'Se connecter')),
-          const Size(360, 52));
+          const Size(360, KartButtons.height));
     });
   }
 

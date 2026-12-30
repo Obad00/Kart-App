@@ -221,15 +221,6 @@ class _CompanyDetailPageState extends State<CompanyDetailPage> {
               foregroundColor: detail.isFollowing
                   ? colors.onSurface.withValues(alpha: 0.6)
                   : _themeBlue,
-              side: BorderSide(
-                color: detail.isFollowing
-                    ? colors.onSurface.withValues(alpha: 0.15)
-                    : _themeBlue.withValues(alpha: 0.3),
-              ),
-              padding: const EdgeInsets.symmetric(vertical: 14),
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(14),
-              ),
             ),
           ),
         ),

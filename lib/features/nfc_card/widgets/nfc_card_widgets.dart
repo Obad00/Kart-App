@@ -95,11 +95,6 @@ class NfcPrimaryButton extends StatelessWidget {
           foregroundColor: Colors.white,
           disabledBackgroundColor: KartTokens.fillBlue.withValues(alpha: 0.5),
           disabledForegroundColor: Colors.white,
-          elevation: 0,
-          padding: const EdgeInsets.symmetric(vertical: 16),
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(12),
-          ),
         ),
         child: busy
             ? SizedBox(
@@ -149,10 +144,6 @@ class NfcSecondaryButton extends StatelessWidget {
           foregroundColor: color,
           side: BorderSide(
             color: danger ? t.negative.withValues(alpha: 0.5) : t.softBorder,
-          ),
-          padding: const EdgeInsets.symmetric(vertical: 15),
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(12),
           ),
         ),
         child: Row(

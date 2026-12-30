@@ -9,6 +9,7 @@ import '../../../shared/services/card_service.dart';
 import '../../../core/network/api_endpoints.dart';
 import '../../auth/providers/auth_provider.dart';
 import '../../../core/theme/kart_type.dart';
+import '../../../core/theme/kart_tokens.dart';
 
 class CreateCardForm extends StatefulWidget {
   const CreateCardForm({super.key});
@@ -416,9 +417,7 @@ class _CreateCardFormState extends State<CreateCardForm> {
                     decoration: BoxDecoration(
                       color: const Color(0xFF3B82F6).withValues(alpha: 0.15),
                       borderRadius: BorderRadius.circular(8),
-                      border: Border.all(
-                        color: const Color(0xFF3B82F6).withValues(alpha: 0.3),
-                      ),
+                      border: Border.all(color: KartTokens.of(context).softBorder),
                     ),
                     child: Row(
                       children: [

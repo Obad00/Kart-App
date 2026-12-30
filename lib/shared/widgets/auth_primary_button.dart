@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../core/theme/kart_type.dart';
+import '../../core/theme/kart_buttons.dart';
 
 class AuthPrimaryButton extends StatefulWidget {
   final String label;
@@ -82,7 +83,7 @@ class _AuthPrimaryButtonState extends State<AuthPrimaryButton>
           constraints: BoxConstraints(
             minWidth: widget.expanded ? double.infinity : 200,
           ),
-          height: 58,
+          height: KartButtons.heightOf(context),
           padding: EdgeInsets.symmetric(
             horizontal: widget.expanded ? 24 : 32,
           ),
@@ -90,7 +91,7 @@ class _AuthPrimaryButtonState extends State<AuthPrimaryButton>
             color: isEnabled ? Colors.white : Colors.grey[800],
             // Blanc sur fond clair : un contour fin le garde visible.
             border: isEnabled && Theme.of(context).brightness == Brightness.light ? Border.all(color: const Color(0xFFC9CED6)) : null,
-            borderRadius: BorderRadius.circular(16),
+            borderRadius: KartButtons.borderRadius,
           ),
           child: Center(
             child: widget.loading
@@ -126,7 +127,6 @@ class _AuthPrimaryButtonState extends State<AuthPrimaryButton>
                             color: isEnabled ? Colors.black : Colors.grey[500],
                             fontWeight: FontWeight.w600,
                             fontSize: KartType.body,
-                            letterSpacing: 0.5,
                           ),
                         ),
                       ],

@@ -15,6 +15,7 @@ import '../../../shared/widgets/social_row.dart';
 import '../../../shared/widgets/glass_sheet.dart';
 import '../../profile/widgets/login_email.dart';
 import '../../../core/theme/kart_type.dart';
+import '../../../core/theme/kart_buttons.dart';
 
 final List<String> _schools = [
   'Université Cheikh Anta Diop (UCAD)',
@@ -1312,9 +1313,9 @@ class _CompletionFormPageState extends State<CompletionFormPage> {
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
         decoration: BoxDecoration(
           color: const Color(0xFF3B82F6).withValues(alpha: 0.1),
-          borderRadius: BorderRadius.circular(10),
-          border:
-              Border.all(color: const Color(0xFF3B82F6).withValues(alpha: 0.2)),
+          borderRadius: KartButtons.borderRadius,
+          border: Border.fromBorderSide(
+              KartButtons.outline(KartTokens.of(context))),
         ),
         child: const Row(
           mainAxisSize: MainAxisSize.min,

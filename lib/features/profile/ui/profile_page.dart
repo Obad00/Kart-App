@@ -55,6 +55,7 @@ import '../../../shared/utils/status_bar_style.dart';
 import '../../../shared/widgets/glass_sheet.dart';
 import '../../../core/theme/kart_type.dart';
 import '../../../shared/widgets/touch_target.dart';
+import '../../../core/theme/kart_buttons.dart';
 
 /// Ouvre la feuille « Couleur et logo » (couleur d'accent et logo de la
 /// carte). Depuis le Profil, et depuis « Personnaliser ma carte publique ».
@@ -677,8 +678,6 @@ class _ProfilePageState extends State<ProfilePage>
                   // ou blanc selon elle.
                   backgroundColor: context.companyButtonFill,
                   foregroundColor: readableForegroundOn(context.companyButtonFill),
-                  elevation: 0,
-                  padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 12),
                   // fontFamily explicite : ElevatedButton.styleFrom(textStyle: ...)
                   // remplace entièrement le DefaultTextStyle ambiant (celui du thème,
                   // en Archivo) au lieu de le compléter — sans ce fontFamily, ce
@@ -687,9 +686,6 @@ class _ProfilePageState extends State<ProfilePage>
                       fontFamily: KartType.text,
                       fontSize: KartType.body,
                       fontWeight: FontWeight.w600),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(14),
-                  ),
                 ),
               ),
             ),
@@ -704,13 +700,6 @@ class _ProfilePageState extends State<ProfilePage>
                         fontSize: KartType.body,
                         fontWeight: FontWeight.w600,
                         color: companyColor)),
-                style: OutlinedButton.styleFrom(
-                  side: BorderSide(color: companyColor.withValues(alpha: 0.3)),
-                  padding: const EdgeInsets.symmetric(vertical: 14),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(14),
-                  ),
-                ),
               ),
             ),
           ],
@@ -1144,8 +1133,8 @@ class _ProfilePageState extends State<ProfilePage>
               foregroundColor: companyColor,
               padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
               shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(10),
-                side: BorderSide(color: companyColor.withValues(alpha: 0.2)),
+                borderRadius: KartButtons.borderRadius,
+                side: KartButtons.outline(KartTokens.of(context)),
               ),
             ),
             child: const Text(
@@ -1171,13 +1160,13 @@ class _ProfilePageState extends State<ProfilePage>
           color: Colors.transparent,
           child: InkWell(
             onTap: () => _showLogoutDialog(context),
-            borderRadius: BorderRadius.circular(16),
+            borderRadius: KartButtons.borderRadius,
             child: Container(
               width: double.infinity,
-              padding: const EdgeInsets.symmetric(vertical: 16),
+              height: KartButtons.heightOf(context),
               decoration: BoxDecoration(
                 color: Colors.red.withValues(alpha: 0.08),
-                borderRadius: BorderRadius.circular(16),
+                borderRadius: KartButtons.borderRadius,
                 border: Border.all(
                   color: Colors.red.withValues(alpha: 0.15),
                 ),
@@ -1194,9 +1183,8 @@ class _ProfilePageState extends State<ProfilePage>
                   Text(
                     'Se déconnecter',
                     style: TextStyle(
-                      fontFamily: KartType.titles,
                       color: Colors.red.shade400,
-                      fontSize: KartType.cardTitle,
+                      fontSize: KartType.body,
                       fontWeight: FontWeight.w600,
                     ),
                   ),
@@ -1989,10 +1977,6 @@ class _BrandingEditorState extends State<_BrandingEditor> {
                 style: ElevatedButton.styleFrom(
                   backgroundColor: KartTokens.fillBlue,
                   foregroundColor: Colors.white,
-                  padding: const EdgeInsets.symmetric(vertical: 16),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(14),
-                  ),
                 ),
                 child: _saving
                     ? Row(

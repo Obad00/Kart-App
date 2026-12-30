@@ -97,8 +97,6 @@ class _HiddenCardBannerState extends State<HiddenCardBanner> {
                   style: ElevatedButton.styleFrom(
                     backgroundColor: KartTokens.fillBlue,
                     foregroundColor: Colors.white,
-                    elevation: 0,
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
                   ),
                   child: Text(_busy ? 'Un instant…' : 'Rendre ma carte visible'),
                 ),

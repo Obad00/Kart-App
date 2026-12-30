@@ -268,9 +268,6 @@ class _HomeShellState extends State<HomeShell>
                       style: ElevatedButton.styleFrom(
                         backgroundColor: KartTokens.fillBlue,
                         foregroundColor: Colors.white,
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(12),
-                        ),
                       ),
                       child: const Text('Mettre à jour'),
                     ),
@@ -1026,9 +1023,6 @@ class _ProfileReminderDialog extends StatelessWidget {
                         onPressed: () => Navigator.of(context).pop(),
                         style: TextButton.styleFrom(
                           padding: const EdgeInsets.symmetric(vertical: 14),
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(14),
-                          ),
                         ),
                         child: Text(
                           'Plus tard',
@@ -1054,11 +1048,6 @@ class _ProfileReminderDialog extends StatelessWidget {
                         style: ElevatedButton.styleFrom(
                           backgroundColor: _accentColor,
                           foregroundColor: Colors.white,
-                          padding: const EdgeInsets.symmetric(vertical: 14),
-                          elevation: 0,
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(14),
-                          ),
                         ),
                         child: const Text(
                           'Compléter',

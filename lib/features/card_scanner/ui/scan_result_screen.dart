@@ -363,10 +363,6 @@ class _ScanResultScreenState extends State<ScanResultScreen> {
                   backgroundColor: KartTokens.fillBlue,
                   foregroundColor: Colors.white,
                   disabledBackgroundColor: KartTokens.fillBlue.withValues(alpha: 0.5),
-                  padding: const EdgeInsets.symmetric(vertical: 16),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(14),
-                  ),
                 ),
               ),
             ),

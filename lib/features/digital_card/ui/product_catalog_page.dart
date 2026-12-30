@@ -11,6 +11,7 @@ import '../../../shared/widgets/auth_text_field.dart';
 import '../../../shared/widgets/glass_sheet.dart';
 import '../data/product_catalog_service.dart';
 import '../../../core/theme/kart_type.dart';
+import '../../../core/theme/kart_tokens.dart';
 
 class ProductCatalogPage extends StatefulWidget {
   const ProductCatalogPage({super.key});
@@ -347,7 +348,7 @@ class _ProductCatalogPageState extends State<ProductCatalogPage> {
                                 ),
                               ),
                               if (catalog.products.length < catalog.maxProducts)
-                                FilledButton.tonalIcon(
+                                FilledButton.icon(
                                   onPressed:
                                       _saving ? null : () => _editProduct(),
                                   icon: const Icon(Icons.add),
@@ -385,6 +386,9 @@ class _ProductCatalogPageState extends State<ProductCatalogPage> {
                             Align(
                               alignment: Alignment.centerLeft,
                               child: OutlinedButton.icon(
+                                style: OutlinedButton.styleFrom(
+                                  foregroundColor: KartTokens.readableBlue(context),
+                                ),
                                 onPressed:
                                     _requesting ? null : _requestMoreProducts,
                                 icon: _requesting
@@ -469,7 +473,7 @@ class _CatalogLayoutChoice extends StatelessWidget {
             color: selected ? accent.withValues(alpha: 0.1) : colors.surface,
             borderRadius: BorderRadius.circular(14),
             border: Border.all(
-              color: selected ? accent : colors.outlineVariant,
+              color: selected ? KartTokens.of(context).activeBlue : colors.outlineVariant,
               width: selected ? 2 : 1,
             ),
           ),
@@ -690,7 +694,9 @@ class _ProductTile extends StatelessWidget {
             Text(
               product.isAvailable ? 'En stock' : 'Indisponible',
               style: TextStyle(
-                color: product.isAvailable ? colors.primary : colors.error,
+                color: product.isAvailable
+                    ? KartTokens.readableBlue(context)
+                    : KartTokens.textColor(context, colors.error),
                 fontWeight: FontWeight.w600,
               ),
             ),
@@ -764,7 +770,7 @@ class _EmptyCatalog extends StatelessWidget {
             style: TextStyle(color: colors.onSurfaceVariant),
           ),
           const SizedBox(height: 14),
-          FilledButton.tonalIcon(
+          FilledButton.icon(
             onPressed: onAdd,
             icon: const Icon(Icons.add),
             label: const Text('Ajouter un produit'),

@@ -139,10 +139,6 @@ class CommunityHeader extends StatelessWidget {
         foregroundColor: palette.onButton,
         disabledBackgroundColor: palette.button,
         disabledForegroundColor: palette.onButton,
-        elevation: 0,
-        minimumSize: const Size(0, 44),
-        padding: const EdgeInsets.symmetric(horizontal: 24),
-        shape: const StadiumBorder(),
       ),
       child: busy
           ? SizedBox.square(

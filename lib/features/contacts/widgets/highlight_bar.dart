@@ -626,10 +626,6 @@ class _CreateHighlightSheetState extends State<_CreateHighlightSheet> {
                       ? KartTokens.fillFor(widget.accentColor)
                       : KartTokens.fillBlue,
                   foregroundColor: Colors.white,
-                  padding: const EdgeInsets.symmetric(vertical: 14),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(12),
-                  ),
                   disabledBackgroundColor: (widget.isCompanyUser
                           ? KartTokens.fillFor(widget.accentColor)
                           : KartTokens.fillBlue)

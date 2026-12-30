@@ -263,10 +263,6 @@ class _ImagePreviewScreenState extends State<ImagePreviewScreen> {
                 style: ElevatedButton.styleFrom(
                   backgroundColor: KartTokens.fillBlue,
                   foregroundColor: Colors.white,
-                  padding: const EdgeInsets.symmetric(vertical: 16),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(14),
-                  ),
                 ),
               ),
             ),
@@ -283,10 +279,6 @@ class _ImagePreviewScreenState extends State<ImagePreviewScreen> {
                     color: isDark
                         ? Colors.white.withValues(alpha: 0.3)
                         : Colors.black.withValues(alpha: 0.3),
-                  ),
-                  padding: const EdgeInsets.symmetric(vertical: 16),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(14),
                   ),
                 ),
               ),

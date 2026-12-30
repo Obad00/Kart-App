@@ -15,6 +15,7 @@ import '../widgets/invitation_category_field.dart';
 import '../widgets/invitation_sheets.dart';
 import '../widgets/invitation_widgets.dart';
 import '../../../core/theme/kart_type.dart';
+import '../../../core/theme/kart_tokens.dart';
 
 const _themeBlue = Color(0xFF3B82F6);
 
@@ -509,7 +510,7 @@ class _LimitedAccessBanner extends StatelessWidget {
       decoration: BoxDecoration(
         color: _themeBlue.withValues(alpha: 0.08),
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: _themeBlue.withValues(alpha: 0.25)),
+        border: Border.all(color: KartTokens.of(context).softBorder),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,

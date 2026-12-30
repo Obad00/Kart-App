@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import '../../../core/network/api_endpoints.dart';
 import '../models/discoverable_company.dart';
 import '../../../core/theme/kart_type.dart';
+import '../../../core/theme/kart_buttons.dart';
 
 const _themeBlue = Color(0xFF3B82F6);
 
@@ -123,15 +124,7 @@ class CompanyDiscoverCard extends StatelessWidget {
               style: OutlinedButton.styleFrom(
                 foregroundColor:
                     company.isFollowing ? colors.onSurface.withValues(alpha: 0.6) : _themeBlue,
-                side: BorderSide(
-                  color: company.isFollowing
-                      ? colors.onSurface.withValues(alpha: 0.15)
-                      : _themeBlue.withValues(alpha: 0.3),
-                ),
-                padding: const EdgeInsets.symmetric(vertical: 9),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(999),
-                ),
+          minimumSize: const Size(0, KartButtons.compactHeight),
               ),
               child: Text(
                 company.isFollowing ? 'Suivi' : 'Suivre',

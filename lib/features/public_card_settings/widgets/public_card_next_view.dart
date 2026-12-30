@@ -5,6 +5,7 @@ import '../../../shared/widgets/fit_words_text.dart';
 import '../models/public_card_settings.dart';
 import '../public_card_styles.dart';
 import 'public_card_thumbnail.dart' show PreviewIdentity;
+import '../../../core/theme/kart_buttons.dart';
 
 /// Page publique en disposition Bento ou Éditorial, dessinée d'après le
 /// site en ligne (LayoutBento / LayoutEditorial et leurs blocs,
@@ -465,7 +466,7 @@ class PublicCardNextSaveButton extends StatelessWidget {
       padding: EdgeInsets.symmetric(horizontal: 16 * unit),
       decoration: BoxDecoration(
         color: background,
-        borderRadius: BorderRadius.circular(999),
+        borderRadius: BorderRadius.circular(KartButtons.radius * unit),
         boxShadow: [
           BoxShadow(
             color: shadow.color,

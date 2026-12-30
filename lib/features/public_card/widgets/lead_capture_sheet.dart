@@ -213,10 +213,6 @@ class _LeadCaptureSheetState extends State<LeadCaptureSheet> {
               style: ElevatedButton.styleFrom(
                 backgroundColor: KartTokens.fillBlue,
                 foregroundColor: Colors.white,
-                padding: const EdgeInsets.all(16),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(12),
-                ),
               ),
               child: _isLoading
                   ? SizedBox(

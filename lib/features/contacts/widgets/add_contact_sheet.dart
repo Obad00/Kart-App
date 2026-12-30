@@ -176,10 +176,6 @@ class _AddContactSheetState extends State<_AddContactSheet> {
                 style: ElevatedButton.styleFrom(
                   backgroundColor: KartTokens.fillBlue,
                   foregroundColor: Colors.white,
-                  padding: const EdgeInsets.symmetric(vertical: 14),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(12),
-                  ),
                   disabledBackgroundColor:
                       KartTokens.fillBlue.withValues(alpha: 0.4),
                 ),

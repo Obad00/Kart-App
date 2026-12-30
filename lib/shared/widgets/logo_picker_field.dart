@@ -7,6 +7,7 @@ import '../utils/crop_image.dart';
 import '../../shared/widgets/glass_sheet.dart';
 import '../../core/ui/feedback/feedback_overlay.dart';
 import '../../core/theme/kart_type.dart';
+import '../../core/theme/kart_buttons.dart';
 
 /// Choix proposé après la sélection d'un logo.
 enum _LogoMode {
@@ -252,10 +253,6 @@ class _LogoPickerFieldState extends State<LogoPickerField> {
                   style: ElevatedButton.styleFrom(
                     backgroundColor: KartTokens.fillBlue,
                     foregroundColor: Colors.white,
-                    padding: const EdgeInsets.symmetric(vertical: 14),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(14),
-                    ),
                   ),
                   child: const Text(
                     'Ajuster',
@@ -277,13 +274,6 @@ class _LogoPickerFieldState extends State<LogoPickerField> {
                       Navigator.pop(sheetContext, _LogoMode.crop),
                   style: OutlinedButton.styleFrom(
                     foregroundColor: colors.onSurface,
-                    padding: const EdgeInsets.symmetric(vertical: 14),
-                    side: BorderSide(
-                      color: colors.onSurface.withValues(alpha: 0.2),
-                    ),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(14),
-                    ),
                   ),
                   child: const Text(
                     'Recadrer',
@@ -485,7 +475,7 @@ class _LogoPickerFieldState extends State<LogoPickerField> {
                               padding: const EdgeInsets.symmetric(vertical: 10),
                               decoration: BoxDecoration(
                                 color: KartTokens.fillBlue,
-                                borderRadius: BorderRadius.circular(10),
+                                borderRadius: KartButtons.borderRadius,
                               ),
                               child: Row(
                                 mainAxisAlignment: MainAxisAlignment.center,
@@ -519,7 +509,7 @@ class _LogoPickerFieldState extends State<LogoPickerField> {
                               padding: const EdgeInsets.all(10),
                               decoration: BoxDecoration(
                                 color: Colors.red.withValues(alpha: 0.1),
-                                borderRadius: BorderRadius.circular(10),
+                                borderRadius: KartButtons.borderRadius,
                                 border: Border.all(
                                   color: Colors.red.withValues(alpha: 0.3),
                                 ),

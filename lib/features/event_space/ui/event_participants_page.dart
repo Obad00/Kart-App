@@ -9,7 +9,6 @@ import '../../../shared/widgets/app_search_bar.dart';
 import '../../../shared/widgets/filter_pill_chip.dart';
 import '../../../shared/widgets/glass_app_bar.dart';
 import '../../../shared/widgets/social_row.dart';
-import '../../../shared/widgets/text_scale_clamp.dart';
 import '../../explore/models/explore_user.dart';
 import '../../explore/providers/connection_store.dart';
 import '../../explore/widgets/connect_action_button.dart';
@@ -19,6 +18,7 @@ import '../services/event_space_service.dart';
 import '../widgets/report_sheet.dart';
 import 'event_visibility_sheet.dart';
 import '../../../core/theme/kart_type.dart';
+import '../../../core/theme/kart_buttons.dart';
 
 /// Participants d'un événement : règle réciproque appliquée par le serveur
 /// (seuls les participants visibles se voient ; l'organisateur voit tout le
@@ -172,7 +172,7 @@ class _EventParticipantsPageState extends State<EventParticipantsPage> {
                   ),
               const SizedBox(height: 4),
               SizedBox(
-                height: TextScaleClamp.grow(context, 48),
+                height: KartButtons.heightOf(context),
                 child: ConnectActionButton(
                   userId: person.id,
                   userName: person.name,
@@ -185,10 +185,7 @@ class _EventParticipantsPageState extends State<EventParticipantsPage> {
                 const SizedBox(height: 8),
                 OutlinedButton(
                   style: OutlinedButton.styleFrom(
-                    foregroundColor: tokens.textPrimary,
-                    minimumSize: Size.fromHeight(TextScaleClamp.grow(context, 48)),
-                    side: BorderSide(color: tokens.textPrimary.withValues(alpha: 0.2)),
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+                    minimumSize: Size.fromHeight(KartButtons.heightOf(context)),
                   ),
                   onPressed: () {
                     Navigator.of(sheetContext).pop();

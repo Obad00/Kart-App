@@ -268,10 +268,6 @@ class _PaymentMethodScreenState extends State<PaymentMethodScreen> {
               foregroundColor: Colors.black,
               disabledBackgroundColor: Colors.white.withValues(alpha: 0.1),
               disabledForegroundColor: Colors.grey,
-              padding: const EdgeInsets.symmetric(vertical: 16),
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(14),
-              ),
             ),
             child: provider.state == PaymentState.loading
                 ? const SizedBox(

@@ -177,10 +177,6 @@ class PaymentResultScreen extends StatelessWidget {
             style: ElevatedButton.styleFrom(
               backgroundColor: Colors.white,
               foregroundColor: Colors.black,
-              padding: const EdgeInsets.symmetric(vertical: 16),
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(14),
-              ),
             ),
             child: Text(
               payment.isSuccessful ? 'Continuer' : 'Réessayer',
