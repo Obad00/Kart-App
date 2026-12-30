@@ -3,6 +3,9 @@ import 'dart:convert';
 import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
 import '../../core/network/api_client.dart';
+import '../../features/explore/models/explore_user.dart';
+import '../../features/explore/providers/connection_store.dart';
+import '../../features/explore/services/explore_service.dart';
 import 'device_info_service.dart';
 
 class CardService {
@@ -372,9 +375,15 @@ class CardService {
   /// côté backend). Retourne { event: {...}, attendees: [...] }.
   static Future<Map<String, dynamic>> fetchEventAttendees(int eventId) async {
     try {
+      final stamp = ConnectionStore.instance.stamp();
       final response = await ApiClient.dio.get('/events/$eventId/attendees');
 
       if (response.data is Map<String, dynamic>) {
+        ExploreService.absorbUsers(
+          stamp,
+          (response.data['attendees'] as List? ?? const []).whereType<Map<String, dynamic>>().map(ExploreUser.fromJson),
+          response,
+        );
         return response.data as Map<String, dynamic>;
       }
 

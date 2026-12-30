@@ -73,6 +73,7 @@ import 'features/profile/services/professional_document_service.dart';
 import 'features/jobmatch/providers/jobmatch_provider.dart';
 import 'features/jobmatch/services/jobmatch_service.dart';
 import 'features/explore/providers/connection_badge_provider.dart';
+import 'features/explore/providers/connection_store.dart';
 import 'shared/tour/tab_bar_tour_gate.dart';
 
 final navigatorKey = GlobalKey<NavigatorState>();
@@ -140,7 +141,12 @@ class _KartAppState extends State<KartApp> {
         ChangeNotifierProvider(create: (_) => CardProvider()),
         ChangeNotifierProvider(create: (_) => HighlightProvider()),
         ChangeNotifierProvider(
-            create: (_) => ContactsProvider()..fetchGroupedContacts()),
+            create: (_) {
+              final contacts = ContactsProvider()..fetchGroupedContacts();
+              // Demande acceptée, d'où que ce soit : contact affiché aussitôt.
+              ConnectionStore.instance.onContactAdded = contacts.fetchGroupedContacts;
+              return contacts;
+            }),
         ChangeNotifierProvider(create: (_) => CompanyProvider()),
         ChangeNotifierProvider(
             create: (_) => PlanProvider(service: PlanService())),

@@ -1,5 +1,7 @@
 class ContactModel {
   final int id;
+  // Compte KART de ce contact, s'il en a un.
+  final int? linkedUserId;
   final String fullname;
   final String? email;
   final String? phone;
@@ -22,6 +24,7 @@ class ContactModel {
 
   ContactModel({
     required this.id,
+    this.linkedUserId,
     required this.fullname,
     this.email,
     this.phone,
@@ -43,6 +46,7 @@ class ContactModel {
   factory ContactModel.fromJson(Map<String, dynamic> json) {
     return ContactModel(
       id: int.tryParse(json['id'].toString()) ?? 0,
+      linkedUserId: int.tryParse('${json['linked_user_id']}'),
       fullname: json['fullname'] ?? json['name'] ?? '',
       email: json['email'],
       phone: json['phone'],
@@ -68,6 +72,7 @@ class ContactModel {
   ContactModel copyWith({bool? isFavorite, String? highlightName}) {
     return ContactModel(
       id: id,
+      linkedUserId: linkedUserId,
       fullname: fullname,
       email: email,
       phone: phone,

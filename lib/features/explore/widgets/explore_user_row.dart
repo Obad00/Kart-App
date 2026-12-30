@@ -1,11 +1,9 @@
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
-import 'package:provider/provider.dart';
 import '../../../core/network/api_endpoints.dart';
 import '../../../shared/utils/initials.dart';
 import '../../public_card/ui/public_card_page.dart';
 import '../models/explore_user.dart';
-import '../providers/explore_provider.dart';
 import 'connect_action_button.dart';
 
 const _accentAmber = Color(0xFFF59E0B);
@@ -42,9 +40,6 @@ class ExploreUserRow extends StatelessWidget {
           // est resservie par le cache hors-ligne (cf. PublicCardPage).
           initialConnectionStatus: user.connectionStatus,
           initialConnectionRequestId: user.connectionRequestId,
-          onConnectionChanged: (status, requestId) => context
-              .read<ExploreProvider>()
-              .updateUserConnection(user.id, status, requestId),
         ),
       ),
     );
@@ -197,12 +192,6 @@ class ExploreUserRow extends StatelessWidget {
                   initialStatus: user.connectionStatus,
                   initialRequestId: user.connectionRequestId,
                   compact: true,
-                  onResolved: () => context
-                      .read<ExploreProvider>()
-                      .removeUserLocally(user.id),
-                  onStatusChanged: (status, requestId) => context
-                      .read<ExploreProvider>()
-                      .updateUserConnection(user.id, status, requestId),
                 ),
               ],
             ),

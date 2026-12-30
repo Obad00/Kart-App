@@ -756,6 +756,7 @@ class _ProfilePageState extends State<ProfilePage>
             style: TextStyle(
               fontSize: 13.5,
               fontWeight: FontWeight.w800,
+              fontFeatures: const [FontFeature.liningFigures()],
               color: colors.onSurface,
             ),
             maxLines: 1,

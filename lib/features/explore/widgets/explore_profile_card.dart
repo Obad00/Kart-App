@@ -4,7 +4,6 @@ import '../../../core/network/api_endpoints.dart';
 import '../../../shared/utils/initials.dart';
 import '../../public_card/ui/public_card_page.dart';
 import '../models/explore_user.dart';
-import '../providers/explore_provider.dart';
 import 'connect_action_button.dart';
 
 const _accentAmber = Color(0xFFF59E0B);
@@ -19,7 +18,6 @@ const _cardWidth = 156.0;
 /// compacte de la liste "Voir tout"/AllProfilesPage).
 class ExploreProfileCard extends StatelessWidget {
   final ExploreUser user;
-  final ExploreProvider? removeFrom;
 
   /// Remplace la ligne "entreprise" par la ville (avec une icône de
   /// localisation) — utilisé par "Professionnels près de vous", où le
@@ -30,7 +28,6 @@ class ExploreProfileCard extends StatelessWidget {
   const ExploreProfileCard({
     super.key,
     required this.user,
-    this.removeFrom,
     this.showCityInsteadOfCompany = false,
   });
 
@@ -54,10 +51,6 @@ class ExploreProfileCard extends StatelessWidget {
           // est resservie par le cache hors-ligne (cf. PublicCardPage).
           initialConnectionStatus: user.connectionStatus,
           initialConnectionRequestId: user.connectionRequestId,
-          onConnectionChanged: removeFrom == null
-              ? null
-              : (status, requestId) =>
-                  removeFrom!.updateUserConnection(user.id, status, requestId),
         ),
       ),
     );
@@ -244,29 +237,11 @@ class ExploreProfileCard extends StatelessWidget {
                       SizedBox(
                         width: double.infinity,
                         child: ConnectActionButton(
-                          // Dérivée du statut/id de demande : quand
-                          // removeFrom!.updateUserConnection() met à jour
-                          // ce user (déclenché depuis CETTE carte ou depuis
-                          // la fiche détail ouverte via _openCard), la clé
-                          // change et Flutter reconstruit ce bouton à neuf
-                          // avec le statut à jour — sans ça, son état
-                          // interne (figé à la première init) ignorerait
-                          // silencieusement tout changement externe.
-                          key: ValueKey(
-                              '${user.id}-${user.connectionStatus}-${user.connectionRequestId}'),
                           userId: user.id,
                           userName: user.name,
                           initialStatus: user.connectionStatus,
                           initialRequestId: user.connectionRequestId,
                           compact: true,
-                          onResolved: removeFrom == null
-                              ? null
-                              : () => removeFrom!.removeUserLocally(user.id),
-                          onStatusChanged: removeFrom == null
-                              ? null
-                              : (status, requestId) => removeFrom!
-                                  .updateUserConnection(
-                                      user.id, status, requestId),
                         ),
                       ),
                     ],

@@ -1,3 +1,5 @@
+import 'dart:ui' show ImageFilter;
+
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
@@ -10,7 +12,6 @@ import '../../../shared/widgets/app_loader.dart';
 import '../../../shared/widgets/glass_app_bar.dart';
 import '../../../shared/widgets/glass_sheet.dart';
 import '../../../shared/widgets/photo_viewer.dart';
-import '../../../shared/widgets/poster_image.dart';
 import '../models/event_space_models.dart';
 import '../services/event_space_service.dart';
 import '../utils/event_space_logic.dart';
@@ -173,7 +174,7 @@ class _EventSpacePageState extends State<EventSpacePage> {
           padding: EdgeInsets.fromLTRB(16, top + 12, 16, 32 + MediaQuery.of(context).padding.bottom),
           children: [
             _Header(event: detail.event, onWebsite: _openUrl),
-            const SizedBox(height: 20),
+            const SizedBox(height: 16),
             if (detail.locked) ..._lockedSection(detail, tokens) else ..._openSections(detail, tokens),
           ],
         ),
@@ -203,7 +204,7 @@ class _EventSpacePageState extends State<EventSpacePage> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Text("Code de l'événement", style: TextStyle(fontSize: 17, fontWeight: FontWeight.w800, color: tokens.textPrimary)),
+            Text("Code de l'événement", style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600, color: tokens.textPrimary)),
             const SizedBox(height: 6),
             Text("Saisissez le code reçu par mail de l'organisateur", style: TextStyle(color: tokens.textSecondary)),
             const SizedBox(height: 16),
@@ -250,6 +251,8 @@ class _EventSpacePageState extends State<EventSpacePage> {
 
   List<Widget> _openSections(EventSpaceDetail detail, KartTokens tokens) {
     final content = detail.content;
+    // Adresse et site : une seule fois s'ils sont déjà dans l'en-tête.
+    final practical = content.practical.withoutRepeats(detail.event);
     final p = detail.participation;
     return [
       if (p != null && detail.networkingEnabled) ...[
@@ -258,7 +261,7 @@ class _EventSpacePageState extends State<EventSpacePage> {
           visible: p.networkingOptIn,
           onChanged: _load,
         ),
-        const SizedBox(height: 20),
+        const SizedBox(height: 16),
       ],
       if (content.hasProgram) ...[
         const _SectionTitle('Programme'),
@@ -272,11 +275,11 @@ class _EventSpacePageState extends State<EventSpacePage> {
           ),
         for (final group in groupByDay<SpaceSession>(content.sessions, (s) => s.startsAt)) ...[
           const SizedBox(height: 12),
-          Text(dayLabel(group.key), style: TextStyle(fontWeight: FontWeight.w800, color: tokens.textPrimary)),
+          Text(dayLabel(group.key), style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: tokens.textPrimary)),
           const SizedBox(height: 6),
           for (final s in group.value) _SessionTile(session: s, onTap: () => _openSession(s)),
         ],
-        const SizedBox(height: 24),
+        const SizedBox(height: 16),
       ],
       if (content.speakers.isNotEmpty) ...[
         const _SectionTitle('Intervenants'),
@@ -286,11 +289,11 @@ class _EventSpacePageState extends State<EventSpacePage> {
             leading: sp.photoUrl != null
                 ? SpaceImage(url: sp.photoUrl!, width: 44, height: 44, borderRadius: BorderRadius.circular(22), placeholderIcon: Icons.person_outline)
                 : CircleAvatar(radius: 22, child: Text(sp.name.isEmpty ? '?' : sp.name[0].toUpperCase())),
-            title: Text(sp.name, style: TextStyle(fontWeight: FontWeight.w700, color: tokens.textPrimary)),
-            subtitle: sp.subtitle.isEmpty ? null : Text(sp.subtitle),
+            title: Text(sp.name, style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600, color: tokens.textPrimary)),
+            subtitle: sp.subtitle.isEmpty ? null : Text(sp.subtitle, style: TextStyle(fontSize: 14, color: tokens.textSecondary)),
             onTap: sp.bio == null ? null : () => _openSpeaker(sp),
           ),
-        const SizedBox(height: 24),
+        const SizedBox(height: 16),
       ],
       if (content.partners.isNotEmpty) ...[
         const _SectionTitle('Partenaires'),
@@ -326,25 +329,26 @@ class _EventSpacePageState extends State<EventSpacePage> {
               ),
           ],
         ),
-        const SizedBox(height: 24),
+        const SizedBox(height: 16),
       ],
-      if (!content.practical.isEmpty) ...[
+      if (!practical.isEmpty) ...[
         const _SectionTitle('Infos pratiques'),
-        _PracticalInfo(practical: content.practical, onUrl: _openUrl),
-        const SizedBox(height: 24),
+        _PracticalInfo(practical: practical, onUrl: _openUrl),
+        const SizedBox(height: 16),
       ],
       const _SectionTitle('Participants'),
       _Card(
         child: ListTile(
           contentPadding: EdgeInsets.zero,
           leading: Icon(Icons.groups_rounded, color: tokens.activeBlue),
-          title: Text(detail.isTeam ? 'Tous les inscrits' : 'Voir les participants', style: TextStyle(fontWeight: FontWeight.w700, color: tokens.textPrimary)),
+          title: Text(detail.isTeam ? 'Tous les inscrits' : 'Voir les participants', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600, color: tokens.textPrimary)),
           subtitle: Text(
             detail.isTeam
                 ? "En tant qu'organisateur, vous voyez tous les inscrits, visibles ou non."
                 : detail.participantsListOpen
                     ? 'Les participants qui ont activé leur visibilité.'
                     : 'Activez votre visibilité pour voir les participants et être vu·e.',
+            style: TextStyle(fontSize: 14, color: tokens.textSecondary),
           ),
           trailing: const Icon(Icons.chevron_right_rounded),
           onTap: () async {
@@ -382,7 +386,7 @@ class _EventSpacePageState extends State<EventSpacePage> {
                   style: TextStyle(color: tokens.textSecondary, fontSize: 13),
                 ),
                 const SizedBox(height: 8),
-                Text(s.title, style: TextStyle(fontSize: 20, fontWeight: FontWeight.w800, color: tokens.textPrimary)),
+                Text(s.title, style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700, color: tokens.textPrimary)),
                 if (s.speakers.isNotEmpty) ...[
                   const SizedBox(height: 12),
                   for (final sp in s.speakers)
@@ -414,7 +418,7 @@ class _EventSpacePageState extends State<EventSpacePage> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(sp.name, style: TextStyle(fontSize: 20, fontWeight: FontWeight.w800, color: tokens.textPrimary)),
+                Text(sp.name, style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700, color: tokens.textPrimary)),
                 if (sp.subtitle.isNotEmpty) Text(sp.subtitle, style: TextStyle(color: tokens.textSecondary)),
                 const SizedBox(height: 12),
                 Text(sp.bio ?? '', style: TextStyle(color: tokens.textPrimary, height: 1.4)),
@@ -427,63 +431,155 @@ class _EventSpacePageState extends State<EventSpacePage> {
   }
 }
 
+/// En-tête : affiche nette sur son propre flou, puis titre, date et lieu, et
+/// l'organisateur sur verre dépoli. Texte blanc sur un voile assez sombre
+/// pour rester lisible sur une affiche claire.
 class _Header extends StatelessWidget {
   final SpaceEvent event;
   final Future<void> Function(String?) onWebsite;
 
   const _Header({required this.event, required this.onWebsite});
 
+  static const _night = Color(0xFF002842);
+
   @override
   Widget build(BuildContext context) {
-    final tokens = KartTokens.of(context);
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        if (event.imageUrl != null) ...[
-          PosterImage(imageUrl: event.imageUrl!, onTap: () => PhotoViewer.show(context, event.imageUrl!)),
-          const SizedBox(height: 16),
-        ],
-        Text(event.name, style: TextStyle(fontSize: 24, fontWeight: FontWeight.w900, color: tokens.textPrimary)),
-        if (event.editionLabel != null)
-          Text(event.editionLabel!, style: TextStyle(fontWeight: FontWeight.w700, color: tokens.textSecondary)),
-        const SizedBox(height: 8),
-        if (event.registrationFull && !event.ended) ...[
-          EventTag(label: 'Complet', background: tokens.textPrimary, foreground: Theme.of(context).colorScheme.surface),
-          const SizedBox(height: 8),
-        ],
-        _InfoLine(icon: Icons.event_rounded, text: eventDatesLabel(event.startsAtDate, event.endsAt)),
-        if (event.location != null || event.city != null)
-          _InfoLine(icon: Icons.place_outlined, text: [event.location, event.city].whereType<String>().toSet().join(', ')),
-        if (event.organizerName != null)
+    final image = event.imageUrl;
+    final muted = Colors.white.withValues(alpha: 0.85);
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(24),
+      child: Stack(
+        children: [
+          const Positioned.fill(child: ColoredBox(color: _night)),
+          if (image != null)
+            Positioned.fill(
+              child: ImageFiltered(
+                imageFilter: ImageFilter.blur(sigmaX: 28, sigmaY: 28, tileMode: TileMode.clamp),
+                child: CachedNetworkImage(imageUrl: image, fit: BoxFit.cover, errorWidget: (_, __, ___) => const SizedBox.shrink()),
+              ),
+            ),
+          Positioned.fill(
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  colors: [Colors.black.withValues(alpha: 0.25), Colors.black.withValues(alpha: 0.7)],
+                  stops: const [0, 0.5],
+                ),
+              ),
+            ),
+          ),
           Padding(
-            padding: const EdgeInsets.only(top: 6),
-            child: Row(
+            padding: const EdgeInsets.all(16),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                if (event.organizerLogoUrl != null)
-                  Padding(
-                    padding: const EdgeInsets.only(right: 8),
-                    child: ClipRRect(
-                      borderRadius: BorderRadius.circular(6),
-                      child: CachedNetworkImage(imageUrl: event.organizerLogoUrl!, width: 24, height: 24, fit: BoxFit.contain, errorWidget: (_, __, ___) => const SizedBox.shrink()),
+                if (image != null) ...[
+                  Semantics(
+                    button: true,
+                    label: "Voir l'affiche en plein écran",
+                    child: GestureDetector(
+                      onTap: () => PhotoViewer.show(context, image),
+                      child: ConstrainedBox(
+                        constraints: const BoxConstraints(maxHeight: 260),
+                        child: Center(
+                          child: ClipRRect(
+                            borderRadius: BorderRadius.circular(16),
+                            child: CachedNetworkImage(
+                              imageUrl: image,
+                              fit: BoxFit.contain,
+                              placeholder: (_, __) => const SizedBox(height: 180),
+                              errorWidget: (_, __, ___) => const SizedBox.shrink(),
+                            ),
+                          ),
+                        ),
+                      ),
                     ),
                   ),
-                Expanded(child: Text('Organisé par ${event.organizerName}', style: TextStyle(color: tokens.textSecondary))),
+                  const SizedBox(height: 16),
+                ],
+                Text(event.name, textAlign: TextAlign.center, style: const TextStyle(fontSize: 22, height: 1.2, fontWeight: FontWeight.w700, color: Colors.white)),
+                if (event.editionLabel != null)
+                  Text(event.editionLabel!, textAlign: TextAlign.center, style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: muted)),
+                if (event.registrationFull && !event.ended) ...[
+                  const SizedBox(height: 8),
+                  const Center(child: EventTag(label: 'Complet', background: Colors.white, foreground: Colors.black)),
+                ],
+                const SizedBox(height: 8),
+                _line(Icons.event_rounded, eventDatesLabel(event.startsAtDate, event.endsAt), muted),
+                _line(Icons.place_outlined, event.fullPlace, muted),
+                if (event.organizerName != null || isHttpsUrl(event.websiteUrl)) ...[
+                  const SizedBox(height: 14),
+                  _glass(context),
+                ],
               ],
             ),
           ),
-        if (isHttpsUrl(event.websiteUrl))
-          Align(
-            alignment: Alignment.centerLeft,
-            child: TextButton.icon(
-              style: TextButton.styleFrom(padding: EdgeInsets.zero),
-              onPressed: () => onWebsite(event.websiteUrl),
-              icon: const Icon(Icons.open_in_new_rounded, size: 18),
-              label: const Text("Site de l'événement"),
-            ),
-          ),
-      ],
+        ],
+      ),
     );
   }
+
+  Widget _line(IconData icon, String text, Color color) {
+    if (text.isEmpty) return const SizedBox.shrink();
+    return Padding(
+      padding: const EdgeInsets.only(top: 4),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          Icon(icon, size: 16, color: color),
+          const SizedBox(width: 6),
+          Flexible(
+            child: Text(text, textAlign: TextAlign.center, style: TextStyle(fontSize: 14, color: color, fontFeatures: const [FontFeature.liningFigures()])),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _glass(BuildContext context) => ClipRRect(
+        borderRadius: BorderRadius.circular(16),
+        child: BackdropFilter(
+          filter: ImageFilter.blur(sigmaX: 18, sigmaY: 18, tileMode: TileMode.clamp),
+          child: Container(
+            padding: EdgeInsets.fromLTRB(14, 12, 14, isHttpsUrl(event.websiteUrl) ? 4 : 12),
+            decoration: BoxDecoration(
+              color: Colors.white.withValues(alpha: 0.1),
+              borderRadius: BorderRadius.circular(16),
+              border: Border.all(color: Colors.white.withValues(alpha: 0.2)),
+            ),
+            child: Column(
+              children: [
+                if (event.organizerName != null)
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      if (event.organizerLogoUrl != null) ...[
+                        ClipOval(
+                          child: Container(
+                            color: Colors.white,
+                            padding: const EdgeInsets.all(4),
+                            child: CachedNetworkImage(imageUrl: event.organizerLogoUrl!, width: 26, height: 26, fit: BoxFit.contain, errorWidget: (_, __, ___) => const Icon(Icons.business_rounded, size: 22, color: _night)),
+                          ),
+                        ),
+                        const SizedBox(width: 10),
+                      ],
+                      Flexible(child: Text('Organisé par ${event.organizerName}', style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: Colors.white))),
+                    ],
+                  ),
+                if (isHttpsUrl(event.websiteUrl))
+                  TextButton.icon(
+                    style: TextButton.styleFrom(foregroundColor: Colors.white, minimumSize: const Size.fromHeight(44)),
+                    onPressed: () => onWebsite(event.websiteUrl),
+                    icon: const Icon(Icons.open_in_new_rounded, size: 16),
+                    label: const Text("Site de l'événement", style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600)),
+                  ),
+              ],
+            ),
+          ),
+        ),
+      );
 }
 
 class _InfoLine extends StatelessWidget {
@@ -503,7 +599,7 @@ class _InfoLine extends StatelessWidget {
         children: [
           Icon(icon, size: 18, color: tokens.textSecondary),
           const SizedBox(width: 8),
-          Expanded(child: Text(text, style: TextStyle(color: tokens.textSecondary))),
+          Expanded(child: Text(text, style: TextStyle(fontSize: 14, color: tokens.textSecondary))),
         ],
       ),
     );
@@ -517,8 +613,8 @@ class _SectionTitle extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Padding(
-        padding: const EdgeInsets.only(bottom: 10),
-        child: Text(text, style: TextStyle(fontSize: 18, fontWeight: FontWeight.w900, color: KartTokens.of(context).textPrimary)),
+        padding: const EdgeInsets.only(bottom: 8),
+        child: Text(text, style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700, color: KartTokens.of(context).textPrimary)),
       );
 }
 
@@ -569,9 +665,9 @@ class _SessionTile extends StatelessWidget {
             children: [
               Text([time, session.typeLabel, if (session.room != null) session.room!].join(' · '), style: TextStyle(fontSize: 12, color: tokens.textSecondary)),
               const SizedBox(height: 2),
-              Text(session.title, style: TextStyle(fontWeight: FontWeight.w700, color: tokens.textPrimary)),
+              Text(session.title, style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600, color: tokens.textPrimary)),
               if (session.speakers.isNotEmpty)
-                Text(session.speakers.map((s) => s.name).join(', '), style: TextStyle(fontSize: 12, color: tokens.textSecondary)),
+                Text(session.speakers.map((s) => s.name).join(', '), style: TextStyle(fontSize: 14, color: tokens.textSecondary)),
             ],
           ),
         ),
@@ -589,7 +685,7 @@ class _PracticalInfo extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final tokens = KartTokens.of(context);
-    final style = TextStyle(color: tokens.textPrimary, height: 1.4);
+    final style = TextStyle(fontSize: 14, color: tokens.textPrimary, height: 1.4);
     return _Card(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -601,7 +697,7 @@ class _PracticalInfo extends StatelessWidget {
             const SizedBox(height: 8),
             Text(
               'Contact : ${[practical.contactName, practical.contactEmail, practical.contactPhone].whereType<String>().join(' · ')}',
-              style: TextStyle(color: tokens.textSecondary),
+              style: TextStyle(fontSize: 14, color: tokens.textSecondary),
             ),
           ],
           if (isHttpsUrl(practical.websiteUrl))
@@ -661,11 +757,12 @@ class _VisibilityCardState extends State<_VisibilityCard> {
         contentPadding: EdgeInsets.zero,
         value: widget.visible,
         onChanged: _busy ? null : _toggle,
-        title: Text('Me rendre visible dans les participants', style: TextStyle(fontWeight: FontWeight.w800, color: tokens.textPrimary)),
+        title: Text('Me rendre visible dans les participants', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600, color: tokens.textPrimary)),
         subtitle: Text(
           widget.visible
               ? 'Les participants visibles vous voient et peuvent vous proposer une connexion.'
               : 'Vous ne voyez pas les autres participants et ils ne vous voient pas.',
+          style: TextStyle(fontSize: 14, color: tokens.textSecondary),
         ),
       ),
     );

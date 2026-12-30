@@ -194,7 +194,6 @@ class _EventHighlightDetailPageState extends State<EventHighlightDetailPage> {
         userId: user.id,
         connectionStatus: _statusToString(user.connectionStatus),
         connectionRequestId: user.connectionRequestId,
-        onResolved: _load,
       ),
     );
   }

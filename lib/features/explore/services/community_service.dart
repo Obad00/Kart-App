@@ -1,6 +1,8 @@
 import '../../../core/network/api_client.dart';
 import '../models/community.dart';
 import '../models/explore_user.dart';
+import '../providers/connection_store.dart';
+import 'explore_service.dart';
 
 class CommunityService {
   Future<List<Community>> fetchCommunities() async {
@@ -13,6 +15,7 @@ class CommunityService {
   /// Membres d'une communauté — cf. CommunityController::members().
   Future<({Community community, List<ExploreUser> members})> fetchMembers(
       int communityId) async {
+    final stamp = ConnectionStore.instance.stamp();
     final response =
         await ApiClient.dio.get('/communities/$communityId/members');
     final community =
@@ -20,6 +23,7 @@ class CommunityService {
     final members = (response.data['data'] as List)
         .map((e) => ExploreUser.fromJson(e as Map<String, dynamic>))
         .toList();
+    ExploreService.absorbUsers(stamp, members, response);
     return (community: community, members: members);
   }
 

@@ -15,6 +15,7 @@ class FeedbackOverlay {
     BuildContext context, {
     required String title,
     required String subtitle,
+    OverlayState? overlay,
   }) {
     _show(
       context,
@@ -25,6 +26,7 @@ class FeedbackOverlay {
       iconColor: Theme.of(context).brightness == Brightness.dark
           ? Colors.greenAccent
           : Colors.green.shade600,
+      overlay: overlay,
       duration: _duration,
     );
   }
@@ -50,6 +52,7 @@ class FeedbackOverlay {
     BuildContext context, {
     required String title,
     required String subtitle,
+    OverlayState? overlay,
   }) {
     _show(
       context,
@@ -57,6 +60,7 @@ class FeedbackOverlay {
       subtitle: subtitle,
       icon: Icons.error_rounded,
       iconColor: Colors.redAccent,
+      overlay: overlay,
       duration: _duration,
     );
   }
@@ -69,11 +73,13 @@ class FeedbackOverlay {
     required IconData icon,
     required Color iconColor,
     required Duration duration,
+    // Gardé avant une attente : l'écran d'origine a pu disparaître.
+    OverlayState? overlay,
   }) {
     // Un seul style de message dans toute l'app (celui de la déconnexion) :
     // en haut, pleine largeur, posé sur l'Overlay du Navigator pour rester
     // visible pendant un changement d'écran.
-    final overlay = Overlay.of(context);
+    final target = overlay ?? Overlay.of(context);
     late OverlayEntry entry;
     final visible = ValueNotifier<bool>(true);
 
@@ -116,7 +122,7 @@ class FeedbackOverlay {
       ),
     );
 
-    overlay.insert(entry);
+    target.insert(entry);
 
     Timer(duration, () {
       // Déclenche le fondu de sortie plutôt que de retirer l'entrée

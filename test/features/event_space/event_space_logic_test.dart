@@ -95,4 +95,13 @@ void main() {
       expect(person.connectionRequestId, 9);
     });
   });
+
+  test('adresse et site identiques, à la forme près', () {
+    expect(sameAddress('King Fahd Palace, Dakar', 'king fahd palace  Dakar'), isTrue);
+    expect(sameAddress('King Fahd Palace', 'CICAD'), isFalse);
+    expect(sameAddress(null, null), isFalse);
+    expect(sameWebsite('https://www.Exemple.test/', 'https://exemple.test'), isTrue);
+    expect(sameWebsite('https://exemple.test/a', 'https://exemple.test/b'), isFalse);
+    expect(sameWebsite(null, null), isFalse);
+  });
 }

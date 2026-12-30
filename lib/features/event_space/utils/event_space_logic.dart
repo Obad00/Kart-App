@@ -120,3 +120,23 @@ bool isHttpsUrl(String? value) {
   final uri = Uri.tryParse(value.trim());
   return uri != null && uri.scheme == 'https' && uri.host.isNotEmpty;
 }
+
+String _plain(String? value) => (value ?? '')
+    .toLowerCase()
+    .replaceAll(RegExp(r'[\s,.;·–-]+'), ' ')
+    .trim();
+
+/// Même adresse, à la ponctuation et aux majuscules près.
+bool sameAddress(String? a, String? b) => _plain(a).isNotEmpty && _plain(a) == _plain(b);
+
+/// Même site : majuscules du domaine, « www. » et « / » final ignorés.
+bool sameWebsite(String? a, String? b) {
+  String key(String? value) {
+    final uri = Uri.tryParse((value ?? '').trim());
+    if (uri == null || uri.host.isEmpty) return '';
+    final path = uri.path.replaceAll(RegExp(r'/+$'), '');
+    return '${uri.host.toLowerCase().replaceFirst('www.', '')}$path?${uri.query}';
+  }
+
+  return key(a).isNotEmpty && key(a) == key(b);
+}

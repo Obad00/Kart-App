@@ -1,4 +1,5 @@
 import '../../explore/models/explore_user.dart';
+import '../utils/event_space_logic.dart';
 
 String? _str(dynamic value) {
   final s = value?.toString();
@@ -54,6 +55,12 @@ class SpaceEvent {
     this.status,
     this.registrationFull = false,
   });
+
+  /// « Lieu, Ville », sans répéter la ville si le lieu la contient déjà.
+  String get fullPlace {
+    if (location != null && city != null && location!.toLowerCase().contains(city!.toLowerCase())) return location!;
+    return [location, city].whereType<String>().join(', ');
+  }
 
   factory SpaceEvent.fromJson(Map<String, dynamic> json) {
     final organizer = (json['organizer'] as Map?)?.cast<String, dynamic>() ?? const {};
@@ -211,6 +218,17 @@ class SpacePractical {
     );
   }
 
+  /// Sans l'adresse et le site déjà affichés en haut de la page.
+  SpacePractical withoutRepeats(SpaceEvent event) => SpacePractical(
+        websiteUrl: sameWebsite(websiteUrl, event.websiteUrl) ? null : websiteUrl,
+        address: sameAddress(address, event.fullPlace) || sameAddress(address, event.location) ? null : address,
+        access: access,
+        info: info,
+        contactName: contactName,
+        contactEmail: contactEmail,
+        contactPhone: contactPhone,
+      );
+
   bool get hasContact => contactName != null || contactEmail != null || contactPhone != null;
   bool get isEmpty => address == null && access == null && info == null && !hasContact && websiteUrl == null;
 }
@@ -352,12 +370,7 @@ class SpacePerson {
       cardSlug: _str(json['card_slug']),
       cardIsPublic: json['card_is_public'] == true,
       fields: fields,
-      connectionStatus: switch (json['connection_status']) {
-        'contact' => ConnectionStatus.contact,
-        'pending_sent' => ConnectionStatus.pendingSent,
-        'pending_received' => ConnectionStatus.pendingReceived,
-        _ => ConnectionStatus.none,
-      },
+      connectionStatus: connectionStatusFromApi(json['connection_status']),
       connectionRequestId: (json['connection_request_id'] as num?)?.toInt(),
       networkingVisible: json['networking_visible'] as bool?,
       entrySourceLabel: _str(json['entry_source_label']),

@@ -9,6 +9,7 @@ import '../../../shared/widgets/app_search_bar.dart';
 import '../../../shared/widgets/glass_app_bar.dart';
 import '../../../shared/widgets/glass_sheet.dart';
 import '../../explore/models/explore_user.dart';
+import '../../explore/providers/connection_store.dart';
 import '../../explore/widgets/connect_action_button.dart';
 import '../../public_card/ui/public_card_page.dart';
 import '../models/event_space_models.dart';
@@ -59,14 +60,19 @@ class _EventParticipantsPageState extends State<EventParticipantsPage> {
     super.dispose();
   }
 
+  // Seule la dernière demande compte : une recherche lente ne doit pas
+  // remplacer la liste rétablie par la croix.
+  int _request = 0;
+
   Future<void> _load() async {
+    final request = ++_request;
     setState(() {
       _loading = _people.isEmpty;
       _error = null;
     });
     try {
       final page = await _service.participants(widget.eventId, search: _search.text.trim(), category: _category);
-      if (!mounted) return;
+      if (!mounted || request != _request) return;
       setState(() {
         _last = page;
         _people
@@ -75,7 +81,7 @@ class _EventParticipantsPageState extends State<EventParticipantsPage> {
         _loading = false;
       });
     } catch (e) {
-      if (!mounted) return;
+      if (!mounted || request != _request) return;
       setState(() {
         _error = getErrorMessage(e, fallback: 'Les participants ne sont pas disponibles.');
         _loading = false;
@@ -86,10 +92,11 @@ class _EventParticipantsPageState extends State<EventParticipantsPage> {
   Future<void> _loadMore() async {
     final last = _last;
     if (_loadingMore || last == null || last.currentPage >= last.lastPage) return;
+    final request = _request;
     setState(() => _loadingMore = true);
     try {
       final page = await _service.participants(widget.eventId, search: _search.text.trim(), category: _category, page: last.currentPage + 1);
-      if (!mounted) return;
+      if (!mounted || request != _request) return;
       setState(() {
         _last = page;
         final known = _people.map((p) => p.id).toSet();
@@ -102,8 +109,13 @@ class _EventParticipantsPageState extends State<EventParticipantsPage> {
     }
   }
 
-  void _onSearch(String _) {
+  void _onSearch(String value) {
     _debounce?.cancel();
+    // Champ vidé (croix) : la liste revient tout de suite.
+    if (value.trim().isEmpty) {
+      _load();
+      return;
+    }
     _debounce = Timer(const Duration(milliseconds: 400), _load);
   }
 
@@ -152,7 +164,6 @@ class _EventParticipantsPageState extends State<EventParticipantsPage> {
                   ),
                 const SizedBox(height: 12),
                 ConnectActionButton(
-                  key: ValueKey('connect-${person.id}-${person.connectionStatus}'),
                   userId: person.id,
                   userName: person.name,
                   initialStatus: person.connectionStatus,
@@ -252,6 +263,7 @@ class _EventParticipantsPageState extends State<EventParticipantsPage> {
     } else {
       content = ListView.builder(
         controller: _scroll,
+        keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
         physics: const AlwaysScrollableScrollPhysics(),
         padding: const EdgeInsets.fromLTRB(16, 4, 16, 32),
         itemCount: _people.length + 2,
@@ -262,6 +274,8 @@ class _EventParticipantsPageState extends State<EventParticipantsPage> {
               child: Text(
                 last?.teamView == true
                     ? "En tant qu'organisateur, vous voyez tous les inscrits, y compris ceux qui n'ont pas activé leur visibilité."
+                    : _people.isEmpty && _search.text.trim().isNotEmpty
+                        ? 'Aucun participant ne correspond à votre recherche.'
                     : _people.isEmpty
                         ? "Aucun participant visible pour l'instant."
                         : 'Participants qui ont activé leur visibilité.',
@@ -278,9 +292,12 @@ class _EventParticipantsPageState extends State<EventParticipantsPage> {
             leading: _Avatar(person: person, radius: 22),
             title: Text(person.name, style: TextStyle(fontWeight: FontWeight.w700, color: tokens.textPrimary)),
             subtitle: person.subtitle.isEmpty ? null : Text(person.subtitle, maxLines: 1, overflow: TextOverflow.ellipsis),
-            trailing: person.connectionStatus == ConnectionStatus.contact
-                ? Icon(Icons.check_circle_rounded, color: tokens.activeBlue)
-                : const Icon(Icons.chevron_right_rounded),
+            trailing: ListenableBuilder(
+              listenable: ConnectionStore.instance,
+              builder: (_, __) => ConnectionStore.instance.linkOf(person.id, fallback: person.connectionStatus).status == ConnectionStatus.contact
+                  ? Icon(Icons.check_circle_rounded, color: tokens.activeBlue)
+                  : const Icon(Icons.chevron_right_rounded),
+            ),
             onTap: () => _openPerson(person),
           );
         },

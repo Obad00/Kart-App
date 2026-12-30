@@ -396,7 +396,7 @@ class _CompletionSectionsState extends State<CompletionSections> {
                 const SizedBox(width: 12),
                 Expanded(
                   child: Text(
-                    'Aucune expérience ajoutée',
+                    'Ajoutez votre première expérience',
                     style: TextStyle(
                       fontSize: 14,
                       color: colors.onSurface.withValues(alpha: 0.4),
@@ -577,7 +577,7 @@ class _CompletionSectionsState extends State<CompletionSections> {
                   // faire simplement passer à la ligne.
                   Expanded(
                     child: Text(
-                      'Aucune formation ajoutée',
+                      'Ajoutez votre formation',
                       style: TextStyle(
                         fontSize: 14,
                         color: colors.onSurface.withValues(alpha: 0.4),
@@ -748,7 +748,7 @@ class _CompletionSectionsState extends State<CompletionSections> {
                   const SizedBox(width: 12),
                   Expanded(
                     child: Text(
-                      'Aucune compétence ajoutée',
+                      'Ajoutez vos compétences',
                       style: TextStyle(
                         fontSize: 14,
                         color: colors.onSurface.withValues(alpha: 0.4),
@@ -818,7 +818,7 @@ class _CompletionSectionsState extends State<CompletionSections> {
                   const SizedBox(width: 12),
                   Expanded(
                     child: Text(
-                      "Aucun centre d'intérêt ajouté",
+                      "Ajoutez vos centres d'intérêt",
                       style: TextStyle(
                         fontSize: 14,
                         color: colors.onSurface.withValues(alpha: 0.4),

@@ -385,6 +385,7 @@ class _EventInvitationsTabState extends State<EventInvitationsTab>
           return false;
         },
         child: ListView(
+          keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
           physics: const AlwaysScrollableScrollPhysics(),
           padding: EdgeInsets.fromLTRB(16, widget.topPadding + 12, 16, 32),
           children: [

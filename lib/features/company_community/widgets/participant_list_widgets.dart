@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
-import '../../explore/models/explore_user.dart' show ConnectionStatus;
+import '../../explore/models/explore_user.dart';
+import '../../explore/providers/connection_store.dart';
 import '../../explore/widgets/connect_action_button.dart';
 
 const kParticipantThemeBlue = Color(0xFF3B82F6);
@@ -213,12 +214,6 @@ class ParticipantDetailSheet extends StatelessWidget {
   final int? userId;
   final String connectionStatus;
   final int? connectionRequestId;
-  // Après accepter/refuser une demande reçue depuis cette fiche — cf.
-  // ConnectActionButton.onResolved. Optionnel : "Ma communauté" n'a pas
-  // besoin de retirer la ligne (un événement doit montrer qui y participe
-  // vraiment, contact ou non), contrairement à la fiche d'un highlight,
-  // pensée comme une liste de découverte.
-  final VoidCallback? onResolved;
   final VoidCallback? onDelete;
 
   const ParticipantDetailSheet({
@@ -233,21 +228,35 @@ class ParticipantDetailSheet extends StatelessWidget {
     this.userId,
     this.connectionStatus = 'none',
     this.connectionRequestId,
-    this.onResolved,
     this.onDelete,
   });
 
-  ConnectionStatus get _status {
-    switch (connectionStatus) {
-      case 'pending_sent':
-        return ConnectionStatus.pendingSent;
-      case 'pending_received':
-        return ConnectionStatus.pendingReceived;
-      case 'contact':
-        return ConnectionStatus.contact;
-      default:
-        return ConnectionStatus.none;
+  Widget _connection(ColorScheme colors) {
+    final initial = connectionStatusFromApi(connectionStatus);
+    final link = ConnectionStore.instance.linkOf(userId!, fallback: initial, fallbackRequestId: connectionRequestId);
+    if (link.status != ConnectionStatus.contact) {
+      return ConnectActionButton(
+        userId: userId!,
+        userName: displayName,
+        initialStatus: initial,
+        initialRequestId: connectionRequestId,
+        compact: true,
+      );
     }
+    return Row(
+      children: [
+        const Icon(Icons.check_circle_rounded, size: 18, color: Colors.green),
+        const SizedBox(width: 8),
+        Text(
+          'Déjà dans vos contacts',
+          style: TextStyle(
+            fontSize: 13,
+            fontWeight: FontWeight.w600,
+            color: colors.onSurface.withValues(alpha: 0.75),
+          ),
+        ),
+      ],
+    );
   }
 
   @override
@@ -395,30 +404,10 @@ class ParticipantDetailSheet extends StatelessWidget {
                     color: colors.onSurface.withValues(alpha: 0.6),
                   ),
                 )
-              else if (_status == ConnectionStatus.contact)
-                Row(
-                  children: [
-                    const Icon(Icons.check_circle_rounded,
-                        size: 18, color: Colors.green),
-                    const SizedBox(width: 8),
-                    Text(
-                      'Déjà dans vos contacts',
-                      style: TextStyle(
-                        fontSize: 13,
-                        fontWeight: FontWeight.w600,
-                        color: colors.onSurface.withValues(alpha: 0.75),
-                      ),
-                    ),
-                  ],
-                )
               else
-                ConnectActionButton(
-                  userId: userId!,
-                  userName: displayName,
-                  initialStatus: _status,
-                  initialRequestId: connectionRequestId,
-                  compact: true,
-                  onResolved: onResolved,
+                ListenableBuilder(
+                  listenable: ConnectionStore.instance,
+                  builder: (context, _) => _connection(colors),
                 ),
               if (onDelete != null) ...[
                 const SizedBox(height: 12),

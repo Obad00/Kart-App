@@ -40,6 +40,8 @@ class AppSearchBar extends StatelessWidget {
             controller: controller,
             style: TextStyle(color: colors.onSurface, fontSize: 15),
             textInputAction: TextInputAction.search,
+            // Toucher ailleurs ferme le clavier (la croix, elle, le garde).
+            onTapOutside: (_) => FocusManager.instance.primaryFocus?.unfocus(),
             decoration: InputDecoration(
               hintText: hintText,
               hintStyle: TextStyle(
@@ -53,6 +55,7 @@ class AppSearchBar extends StatelessWidget {
               ),
               suffixIcon: value.text.isNotEmpty
                   ? IconButton(
+                      tooltip: 'Effacer la recherche',
                       icon: Icon(
                         Icons.close_rounded,
                         color: colors.onSurface.withValues(alpha: 0.5),

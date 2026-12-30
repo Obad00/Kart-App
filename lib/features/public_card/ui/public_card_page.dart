@@ -30,6 +30,7 @@ import '../../contacts/providers/highlight_provider.dart';
 import '../../auth/providers/auth_provider.dart';
 import '../../explore/models/explore_user.dart';
 import '../../../shared/utils/status_bar_style.dart';
+import '../../explore/providers/connection_store.dart';
 import '../../explore/widgets/connect_action_button.dart';
 import '../../event_space/widgets/report_sheet.dart';
 import '../../../shared/widgets/expandable_text.dart';
@@ -67,15 +68,6 @@ class PublicCardPage extends StatefulWidget {
   final String? organizerContactEmail;
   final String? organizerContactPhone;
 
-  // Remonté côté produit : envoyer/annuler une demande de connexion depuis
-  // CETTE page ne se répercutait pas sur le bouton affiché pour la même
-  // personne dans la liste d'où elle a été ouverte (Explorer...) — chaque
-  // écran a sa propre instance de ConnectActionButton avec son propre état
-  // interne. `null` : rien à synchroniser (ex: ouverte depuis un lien
-  // direct/QR, pas depuis une liste qui garde son propre état).
-  final void Function(ConnectionStatus status, int? requestId)?
-      onConnectionChanged;
-
   const PublicCardPage({
     super.key,
     required this.slug,
@@ -84,7 +76,6 @@ class PublicCardPage extends StatefulWidget {
     this.initialConnectionRequestId,
     this.organizerContactEmail,
     this.organizerContactPhone,
-    this.onConnectionChanged,
   });
 
   @override
@@ -107,17 +98,31 @@ class _PublicCardPageState extends State<PublicCardPage>
   // boucle) au lieu de simplement retomber sur les initiales.
   static const _chipsPreviewCount = 8;
 
-  // Vrai si ce profil est déjà un contact — soit parce que la page a été
-  // ouverte depuis la liste des contacts (widget.contactId), soit parce
-  // que le backend nous dit qu'un contact mutuel existe déjà (demande de
-  // mise en relation acceptée) même en arrivant ici via un lien/QR direct.
-  // Sans ce second cas, la page reste bloquée sur "Se connecter" à chaque
-  // réouverture après acceptation, même si le contact a bien été créé.
+  int? get _ownerId => int.tryParse('${card?['user_id']}');
+
+  /// Sa propre carte : parties vides gardées, avec une invitation à les remplir.
+  bool get _isOwner {
+    final viewerId = context.read<AuthProvider>().user?.id;
+    return viewerId != null && viewerId == _ownerId;
+  }
+
+  /// Relation avec cette personne, commune à tous les écrans.
+  ConnectionLink get _link {
+    final fallback = widget.initialConnectionStatus ?? ConnectionStatus.none;
+    final id = _ownerId;
+    if (id == null) return ConnectionLink(fallback, widget.initialConnectionRequestId);
+    return ConnectionStore.instance
+        .linkOf(id, fallback: fallback, fallbackRequestId: widget.initialConnectionRequestId);
+  }
+
+  // Déjà un contact : page ouverte depuis les contacts, ou relation établie
+  // (demande acceptée, scan) même en arrivant par un lien ou un QR.
   bool get _isConnected =>
-      widget.contactId != null ||
-      card?['connection_status'] == 'contact' ||
-      (card?['connection_status'] == null &&
-          widget.initialConnectionStatus == ConnectionStatus.contact);
+      widget.contactId != null || _link.status == ConnectionStatus.contact;
+
+  void _onConnectionChanged() {
+    if (mounted) setState(() {});
+  }
 
   Color get _accentColor {
     // Couleur choisie par l'API (entreprise, sinon carte, sinon défaut),
@@ -161,6 +166,7 @@ class _PublicCardPageState extends State<PublicCardPage>
   @override
   void initState() {
     super.initState();
+    ConnectionStore.instance.addListener(_onConnectionChanged);
     _load();
 
     _animController = AnimationController(
@@ -186,6 +192,7 @@ class _PublicCardPageState extends State<PublicCardPage>
 
   @override
   void dispose() {
+    ConnectionStore.instance.removeListener(_onConnectionChanged);
     _animController.dispose();
     super.dispose();
   }
@@ -577,13 +584,22 @@ class _PublicCardPageState extends State<PublicCardPage>
                           catalogSection,
                           const SizedBox(height: 16),
                         ],
-                        _buildExperiencesSection(colors, experiences),
-                        const SizedBox(height: 16),
-                        _buildEducationsSection(colors, educations),
-                        const SizedBox(height: 16),
-                        _buildSkillsSection(colors, skills),
-                        const SizedBox(height: 16),
-                        _buildInterestsSection(colors, interests),
+                        if (experiences.isNotEmpty || _isOwner) ...[
+                          _buildExperiencesSection(colors, experiences),
+                          const SizedBox(height: 8),
+                        ],
+                        if (educations.isNotEmpty || _isOwner) ...[
+                          _buildEducationsSection(colors, educations),
+                          const SizedBox(height: 8),
+                        ],
+                        if (skills.isNotEmpty || _isOwner) ...[
+                          _buildSkillsSection(colors, skills),
+                          const SizedBox(height: 8),
+                        ],
+                        if (interests.isNotEmpty || _isOwner) ...[
+                          _buildInterestsSection(colors, interests),
+                          const SizedBox(height: 8),
+                        ],
                         const SizedBox(
                             height: 40 + BottomNavMetrics.reservedHeight),
                       ],
@@ -720,41 +736,7 @@ class _PublicCardPageState extends State<PublicCardPage>
               ),
             ],
           ),
-          const SizedBox(height: 18),
-          IntrinsicHeight(
-            child: Row(
-              children: [
-                Expanded(
-                  child: _buildProfileStat(
-                    colors,
-                    icon: Icons.work_outline_rounded,
-                    label: 'Expérience',
-                    value: experienceYears > 0
-                        ? '$experienceYears an${experienceYears > 1 ? 's' : ''}'
-                        : '—',
-                  ),
-                ),
-                VerticalDivider(
-                  width: 1,
-                  thickness: 1,
-                  indent: 2,
-                  endIndent: 2,
-                  color: colors.onSurface.withValues(alpha: 0.08),
-                ),
-                Expanded(
-                  child: _buildProfileStat(
-                    colors,
-                    icon: Icons.people_alt_outlined,
-                    label: 'Connexions',
-                    // Même stat que ProfilePage affiche sur son propre
-                    // profil — remplace "Compétences" ici aussi, qui a sa
-                    // propre section détaillée plus bas sur cette page.
-                    value: connectionsCount > 0 ? '$connectionsCount' : '—',
-                  ),
-                ),
-              ],
-            ),
-          ),
+          ..._buildStats(colors, experienceYears, connectionsCount),
           if (widget.organizerContactEmail != null ||
               widget.organizerContactPhone != null) ...[
             const SizedBox(height: 18),
@@ -776,6 +758,43 @@ class _PublicCardPageState extends State<PublicCardPage>
         ],
       ),
     );
+  }
+
+  /// Compteurs : seulement ceux qui ont une valeur (tous sur sa propre carte).
+  List<Widget> _buildStats(ColorScheme colors, int years, int connections) {
+    final stats = [
+      if (years > 0 || _isOwner)
+        _buildProfileStat(colors,
+            icon: Icons.work_outline_rounded,
+            label: 'Expérience',
+            value: years > 0 ? '$years an${years > 1 ? 's' : ''}' : '—'),
+      if (connections > 0 || _isOwner)
+        _buildProfileStat(colors,
+            icon: Icons.people_alt_outlined,
+            label: 'Connexions',
+            value: connections > 0 ? '$connections' : '—'),
+    ];
+    if (stats.isEmpty) return const [];
+    return [
+      const SizedBox(height: 18),
+      IntrinsicHeight(
+        child: Row(
+          children: [
+            for (final (i, stat) in stats.indexed) ...[
+              if (i > 0)
+                VerticalDivider(
+                  width: 1,
+                  thickness: 1,
+                  indent: 2,
+                  endIndent: 2,
+                  color: colors.onSurface.withValues(alpha: 0.08),
+                ),
+              Expanded(child: stat),
+            ],
+          ],
+        ),
+      ),
+    ];
   }
 
   Widget _buildProfileStat(
@@ -812,9 +831,11 @@ class _PublicCardPageState extends State<PublicCardPage>
           Text(
             value,
             style: TextStyle(
-              fontSize: 13.5,
-              fontWeight: FontWeight.w800,
+              fontSize: 15,
+              fontWeight: FontWeight.w700,
               color: colors.onSurface,
+              // Syne dessine sinon des chiffres bas : un « 1 » semble coupé.
+              fontFeatures: const [FontFeature.liningFigures()],
             ),
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
@@ -1032,37 +1053,10 @@ class _PublicCardPageState extends State<PublicCardPage>
       child: ConnectActionButton(
         userId: id,
         userName: fullName.isNotEmpty ? fullName : 'ce profil',
-        initialStatus: _connectionStatusFromCard(),
-        initialRequestId: _connectionRequestIdFromCard(),
-        onStatusChanged: widget.onConnectionChanged,
+        initialStatus: _link.status,
+        initialRequestId: _link.requestId,
       ),
     );
-  }
-
-  /// Traduit le 'connection_status' renvoyé par le backend (voir
-  /// DigitalCardQrController::show) en ConnectionStatus — sans ça, le
-  /// bouton repartait toujours de "Se connecter" à chaque réouverture de
-  /// la page, même après l'envoi (ou l'acceptation) d'une demande.
-  ConnectionStatus _connectionStatusFromCard() {
-    switch (card?['connection_status']) {
-      case 'pending_sent':
-        return ConnectionStatus.pendingSent;
-      case 'pending_received':
-        return ConnectionStatus.pendingReceived;
-      case 'contact':
-        return ConnectionStatus.contact;
-      default:
-        // 'none' (ou champ absent) : l'écran appelant peut savoir mieux —
-        // sa liste vient d'être chargée, alors que cette carte-ci a pu
-        // être resservie par le cache hors-ligne (cf. champ du widget).
-        return widget.initialConnectionStatus ?? ConnectionStatus.none;
-    }
-  }
-
-  int? _connectionRequestIdFromCard() {
-    final raw = card?['connection_request_id'];
-    if (raw != null) return int.tryParse(raw.toString());
-    return widget.initialConnectionRequestId;
   }
 
   /// Nom du highlight actuellement assigné à ce contact, ou "Highlight" (le
@@ -1539,7 +1533,7 @@ class _PublicCardPageState extends State<PublicCardPage>
     return _buildSection(
       colors: colors,
       icon: Icons.person_outline,
-      title: 'Mes coordonnées',
+      title: _isOwner ? 'Mes coordonnées' : 'Coordonnées',
       children: rows,
     );
   }
@@ -1556,7 +1550,7 @@ class _PublicCardPageState extends State<PublicCardPage>
           padding: const EdgeInsets.fromLTRB(0, 0, 0, 16),
           child: skills.isEmpty
               ? Text(
-                  'Aucune compétence ajoutée',
+                  'Ajoutez vos compétences depuis l’onglet Profil.',
                   style: TextStyle(
                       fontSize: 14,
                       color: colors.onSurface.withValues(alpha: 0.4)),
@@ -1580,13 +1574,13 @@ class _PublicCardPageState extends State<PublicCardPage>
     return _buildSection(
       colors: colors,
       icon: Icons.interests_outlined,
-      title: "Centre d'intérêt",
+      title: "Centres d'intérêt",
       children: [
         Padding(
           padding: const EdgeInsets.fromLTRB(0, 0, 0, 16),
           child: interests.isEmpty
               ? Text(
-                  "Aucun centre d'intérêt ajouté",
+                  "Ajoutez vos centres d'intérêt depuis l’onglet Profil.",
                   style: TextStyle(
                       fontSize: 14,
                       color: colors.onSurface.withValues(alpha: 0.4)),
@@ -1693,7 +1687,7 @@ class _PublicCardPageState extends State<PublicCardPage>
           Padding(
             padding: const EdgeInsets.fromLTRB(0, 0, 0, 16),
             child: Text(
-              'Aucune expérience',
+              'Ajoutez votre première expérience depuis l’onglet Profil.',
               style: TextStyle(
                   fontSize: 14, color: colors.onSurface.withValues(alpha: 0.4)),
             ),
@@ -1838,7 +1832,7 @@ class _PublicCardPageState extends State<PublicCardPage>
           Padding(
             padding: const EdgeInsets.fromLTRB(0, 0, 0, 16),
             child: Text(
-              'Aucune formation ajoutée',
+              'Ajoutez votre formation depuis l’onglet Profil.',
               style: TextStyle(
                   fontSize: 14, color: colors.onSurface.withValues(alpha: 0.4)),
             ),

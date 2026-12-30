@@ -6,6 +6,7 @@ import '../models/explore_category.dart';
 import '../models/explore_user.dart';
 import '../services/company_discovery_service.dart';
 import '../services/explore_service.dart';
+import 'connection_store.dart';
 
 /// Charge en une fois tous les carrousels "annexes" de la page Explorer
 /// (refonte) — "Profils recommandés pour vous" reste porté par
@@ -20,15 +21,33 @@ class ExploreDiscoveryProvider extends SafeChangeNotifier {
   final ExploreService _exploreService;
   final CompanyDiscoveryService _companyService;
 
-  ExploreDiscoveryProvider(this._exploreService, this._companyService);
+  ExploreDiscoveryProvider(this._exploreService, this._companyService) {
+    ConnectionStore.instance.addListener(notifyListeners);
+  }
+
+  @override
+  void dispose() {
+    ConnectionStore.instance.removeListener(notifyListeners);
+    super.dispose();
+  }
+
+  // Même règle qu'ExploreProvider.users.
+  List<ExploreUser> _visible(List<ExploreUser> list) => list
+      .where((u) => !ConnectionStore.instance.hiddenFromDiscovery(u.id))
+      .toList();
 
   static const _previewCount = 8;
 
-  List<ExploreUser> certified = [];
-  List<ExploreUser> sector = [];
-  List<ExploreUser> newProfiles = [];
-  List<ExploreUser> nearYou = [];
-  List<ExploreUser> weekly = [];
+  List<ExploreUser> _certified = [];
+  List<ExploreUser> get certified => _visible(_certified);
+  List<ExploreUser> _sector = [];
+  List<ExploreUser> get sector => _visible(_sector);
+  List<ExploreUser> _newProfiles = [];
+  List<ExploreUser> get newProfiles => _visible(_newProfiles);
+  List<ExploreUser> _nearYou = [];
+  List<ExploreUser> get nearYou => _visible(_nearYou);
+  List<ExploreUser> _weekly = [];
+  List<ExploreUser> get weekly => _visible(_weekly);
   List<ExploreCategory> categories = [];
   List<DiscoverableCompany> companies = [];
 
@@ -50,11 +69,11 @@ class ExploreDiscoveryProvider extends SafeChangeNotifier {
       _safeCompanies(),
     ]);
 
-    certified = results[0] as List<ExploreUser>;
-    sector = results[1] as List<ExploreUser>;
-    newProfiles = results[2] as List<ExploreUser>;
-    nearYou = results[3] as List<ExploreUser>;
-    weekly = results[4] as List<ExploreUser>;
+    _certified = results[0] as List<ExploreUser>;
+    _sector = results[1] as List<ExploreUser>;
+    _newProfiles = results[2] as List<ExploreUser>;
+    _nearYou = results[3] as List<ExploreUser>;
+    _weekly = results[4] as List<ExploreUser>;
     categories = results[5] as List<ExploreCategory>;
     companies = results[6] as List<DiscoverableCompany>;
 

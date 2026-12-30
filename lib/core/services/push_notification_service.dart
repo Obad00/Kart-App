@@ -10,6 +10,7 @@ import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:provider/provider.dart';
 
 import '../../features/auth/providers/auth_provider.dart';
+import '../../features/explore/providers/connection_store.dart';
 import '../../features/nfc_card/nfc_card_entry.dart';
 import '../../features/profile_completion/profile_item_opener.dart';
 import '../../features/profile_completion/profile_reminder_target.dart';
@@ -191,7 +192,15 @@ class PushNotificationService with WidgetsBindingObserver {
     }
   }
 
+  /// Demande reçue ou acceptée : tous les écrans ouverts se mettent à jour.
+  static void refreshConnections(Map<String, dynamic> data) {
+    if ('${data['type']}'.startsWith('connection_request_')) {
+      ConnectionStore.instance.refresh();
+    }
+  }
+
   Future<void> _onForegroundMessage(RemoteMessage message) async {
+    refreshConnections(message.data);
     if (kIsWeb || !Platform.isAndroid) return;
 
     final notification = message.notification;
@@ -343,6 +352,7 @@ class PushNotificationService with WidgetsBindingObserver {
   void _handleData(Map<String, dynamic> data) {
     final type = data['type'] as String?;
     if (type == null) return;
+    refreshConnections(data);
 
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       final navigator = _navigatorKey.currentState;

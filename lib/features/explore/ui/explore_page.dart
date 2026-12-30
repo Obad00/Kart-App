@@ -191,22 +191,12 @@ class _ExplorePageState extends State<ExplorePage> {
     super.dispose();
   }
 
-  /// Ouvre "Mes demandes" — même instance d'[ExploreProvider] (état des
-  /// demandes, filtre de statut déjà chargé) partagée avec cet écran via
-  /// `ChangeNotifierProvider.value`, plutôt qu'un onglet interne. Le badge
-  /// (même compteur que la barre de nav) ne s'efface qu'ici, à l'ouverture
-  /// réelle — pas dès l'arrivée sur Explorer, sinon il aurait déjà disparu
-  /// avant même d'avoir pu s'afficher.
+  /// Ouvre "Mes demandes". Le compteur ne s'efface pas à l'ouverture : il
+  /// dit combien de demandes attendent, et baisse à chaque réponse.
   void _openMyRequests() {
-    context.read<ConnectionBadgeProvider>().clearBadge();
     Navigator.push(
       context,
-      MaterialPageRoute(
-        builder: (_) => ChangeNotifierProvider.value(
-          value: _provider,
-          child: const MyRequestsPage(),
-        ),
-      ),
+      MaterialPageRoute(builder: (_) => const MyRequestsPage()),
     );
   }
 
@@ -853,12 +843,6 @@ class _ExplorePageState extends State<ExplorePage> {
                   separatorBuilder: (_, __) => const SizedBox(width: 10),
                   itemBuilder: (context, index) => ExploreProfileCard(
                     user: preview[index],
-                    // Sans lui, envoyer/annuler une demande depuis la
-                    // fiche détail d'un profil de CE carrousel ne se
-                    // répercutait jamais sur sa carte ici au retour, sauf
-                    // à relancer complètement l'app (remonté côté produit,
-                    // captures à l'appui) — cf. ExploreProfileCard.
-                    removeFrom: provider,
                   ),
                 ),
               ),

@@ -1598,6 +1598,7 @@ class _OptionPickerSheetState extends State<_OptionPickerSheet> {
                 controller: _query,
                 autofocus: true,
                 textInputAction: TextInputAction.done,
+                onTapOutside: (_) => FocusManager.instance.primaryFocus?.unfocus(),
                 onChanged: (_) => setState(() {}),
                 onSubmitted: (v) {
                   if (v.trim().isNotEmpty) Navigator.pop(context, v.trim());

@@ -190,10 +190,12 @@ class _SkillEditorSheetState extends State<SkillEditorSheet> {
                 controller: _searchCtrl,
                 prefixIcon: Icons.search,
                 onChanged: _onSearchChanged,
+                clearable: true,
               ),
             ),
             Expanded(
               child: SingleChildScrollView(
+                keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
                 padding: const EdgeInsets.fromLTRB(20, 12, 20, 20),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,

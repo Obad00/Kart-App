@@ -4,6 +4,8 @@ import 'package:dio/dio.dart';
 
 import '../../../core/network/api_client.dart';
 import '../../../core/network/api_endpoints.dart';
+import '../../explore/models/explore_user.dart' show connectionStatusFromApi;
+import '../../explore/providers/connection_store.dart';
 import '../models/company_event_summary.dart';
 import '../models/event_participant_summary.dart';
 
@@ -25,11 +27,21 @@ class CompanyCommunityService {
         List<EventParticipantSummary> participants,
         Map<String, dynamic> stats,
       })> fetchParticipants(int eventId) async {
+    final stamp = ConnectionStore.instance.stamp();
     final response = await ApiClient.dio.get('/events/$eventId/participants');
     final participants = (response.data['participants'] as List)
         .map(
             (e) => EventParticipantSummary.fromJson(e as Map<String, dynamic>))
         .toList();
+    ConnectionStore.instance.absorb(
+      stamp,
+      {
+        for (final p in participants)
+          if (p.userId != null)
+            p.userId!: ConnectionLink(connectionStatusFromApi(p.connectionStatus), p.connectionRequestId),
+      },
+      fromNetwork: ConnectionStore.isFromNetwork(response),
+    );
     final stats =
         (response.data['stats'] as Map?)?.cast<String, dynamic>() ?? {};
 

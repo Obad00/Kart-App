@@ -22,6 +22,8 @@ class AuthTextField extends StatefulWidget {
   // découvrir le dépassement seulement après un 422 à l'enregistrement.
   final int? maxLength;
   final List<TextInputFormatter>? inputFormatters;
+  // Champ de recherche : croix qui efface, clavier fermé en touchant ailleurs.
+  final bool clearable;
 
   const AuthTextField({
     super.key,
@@ -39,6 +41,7 @@ class AuthTextField extends StatefulWidget {
     this.minLines = 1,
     this.maxLength,
     this.inputFormatters,
+    this.clearable = false,
   });
 
   @override
@@ -164,6 +167,7 @@ class _AuthTextFieldState extends State<AuthTextField>
                 controller: widget.controller,
                 inputFormatters: widget.inputFormatters,
                 focusNode: _focusNode,
+                onTapOutside: widget.clearable ? (_) => _focusNode.unfocus() : null,
                 obscureText: _obscure,
                 keyboardType: widget.keyboardType,
                 enabled: widget.enabled,
@@ -234,6 +238,16 @@ class _AuthTextFieldState extends State<AuthTextField>
   }
 
   Widget? _buildSuffixIcon(bool isMatching, ColorScheme colors, bool isDark) {
+    if (widget.clearable && widget.controller.text.isNotEmpty) {
+      return IconButton(
+        tooltip: 'Effacer la recherche',
+        icon: Icon(Icons.close_rounded, size: 20, color: colors.onSurface.withValues(alpha: 0.5)),
+        onPressed: () {
+          setState(widget.controller.clear);
+          widget.onChanged?.call('');
+        },
+      );
+    }
     if (!widget.obscureText && !isMatching) return null;
 
     return Row(
