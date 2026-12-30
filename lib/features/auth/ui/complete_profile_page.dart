@@ -6,6 +6,7 @@ import '../../../shared/services/card_service.dart';
 import '../../../shared/widgets/auth_text_field.dart';
 import '../../../shared/widgets/auth_primary_button.dart';
 import '../../../core/ui/feedback/feedback_overlay.dart';
+import '../../../core/theme/kart_type.dart';
 
 class CompleteProfilePage extends StatefulWidget {
   const CompleteProfilePage({super.key});
@@ -146,14 +147,7 @@ class _CompleteProfilePageState extends State<CompleteProfilePage>
                     width: 72,
                     height: 72,
                     decoration: BoxDecoration(
-                      gradient: LinearGradient(
-                        colors: [
-                          Colors.green.withValues(alpha: 0.3),
-                          Colors.green.withValues(alpha: 0.1),
-                        ],
-                        begin: Alignment.topLeft,
-                        end: Alignment.bottomRight,
-                      ),
+                      color: Colors.green.withValues(alpha: 0.18),
                       borderRadius: BorderRadius.circular(20),
                       border: Border.all(
                         color: Colors.green.withValues(alpha: 0.3),
@@ -173,8 +167,9 @@ class _CompleteProfilePageState extends State<CompleteProfilePage>
                   Text(
                     'Bienvenue ${auth.user?.firstname ?? ''} !',
                     style: TextStyle(
-                      fontSize: 28,
-                      fontWeight: FontWeight.w700,
+                      fontFamily: KartType.titles,
+                      fontSize: KartType.tabTitle,
+                      fontWeight: FontWeight.w600,
                       color: colors.onSurface,
                       letterSpacing: -0.5,
                     ),
@@ -187,7 +182,7 @@ class _CompleteProfilePageState extends State<CompleteProfilePage>
                     textAlign: TextAlign.center,
                     style: TextStyle(
                       color: colors.onSurface.withValues(alpha: 0.6),
-                      fontSize: 15,
+                      fontSize: KartType.body,
                       height: 1.4,
                     ),
                   ),
@@ -224,7 +219,8 @@ class _CompleteProfilePageState extends State<CompleteProfilePage>
                         Text(
                           'Informations personnelles',
                           style: TextStyle(
-                            fontSize: 18,
+                            fontFamily: KartType.titles,
+                            fontSize: KartType.sectionTitle,
                             fontWeight: FontWeight.w600,
                             color: colors.onSurface,
                           ),
@@ -236,7 +232,7 @@ class _CompleteProfilePageState extends State<CompleteProfilePage>
                           'Ces informations seront visibles sur votre carte digitale',
                           style: TextStyle(
                             color: colors.onSurface.withValues(alpha: 0.5),
-                            fontSize: 13,
+                            fontSize: KartType.secondary,
                           ),
                         ),
 
@@ -305,7 +301,7 @@ class _CompleteProfilePageState extends State<CompleteProfilePage>
                               'Passer cette étape',
                               style: TextStyle(
                                 color: colors.onSurface.withValues(alpha: 0.5),
-                                fontSize: 14,
+                                fontSize: KartType.body,
                               ),
                             ),
                           ),
@@ -349,8 +345,8 @@ class _CompleteProfilePageState extends State<CompleteProfilePage>
                   color: isActive
                       ? colors.surface
                       : colors.onSurface.withValues(alpha: 0.5),
-                  fontWeight: FontWeight.w700,
-                  fontSize: 14,
+                  fontWeight: FontWeight.w600,
+                  fontSize: KartType.body,
                 ),
               ),
             ),
@@ -362,7 +358,7 @@ class _CompleteProfilePageState extends State<CompleteProfilePage>
               color: isActive
                   ? colors.onSurface
                   : colors.onSurface.withValues(alpha: 0.4),
-              fontSize: 12,
+              fontSize: KartType.label,
               fontWeight: isActive ? FontWeight.w600 : FontWeight.w400,
             ),
           ),
@@ -377,12 +373,7 @@ class _CompleteProfilePageState extends State<CompleteProfilePage>
         height: 2,
         margin: const EdgeInsets.only(bottom: 24),
         decoration: BoxDecoration(
-          gradient: LinearGradient(
-            colors: [
-              colors.onSurface.withValues(alpha: 0.4),
-              colors.onSurface.withValues(alpha: 0.1),
-            ],
-          ),
+          color: colors.onSurface.withValues(alpha: 0.25),
           borderRadius: BorderRadius.circular(1),
         ),
       ),

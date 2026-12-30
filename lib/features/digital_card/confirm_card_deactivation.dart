@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../core/theme/kart_tokens.dart';
 import '../../shared/widgets/glass_dialog.dart';
+import '../../core/theme/kart_type.dart';
 
 /// Confirmation avant de désactiver la carte (is_public = false) : son lien,
 /// son QR code et sa carte NFC cessent alors de fonctionner. Même fenêtre
@@ -22,7 +23,7 @@ Future<bool> confirmCardDeactivation(BuildContext context) async {
             Text(
               'Votre lien, votre QR code et votre carte NFC ne fonctionneront plus. Continuer ?',
               style:
-                  TextStyle(fontSize: 15, height: 1.4, color: colors.onSurface),
+                  TextStyle(fontSize: KartType.body, height: 1.4, color: colors.onSurface),
             ),
             const SizedBox(height: 20),
             Row(
@@ -44,7 +45,7 @@ Future<bool> confirmCardDeactivation(BuildContext context) async {
                   onPressed: () => Navigator.pop(dialogContext, true),
                   style: TextButton.styleFrom(foregroundColor: t.negative),
                   child: const Text('Continuer',
-                      style: TextStyle(fontWeight: FontWeight.w700)),
+                      style: TextStyle(fontWeight: FontWeight.w600)),
                 ),
               ],
             ),

@@ -5,6 +5,7 @@ import '../../../core/theme/kart_tokens.dart';
 import '../utils/nfc_code.dart';
 import 'nfc_card_widgets.dart';
 import '../../../shared/widgets/glass_sheet.dart';
+import '../../../core/theme/kart_type.dart';
 
 /// Saisie manuelle du code imprimé sur la carte NFC — pour un téléphone
 /// sans NFC, ou quand la lecture de la puce échoue.
@@ -107,9 +108,10 @@ class _NfcCodeSheetState extends State<NfcCodeSheet> {
             Text(
               widget.title,
               style: TextStyle(
+                fontFamily: KartType.titles,
                 color: t.textPrimary,
-                fontSize: 18,
-                fontWeight: FontWeight.w700,
+                fontSize: KartType.sectionTitle,
+                fontWeight: FontWeight.w600,
               ),
             ),
             const SizedBox(height: 6),
@@ -117,7 +119,7 @@ class _NfcCodeSheetState extends State<NfcCodeSheet> {
               widget.hint ?? 'Le code est imprimé sur votre carte NFC.',
               style: TextStyle(
                 color: t.textSecondary,
-                fontSize: 13,
+                fontSize: KartType.secondary,
                 height: 1.35,
               ),
             ),
@@ -137,8 +139,8 @@ class _NfcCodeSheetState extends State<NfcCodeSheet> {
               ],
               style: TextStyle(
                 color: t.textPrimary,
-                fontSize: 20,
-                fontWeight: FontWeight.w700,
+                fontSize: KartType.body,
+                fontWeight: FontWeight.w600,
                 letterSpacing: 3,
               ),
               decoration: InputDecoration(

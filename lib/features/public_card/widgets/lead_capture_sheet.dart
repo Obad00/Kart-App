@@ -4,6 +4,7 @@ import '../../../shared/services/card_service.dart';
 import '../../../shared/services/user_service.dart';
 import '../../../shared/widgets/glass_dialog.dart';
 import '../../../shared/widgets/glass_sheet.dart';
+import '../../../core/theme/kart_type.dart';
 
 class LeadCaptureSheet extends StatefulWidget {
   final String slug;
@@ -199,9 +200,10 @@ class _LeadCaptureSheetState extends State<LeadCaptureSheet> {
           Text(
             'Restons en contact',
             style: TextStyle(
+              fontFamily: KartType.titles,
               color: textColor,
-              fontSize: 20,
-              fontWeight: FontWeight.w700,
+              fontSize: KartType.sectionTitle,
+              fontWeight: FontWeight.w600,
             ),
           ),
           const SizedBox(height: 8),
@@ -209,7 +211,7 @@ class _LeadCaptureSheetState extends State<LeadCaptureSheet> {
             'Partagez vos coordonnées avec ${widget.ownerName}',
             style: TextStyle(
               color: textColor.withValues(alpha: 0.6),
-              fontSize: 14,
+              fontSize: KartType.body,
             ),
           ),
           const SizedBox(height: 24),
@@ -239,7 +241,7 @@ class _LeadCaptureSheetState extends State<LeadCaptureSheet> {
                           color: _buttonForeground, strokeWidth: 2.5),
                     )
                   : const Text('Envoyer',
-                      style: TextStyle(fontWeight: FontWeight.bold)),
+                      style: TextStyle(fontWeight: FontWeight.w600)),
             ),
           ),
         ],
@@ -307,8 +309,9 @@ class _SuccessDialog extends StatelessWidget {
           Text(
             isDuplicate ? 'Déjà envoyé' : 'Merci !',
             style: TextStyle(
-              fontSize: 20,
-              fontWeight: FontWeight.bold,
+              fontFamily: KartType.titles,
+              fontSize: KartType.sectionTitle,
+              fontWeight: FontWeight.w600,
               color: colors.onSurface,
             ),
           ),

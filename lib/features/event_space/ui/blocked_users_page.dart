@@ -7,6 +7,7 @@ import '../../../core/ui/feedback/feedback_overlay.dart';
 import '../../../shared/widgets/glass_app_bar.dart';
 import '../../../shared/widgets/glass_dialog.dart';
 import '../services/event_space_service.dart';
+import '../../../core/theme/kart_type.dart';
 
 /// Profil → Personnes bloquées : liste et déblocage.
 class BlockedUsersPage extends StatefulWidget {
@@ -76,7 +77,7 @@ class _BlockedUsersPageState extends State<BlockedUsersPage> {
                 children: [
                   Text(
                     "Une personne bloquée ne vous voit plus et vous ne la voyez plus, dans Explorer comme dans les événements. Elle n'en est pas prévenue.",
-                    style: TextStyle(color: tokens.textSecondary, fontSize: 13),
+                    style: TextStyle(color: tokens.textSecondary, fontSize: KartType.secondary),
                   ),
                   const SizedBox(height: 12),
                   if (_error != null) Text(_error!, style: TextStyle(color: tokens.negative)),
@@ -94,7 +95,7 @@ class _BlockedUsersPageState extends State<BlockedUsersPage> {
                         backgroundImage: row.avatar != null ? CachedNetworkImageProvider(row.avatar!) : null,
                         child: row.avatar == null ? Text(row.name.isEmpty ? '?' : row.name[0].toUpperCase(), style: TextStyle(color: tokens.activeBlue)) : null,
                       ),
-                      title: Text(row.name, style: TextStyle(color: tokens.textPrimary, fontWeight: FontWeight.w700)),
+                      title: Text(row.name, style: TextStyle(color: tokens.textPrimary, fontWeight: FontWeight.w600)),
                       trailing: TextButton(onPressed: () => _unblock(row), child: const Text('Débloquer')),
                     ),
                 ],

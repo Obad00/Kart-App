@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../utils/color_contrast.dart';
+import '../../core/theme/kart_type.dart';
 
 /// Initiales d'un avatar sans photo, dans la couleur d'accent — mais
 /// toujours lisibles : au moins 4,5:1 avec le fond du rond, en thème clair
@@ -36,7 +37,8 @@ class AvatarInitials extends StatelessWidget {
       initials,
       style: TextStyle(
         color: ColorContrast.readableOn(accent, background),
-        fontWeight: FontWeight.w700,
+        fontFamily: KartType.titles,
+        fontWeight: KartType.bold,
         fontSize: fontSize,
       ),
     );

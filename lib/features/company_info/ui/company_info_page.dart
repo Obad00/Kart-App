@@ -6,6 +6,7 @@ import '../../auth/providers/auth_provider.dart';
 import '../../onboarding/providers/company_provider.dart';
 import '../utils/branding_refresh.dart';
 import '../widgets/company_branding_section.dart';
+import '../../../core/theme/kart_type.dart';
 
 /// Écran "Mon entreprise" : lecture seule, sauf pour un admin le logo et les
 /// couleurs de l'entreprise (aucune création, invitation ni licence ici).
@@ -95,8 +96,9 @@ class _CompanyInfoPageState extends State<CompanyInfoPage> {
                             child: Text(
                               (company['name'] as String?) ?? '',
                               style: TextStyle(
-                                fontSize: 22,
-                                fontWeight: FontWeight.w700,
+                                fontFamily: KartType.titles,
+                                fontSize: KartType.tabTitle,
+                                fontWeight: FontWeight.w600,
                                 color: colors.onSurface,
                               ),
                             ),
@@ -125,7 +127,8 @@ class _CompanyInfoPageState extends State<CompanyInfoPage> {
                         Text(
                           'Équipe',
                           style: TextStyle(
-                            fontSize: 16,
+                            fontFamily: KartType.titles,
+                            fontSize: KartType.sectionTitle,
                             fontWeight: FontWeight.w600,
                             color: colors.onSurface.withValues(alpha: 0.7),
                           ),
@@ -166,7 +169,7 @@ class _CompanyInfoPageState extends State<CompanyInfoPage> {
                                             m['email']?.toString() ?? '',
                                             style: TextStyle(
                                               color: colors.onSurface.withValues(alpha: 0.5),
-                                              fontSize: 13,
+                                              fontSize: KartType.secondary,
                                             ),
                                           ),
                                         ],
@@ -175,7 +178,7 @@ class _CompanyInfoPageState extends State<CompanyInfoPage> {
                                     if (m['is_active'] == false)
                                       Text(
                                         'Inactif',
-                                        style: TextStyle(color: Colors.red[400], fontSize: 12),
+                                        style: TextStyle(color: Colors.red[400], fontSize: KartType.label),
                                       )
                                     else
                                       Text(
@@ -186,7 +189,7 @@ class _CompanyInfoPageState extends State<CompanyInfoPage> {
                                                 : 'Membre',
                                         style: TextStyle(
                                           color: colors.onSurface.withValues(alpha: 0.6),
-                                          fontSize: 12,
+                                          fontSize: KartType.label,
                                         ),
                                       ),
                                   ],
@@ -199,7 +202,7 @@ class _CompanyInfoPageState extends State<CompanyInfoPage> {
                           'La gestion de votre équipe se fait depuis votre espace web.',
                           style: TextStyle(
                             color: colors.onSurface.withValues(alpha: 0.5),
-                            fontSize: 13,
+                            fontSize: KartType.secondary,
                           ),
                         ),
                       ],
@@ -249,7 +252,7 @@ class _InfoSection extends StatelessWidget {
                       Text(
                         rows[i].label.toUpperCase(),
                         style: TextStyle(
-                          fontSize: 11,
+                          fontSize: KartType.label,
                           fontWeight: FontWeight.w600,
                           letterSpacing: 0.5,
                           color: colors.onSurface.withValues(alpha: 0.4),
@@ -258,7 +261,7 @@ class _InfoSection extends StatelessWidget {
                       const SizedBox(height: 2),
                       Text(
                         rows[i].value,
-                        style: TextStyle(fontSize: 14, color: colors.onSurface),
+                        style: TextStyle(fontSize: KartType.body, color: colors.onSurface),
                       ),
                     ],
                   ),

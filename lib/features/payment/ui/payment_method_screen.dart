@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import '../providers/payment_provider.dart';
 import '../models/payment_method.dart';
 import '../../../core/ui/feedback/feedback_overlay.dart';
+import '../../../core/theme/kart_type.dart';
 
 class PaymentMethodScreen extends StatefulWidget {
   const PaymentMethodScreen({super.key});
@@ -105,7 +106,7 @@ class _PaymentMethodScreenState extends State<PaymentMethodScreen> {
           'Choisissez votre mode de paiement',
           style: TextStyle(
             color: Colors.grey[400],
-            fontSize: 15,
+            fontSize: KartType.body,
           ),
         ),
 
@@ -151,8 +152,9 @@ class _PaymentMethodScreenState extends State<PaymentMethodScreen> {
                 Text(
                   'Plan ${plan.name}',
                   style: const TextStyle(
+                    fontFamily: KartType.titles,
                     color: Colors.white,
-                    fontSize: 18,
+                    fontSize: KartType.sectionTitle,
                     fontWeight: FontWeight.w600,
                   ),
                 ),
@@ -161,7 +163,7 @@ class _PaymentMethodScreenState extends State<PaymentMethodScreen> {
                   '${plan.formattedPrice}${plan.billingCycleLabel}',
                   style: TextStyle(
                     color: Colors.grey[400],
-                    fontSize: 14,
+                    fontSize: KartType.body,
                   ),
                 ),
               ],
@@ -214,8 +216,9 @@ class _PaymentMethodScreenState extends State<PaymentMethodScreen> {
                   Text(
                     method.name,
                     style: const TextStyle(
+                      fontFamily: KartType.titles,
                       color: Colors.white,
-                      fontSize: 16,
+                      fontSize: KartType.cardTitle,
                       fontWeight: FontWeight.w600,
                     ),
                   ),
@@ -224,7 +227,7 @@ class _PaymentMethodScreenState extends State<PaymentMethodScreen> {
                     method.description,
                     style: TextStyle(
                       color: Colors.grey[500],
-                      fontSize: 13,
+                      fontSize: KartType.secondary,
                     ),
                   ),
                 ],
@@ -283,7 +286,7 @@ class _PaymentMethodScreenState extends State<PaymentMethodScreen> {
                     'Payer maintenant',
                     style: TextStyle(
                       fontWeight: FontWeight.w600,
-                      fontSize: 16,
+                      fontSize: KartType.body,
                     ),
                   ),
           ),

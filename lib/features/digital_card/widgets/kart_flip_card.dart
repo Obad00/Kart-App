@@ -4,6 +4,8 @@ import 'package:flutter/material.dart';
 
 import '../../../core/theme/kart_tokens.dart';
 import 'kart_card_faces.dart';
+import '../../../core/theme/kart_type.dart';
+import '../../../shared/widgets/touch_target.dart';
 
 /// Carte de visite à deux faces : une face au premier plan et l'autre qui
 /// dépasse derrière, à droite. Changer de face fait passer la carte de
@@ -223,7 +225,7 @@ class KartFlipButton extends StatelessWidget {
                 showingInfo ? 'Afficher le QR' : 'Afficher la carte',
                 style: TextStyle(
                   color: t.textPrimary,
-                  fontSize: 14,
+                  fontSize: KartType.body,
                   fontWeight: FontWeight.w600,
                 ),
               ),
@@ -253,8 +255,10 @@ class KartFaceIndicator extends StatelessWidget {
 
     Widget dot(bool isInfo) {
       final active = isInfo == showingInfo;
-      return GestureDetector(
-        behavior: HitTestBehavior.opaque,
+      return TouchTarget(
+        label: isInfo ? 'Voir la face infos' : 'Voir la face QR',
+        // Les deux points restent côte à côte.
+        alignment: isInfo ? Alignment.centerLeft : Alignment.centerRight,
         onTap: () => onSelect(isInfo),
         child: Padding(
           padding: const EdgeInsets.all(5),

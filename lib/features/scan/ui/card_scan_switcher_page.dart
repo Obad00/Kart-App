@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'scan_page.dart';
 import '../../card_scanner/ui/card_scanner_screen.dart';
+import '../../../core/theme/kart_type.dart';
 
 class CardScanSwitcherPage extends StatelessWidget {
   const CardScanSwitcherPage({super.key});
@@ -58,8 +59,9 @@ class CardScanSwitcherPage extends StatelessWidget {
                   Text(
                     'Scanner',
                     style: TextStyle(
+                      fontFamily: KartType.titles,
                       color: textColor,
-                      fontSize: 18,
+                      fontSize: KartType.sectionTitle,
                       fontWeight: FontWeight.w600,
                     ),
                   ),
@@ -110,9 +112,10 @@ class CardScanSwitcherPage extends StatelessWidget {
               Text(
                 'Choisissez votre méthode',
                 style: TextStyle(
+                  fontFamily: KartType.titles,
                   color: textColor,
-                  fontSize: 24,
-                  fontWeight: FontWeight.w700,
+                  fontSize: KartType.tabTitle,
+                  fontWeight: FontWeight.w600,
                 ),
                 textAlign: TextAlign.center,
               ),
@@ -124,7 +127,7 @@ class CardScanSwitcherPage extends StatelessWidget {
                 'Scannez une carte Kart ou une carte physique',
                 style: TextStyle(
                   color: subtitleColor,
-                  fontSize: 15,
+                  fontSize: KartType.body,
                 ),
                 textAlign: TextAlign.center,
               ),
@@ -237,8 +240,9 @@ class _ScanOption extends StatelessWidget {
                   Text(
                     title,
                     style: const TextStyle(
+                      fontFamily: KartType.titles,
                       color: Colors.white,
-                      fontSize: 17,
+                      fontSize: KartType.sectionTitle,
                       fontWeight: FontWeight.w600,
                     ),
                   ),
@@ -247,7 +251,7 @@ class _ScanOption extends StatelessWidget {
                     subtitle,
                     style: TextStyle(
                       color: Colors.white.withValues(alpha: 0.8),
-                      fontSize: 13,
+                      fontSize: KartType.secondary,
                     ),
                   ),
                 ],

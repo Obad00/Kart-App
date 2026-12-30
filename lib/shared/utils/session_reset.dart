@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import '../../features/explore/providers/connection_badge_provider.dart';
+import '../../features/explore/providers/connection_store.dart';
 import '../../features/auth/providers/auth_provider.dart';
 import '../../features/event_space/services/event_space_service.dart';
 import '../../features/contacts/providers/contacts_provider.dart';
@@ -35,6 +37,8 @@ Future<void> logoutAndResetSession(BuildContext context) async {
 void resetSessionProviders(BuildContext context) {
   // Programme et images d'événements gardés en mémoire.
   EventSpaceService.clearMemory();
+  ConnectionStore.instance.reset();
+  context.read<ConnectionBadgeProvider>().clearBadge();
   context.read<CardProvider>().reset();
   context.read<ContactsProvider>().clear();
   context.read<HighlightProvider>().reset();
@@ -61,5 +65,6 @@ Future<void> loadSessionData(BuildContext context) async {
     context.read<ProfileCompletionProvider>().load(),
     context.read<CandidateSkillsProvider>().load(),
     context.read<ProfessionalDocumentProvider>().load(),
+    ConnectionStore.instance.refresh(),
   ]);
 }

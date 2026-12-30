@@ -3,6 +3,7 @@ import '../../public_card_settings/models/public_card_settings.dart'
 import 'dart:io';
 import 'dart:ui' show ImageFilter;
 
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -18,9 +19,11 @@ import 'package:provider/provider.dart';
 import '../../../core/network/api_client.dart';
 import '../../../core/network/api_endpoints.dart';
 import '../../../core/network/api_error.dart';
+import '../../../core/theme/kart_tokens.dart';
 import '../data/public_card_service.dart';
 import '../../../shared/services/card_service.dart';
 import '../widgets/lead_capture_sheet.dart';
+import '../widgets/sparse_profile_view.dart';
 import '../../../shared/widgets/photo_viewer.dart';
 import '../../../shared/widgets/skill_chip.dart';
 import '../../../shared/utils/initials.dart';
@@ -30,11 +33,14 @@ import '../../contacts/providers/highlight_provider.dart';
 import '../../auth/providers/auth_provider.dart';
 import '../../explore/models/explore_user.dart';
 import '../../../shared/utils/status_bar_style.dart';
+import '../../explore/providers/connection_store.dart';
 import '../../explore/widgets/connect_action_button.dart';
 import '../../event_space/widgets/report_sheet.dart';
 import '../../../shared/widgets/expandable_text.dart';
 import '../../../shared/widgets/glass_sheet.dart';
 import '../../../core/ui/feedback/feedback_overlay.dart';
+import '../../../core/theme/kart_type.dart';
+import '../../../shared/widgets/touch_target.dart';
 
 // Même bleu (indigo) que CompletionSections._interestsAccentColor côté
 // profil — cohérence entre l'affichage lecture seule ici et l'éditeur.
@@ -67,14 +73,7 @@ class PublicCardPage extends StatefulWidget {
   final String? organizerContactEmail;
   final String? organizerContactPhone;
 
-  // Remonté côté produit : envoyer/annuler une demande de connexion depuis
-  // CETTE page ne se répercutait pas sur le bouton affiché pour la même
-  // personne dans la liste d'où elle a été ouverte (Explorer...) — chaque
-  // écran a sa propre instance de ConnectActionButton avec son propre état
-  // interne. `null` : rien à synchroniser (ex: ouverte depuis un lien
-  // direct/QR, pas depuis une liste qui garde son propre état).
-  final void Function(ConnectionStatus status, int? requestId)?
-      onConnectionChanged;
+  /// Disposition d'un profil presque vide (deux à l'essai).
 
   const PublicCardPage({
     super.key,
@@ -84,7 +83,6 @@ class PublicCardPage extends StatefulWidget {
     this.initialConnectionRequestId,
     this.organizerContactEmail,
     this.organizerContactPhone,
-    this.onConnectionChanged,
   });
 
   @override
@@ -107,17 +105,31 @@ class _PublicCardPageState extends State<PublicCardPage>
   // boucle) au lieu de simplement retomber sur les initiales.
   static const _chipsPreviewCount = 8;
 
-  // Vrai si ce profil est déjà un contact — soit parce que la page a été
-  // ouverte depuis la liste des contacts (widget.contactId), soit parce
-  // que le backend nous dit qu'un contact mutuel existe déjà (demande de
-  // mise en relation acceptée) même en arrivant ici via un lien/QR direct.
-  // Sans ce second cas, la page reste bloquée sur "Se connecter" à chaque
-  // réouverture après acceptation, même si le contact a bien été créé.
+  int? get _ownerId => int.tryParse('${card?['user_id']}');
+
+  /// Sa propre carte : parties vides gardées, avec une invitation à les remplir.
+  bool get _isOwner {
+    final viewerId = context.read<AuthProvider>().user?.id;
+    return viewerId != null && viewerId == _ownerId;
+  }
+
+  /// Relation avec cette personne, commune à tous les écrans.
+  ConnectionLink get _link {
+    final fallback = widget.initialConnectionStatus ?? ConnectionStatus.none;
+    final id = _ownerId;
+    if (id == null) return ConnectionLink(fallback, widget.initialConnectionRequestId);
+    return ConnectionStore.instance
+        .linkOf(id, fallback: fallback, fallbackRequestId: widget.initialConnectionRequestId);
+  }
+
+  // Déjà un contact : page ouverte depuis les contacts, ou relation établie
+  // (demande acceptée, scan) même en arrivant par un lien ou un QR.
   bool get _isConnected =>
-      widget.contactId != null ||
-      card?['connection_status'] == 'contact' ||
-      (card?['connection_status'] == null &&
-          widget.initialConnectionStatus == ConnectionStatus.contact);
+      widget.contactId != null || _link.status == ConnectionStatus.contact;
+
+  void _onConnectionChanged() {
+    if (mounted) setState(() {});
+  }
 
   Color get _accentColor {
     // Couleur choisie par l'API (entreprise, sinon carte, sinon défaut),
@@ -161,6 +173,7 @@ class _PublicCardPageState extends State<PublicCardPage>
   @override
   void initState() {
     super.initState();
+    ConnectionStore.instance.addListener(_onConnectionChanged);
     _load();
 
     _animController = AnimationController(
@@ -186,6 +199,7 @@ class _PublicCardPageState extends State<PublicCardPage>
 
   @override
   void dispose() {
+    ConnectionStore.instance.removeListener(_onConnectionChanged);
     _animController.dispose();
     super.dispose();
   }
@@ -237,7 +251,7 @@ class _PublicCardPageState extends State<PublicCardPage>
   }
 
   /// Signaler ou bloquer la personne (jamais sur sa propre carte).
-  Widget _buildSafetyMenu(String fullName) {
+  Widget _buildSafetyMenu(String fullName, {Widget? icon}) {
     final viewerId = context.read<AuthProvider>().user?.id;
     final ownerId = int.tryParse(card?['user_id']?.toString() ?? '');
     if (ownerId == null || viewerId == null || viewerId == ownerId) {
@@ -246,6 +260,7 @@ class _PublicCardPageState extends State<PublicCardPage>
     final name = fullName.isEmpty ? 'cette personne' : fullName;
     return PopupMenuButton<String>(
       tooltip: 'Plus',
+      icon: icon,
       onSelected: (value) async {
         if (value == 'report') {
           showReportSheet(context, targetType: 'user', targetId: ownerId, targetName: name);
@@ -482,6 +497,28 @@ class _PublicCardPageState extends State<PublicCardPage>
     );
     final catalogSection = _buildCatalogSection(colors);
 
+    // Rien d'autre que l'identité à montrer : page courte.
+    // WhatsApp ne compte pas, il vient du téléphone et non d'un réseau.
+    final sparse = !_isOwner &&
+        bio.isEmpty &&
+        experiences.isEmpty &&
+        educations.isEmpty &&
+        skills.isEmpty &&
+        interests.isEmpty &&
+        catalogSection == null &&
+        socialProfiles.every((p) => p['label'] == 'WhatsApp');
+    if (sparse) {
+      return _buildSparseProfile(
+        fullName: fullName,
+        jobTitle: jobTitle,
+        company: company,
+        city: location,
+        avatarUrl: portraitUrl,
+        email: email,
+        phone: phone,
+      );
+    }
+
     // Même chrome que ProfilePage (AppBar en verre dépoli + carte d'en-tête
     // + sections en cartes arrondies) — plutôt que l'ancien design "carte
     // de visite" propre à cette page, pour que le détail d'un profil
@@ -577,13 +614,22 @@ class _PublicCardPageState extends State<PublicCardPage>
                           catalogSection,
                           const SizedBox(height: 16),
                         ],
-                        _buildExperiencesSection(colors, experiences),
-                        const SizedBox(height: 16),
-                        _buildEducationsSection(colors, educations),
-                        const SizedBox(height: 16),
-                        _buildSkillsSection(colors, skills),
-                        const SizedBox(height: 16),
-                        _buildInterestsSection(colors, interests),
+                        if (experiences.isNotEmpty || _isOwner) ...[
+                          _buildExperiencesSection(colors, experiences),
+                          const SizedBox(height: 8),
+                        ],
+                        if (educations.isNotEmpty || _isOwner) ...[
+                          _buildEducationsSection(colors, educations),
+                          const SizedBox(height: 8),
+                        ],
+                        if (skills.isNotEmpty || _isOwner) ...[
+                          _buildSkillsSection(colors, skills),
+                          const SizedBox(height: 8),
+                        ],
+                        if (interests.isNotEmpty || _isOwner) ...[
+                          _buildInterestsSection(colors, interests),
+                          const SizedBox(height: 8),
+                        ],
                         const SizedBox(
                             height: 40 + BottomNavMetrics.reservedHeight),
                       ],
@@ -595,6 +641,115 @@ class _PublicCardPageState extends State<PublicCardPage>
           ],
         ),
       ),
+    );
+  }
+
+  /// Profil d'une autre personne sans rien d'autre que son identité.
+  Widget _buildSparseProfile({
+    required String fullName,
+    required String jobTitle,
+    required String company,
+    required String city,
+    required String avatarUrl,
+    required String email,
+    required String phone,
+  }) {
+    final viewerId = context.watch<AuthProvider>().user?.id;
+    final ownerId = _ownerId;
+    final connected = _isConnected;
+    final name = fullName.isEmpty ? 'Utilisateur' : fullName;
+
+    return Scaffold(
+      body: GestureDetector(
+          // Même geste de retour que la page complète.
+          onHorizontalDragEnd: (details) {
+            if ((details.primaryVelocity ?? 0) > 250 && Navigator.of(context).canPop()) {
+              Navigator.of(context).pop();
+            }
+          },
+          child: SparseProfileView(
+            photo: avatarUrl.isEmpty ? null : CachedNetworkImageProvider(avatarUrl),
+            onPhotoTap: avatarUrl.isEmpty ? null : () => PhotoViewer.show(context, avatarUrl),
+            initials: getInitials(fullName, fallback: '?'),
+            name: name,
+            jobTitle: jobTitle,
+            company: company,
+            city: city,
+            connections: int.tryParse('${card?['connections_count']}') ?? 0,
+            menu: ownerId == null || viewerId == null ? null : _buildSafetyMenu(fullName, icon: const Icon(Icons.more_horiz_rounded)),
+            action: connected
+                ? _sparseContactActions(email)
+                : ownerId == null
+                    ? null
+                    : ConnectActionButton(
+                        userId: ownerId,
+                        userName: fullName.isEmpty ? 'ce profil' : fullName,
+                        initialStatus: _link.status,
+                        initialRequestId: _link.requestId,
+                        fullWidth: true,
+                      ),
+            showHint: !connected && _link.status == ConnectionStatus.none,
+            contactLines: [
+              if (connected && email.isNotEmpty) (icon: Icons.email_outlined, value: email, onTap: () => _openEmail(email)),
+              if (connected && phone.isNotEmpty) (icon: Icons.phone_outlined, value: phone, onTap: () => _openPhone(phone)),
+            ],
+            extra: [
+              if (widget.contactId != null)
+                TextButton.icon(
+                  onPressed: _showHighlightPicker,
+                  icon: const Icon(Icons.bookmark_outline_rounded, size: 18),
+                  label: Text(_currentHighlightName(), maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontFamily: KartType.text)),
+                  style: TextButton.styleFrom(foregroundColor: KartTokens.of(context).textPrimary),
+                ),
+              if (widget.organizerContactEmail != null || widget.organizerContactPhone != null)
+                _buildOrganizerContactBlock(Theme.of(context).colorScheme),
+            ],
+          ),
+        ),
+    );
+  }
+
+  Widget _sparseContactActions(String email) {
+    final colors = Theme.of(context).colorScheme;
+    final tokens = KartTokens.of(context);
+    final shape = RoundedRectangleBorder(borderRadius: BorderRadius.circular(14));
+    const padding = EdgeInsets.symmetric(horizontal: 8);
+    final saved = widget.contactId != null;
+    Widget label(String text) => FittedBox(
+          fit: BoxFit.scaleDown,
+          child: Text(text, maxLines: 1, style: const TextStyle(fontSize: KartType.body, fontWeight: FontWeight.w600)),
+        );
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Expanded(
+          child: ElevatedButton(
+            onPressed: () => email.isNotEmpty ? _openEmail(email) : _showContactForm(),
+            style: ElevatedButton.styleFrom(
+              backgroundColor: tokens.activeBlue,
+              foregroundColor: tokens.onActiveBlue,
+              elevation: 0,
+              padding: padding,
+              shape: shape,
+            ),
+            child: label('Contacter'),
+          ),
+        ),
+        const SizedBox(width: 12),
+        Expanded(
+          child: OutlinedButton(
+            // Mêmes règles que _buildSecondaryActions.
+            onPressed: saved ? _saveToPhoneContacts : _showContactForm,
+            style: OutlinedButton.styleFrom(
+              foregroundColor: colors.onSurface,
+              side: BorderSide(color: colors.onSurface.withValues(alpha: 0.2)),
+              padding: padding,
+              shape: shape,
+            ),
+            child: label(saved ? 'Enregistrer' : 'Partager'),
+          ),
+        ),
+      ],
     );
   }
 
@@ -662,8 +817,9 @@ class _PublicCardPageState extends State<PublicCardPage>
                     Text(
                       fullName.isEmpty ? 'Utilisateur' : fullName,
                       style: TextStyle(
-                        fontSize: 20,
-                        fontWeight: FontWeight.w700,
+                        fontFamily: KartType.titles,
+                        fontSize: KartType.sectionTitle,
+                        fontWeight: FontWeight.w600,
                         color: colors.onSurface,
                       ),
                       // 2 lignes plutôt que la troncature à 1 ligne — un nom
@@ -676,7 +832,7 @@ class _PublicCardPageState extends State<PublicCardPage>
                       Text(
                         jobTitle,
                         style: TextStyle(
-                          fontSize: 14,
+                          fontSize: KartType.body,
                           fontWeight: FontWeight.w500,
                           color: _accentColor,
                         ),
@@ -692,7 +848,7 @@ class _PublicCardPageState extends State<PublicCardPage>
                       Text(
                         company,
                         style: TextStyle(
-                          fontSize: 13,
+                          fontSize: KartType.secondary,
                           fontWeight: FontWeight.w500,
                           color: colors.onSurface.withValues(alpha: 0.6),
                         ),
@@ -709,7 +865,7 @@ class _PublicCardPageState extends State<PublicCardPage>
                         bio,
                         maxLines: 3,
                         style: TextStyle(
-                          fontSize: 13.5,
+                          fontSize: KartType.body,
                           height: 1.5,
                           color: colors.onSurface.withValues(alpha: 0.75),
                         ),
@@ -720,41 +876,7 @@ class _PublicCardPageState extends State<PublicCardPage>
               ),
             ],
           ),
-          const SizedBox(height: 18),
-          IntrinsicHeight(
-            child: Row(
-              children: [
-                Expanded(
-                  child: _buildProfileStat(
-                    colors,
-                    icon: Icons.work_outline_rounded,
-                    label: 'Expérience',
-                    value: experienceYears > 0
-                        ? '$experienceYears an${experienceYears > 1 ? 's' : ''}'
-                        : '—',
-                  ),
-                ),
-                VerticalDivider(
-                  width: 1,
-                  thickness: 1,
-                  indent: 2,
-                  endIndent: 2,
-                  color: colors.onSurface.withValues(alpha: 0.08),
-                ),
-                Expanded(
-                  child: _buildProfileStat(
-                    colors,
-                    icon: Icons.people_alt_outlined,
-                    label: 'Connexions',
-                    // Même stat que ProfilePage affiche sur son propre
-                    // profil — remplace "Compétences" ici aussi, qui a sa
-                    // propre section détaillée plus bas sur cette page.
-                    value: connectionsCount > 0 ? '$connectionsCount' : '—',
-                  ),
-                ),
-              ],
-            ),
-          ),
+          ..._buildStats(colors, experienceYears, connectionsCount),
           if (widget.organizerContactEmail != null ||
               widget.organizerContactPhone != null) ...[
             const SizedBox(height: 18),
@@ -776,6 +898,43 @@ class _PublicCardPageState extends State<PublicCardPage>
         ],
       ),
     );
+  }
+
+  /// Compteurs : seulement ceux qui ont une valeur (tous sur sa propre carte).
+  List<Widget> _buildStats(ColorScheme colors, int years, int connections) {
+    final stats = [
+      if (years > 0 || _isOwner)
+        _buildProfileStat(colors,
+            icon: Icons.work_outline_rounded,
+            label: 'Expérience',
+            value: years > 0 ? '$years an${years > 1 ? 's' : ''}' : '—'),
+      if (connections > 0 || _isOwner)
+        _buildProfileStat(colors,
+            icon: Icons.people_alt_outlined,
+            label: 'Connexions',
+            value: connections > 0 ? '$connections' : '—'),
+    ];
+    if (stats.isEmpty) return const [];
+    return [
+      const SizedBox(height: 18),
+      IntrinsicHeight(
+        child: Row(
+          children: [
+            for (final (i, stat) in stats.indexed) ...[
+              if (i > 0)
+                VerticalDivider(
+                  width: 1,
+                  thickness: 1,
+                  indent: 2,
+                  endIndent: 2,
+                  color: colors.onSurface.withValues(alpha: 0.08),
+                ),
+              Expanded(child: stat),
+            ],
+          ],
+        ),
+      ),
+    ];
   }
 
   Widget _buildProfileStat(
@@ -800,8 +959,8 @@ class _PublicCardPageState extends State<PublicCardPage>
               // 8 plutôt que 9.5, letterSpacing resserré : "COMPÉTENCES"
               // tient sur une ligne sans être tronqué — même correctif que
               // ProfilePage._buildProfileStat.
-              fontSize: 8,
-              fontWeight: FontWeight.w700,
+              fontSize: KartType.smallest,
+              fontWeight: FontWeight.w600,
               letterSpacing: 0.2,
               color: colors.onSurface.withValues(alpha: 0.45),
             ),
@@ -812,9 +971,11 @@ class _PublicCardPageState extends State<PublicCardPage>
           Text(
             value,
             style: TextStyle(
-              fontSize: 13.5,
-              fontWeight: FontWeight.w800,
+              fontSize: KartType.body,
+              fontWeight: FontWeight.w600,
               color: colors.onSurface,
+              // Syne dessine sinon des chiffres bas : un « 1 » semble coupé.
+              fontFeatures: const [FontFeature.liningFigures()],
             ),
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
@@ -868,8 +1029,8 @@ class _PublicCardPageState extends State<PublicCardPage>
               Text(
                 'Visible en tant qu\'organisateur',
                 style: TextStyle(
-                  fontSize: 11.5,
-                  fontWeight: FontWeight.w700,
+                  fontSize: KartType.label,
+                  fontWeight: FontWeight.w600,
                   color: _accentColor,
                 ),
               ),
@@ -900,7 +1061,7 @@ class _PublicCardPageState extends State<PublicCardPage>
           child: Text(
             value,
             style: TextStyle(
-              fontSize: 13,
+              fontSize: KartType.secondary,
               fontWeight: FontWeight.w600,
               color: colors.onSurface,
             ),
@@ -930,8 +1091,8 @@ class _PublicCardPageState extends State<PublicCardPage>
           label: Text(
             'Contacter${firstName.isNotEmpty ? ' $firstName' : ''}',
             style: const TextStyle(
-              fontSize: 15,
-              fontWeight: FontWeight.w700,
+              fontSize: KartType.body,
+              fontWeight: FontWeight.w600,
             ),
           ),
           style: ElevatedButton.styleFrom(
@@ -971,7 +1132,7 @@ class _PublicCardPageState extends State<PublicCardPage>
             label: Text(
               widget.contactId != null ? 'Enregistrer' : 'Partager',
               style: TextStyle(
-                fontSize: 14,
+                fontSize: KartType.body,
                 fontWeight: FontWeight.w600,
               ),
             ),
@@ -996,7 +1157,7 @@ class _PublicCardPageState extends State<PublicCardPage>
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: const TextStyle(
-                  fontSize: 14,
+                  fontSize: KartType.body,
                   fontWeight: FontWeight.w600,
                 ),
               ),
@@ -1032,37 +1193,10 @@ class _PublicCardPageState extends State<PublicCardPage>
       child: ConnectActionButton(
         userId: id,
         userName: fullName.isNotEmpty ? fullName : 'ce profil',
-        initialStatus: _connectionStatusFromCard(),
-        initialRequestId: _connectionRequestIdFromCard(),
-        onStatusChanged: widget.onConnectionChanged,
+        initialStatus: _link.status,
+        initialRequestId: _link.requestId,
       ),
     );
-  }
-
-  /// Traduit le 'connection_status' renvoyé par le backend (voir
-  /// DigitalCardQrController::show) en ConnectionStatus — sans ça, le
-  /// bouton repartait toujours de "Se connecter" à chaque réouverture de
-  /// la page, même après l'envoi (ou l'acceptation) d'une demande.
-  ConnectionStatus _connectionStatusFromCard() {
-    switch (card?['connection_status']) {
-      case 'pending_sent':
-        return ConnectionStatus.pendingSent;
-      case 'pending_received':
-        return ConnectionStatus.pendingReceived;
-      case 'contact':
-        return ConnectionStatus.contact;
-      default:
-        // 'none' (ou champ absent) : l'écran appelant peut savoir mieux —
-        // sa liste vient d'être chargée, alors que cette carte-ci a pu
-        // être resservie par le cache hors-ligne (cf. champ du widget).
-        return widget.initialConnectionStatus ?? ConnectionStatus.none;
-    }
-  }
-
-  int? _connectionRequestIdFromCard() {
-    final raw = card?['connection_request_id'];
-    if (raw != null) return int.tryParse(raw.toString());
-    return widget.initialConnectionRequestId;
   }
 
   /// Nom du highlight actuellement assigné à ce contact, ou "Highlight" (le
@@ -1127,7 +1261,7 @@ class _PublicCardPageState extends State<PublicCardPage>
                 label: Text(
                   profile['label'] as String,
                   style: TextStyle(
-                    fontSize: 11.5,
+                    fontSize: KartType.label,
                     fontWeight: FontWeight.w600,
                     color: titleColor,
                   ),
@@ -1206,7 +1340,8 @@ class _PublicCardPageState extends State<PublicCardPage>
                   Text(
                     'Déplacer vers un highlight',
                     style: TextStyle(
-                      fontSize: 18,
+                      fontFamily: KartType.titles,
+                      fontSize: KartType.sectionTitle,
                       fontWeight: FontWeight.w600,
                       color: colors.onSurface,
                     ),
@@ -1291,7 +1426,7 @@ class _PublicCardPageState extends State<PublicCardPage>
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Padding(
-          padding: const EdgeInsets.fromLTRB(0, 16, 0, 12),
+          padding: trailing == null ? const EdgeInsets.fromLTRB(0, 16, 0, 12) : const EdgeInsets.fromLTRB(0, 10, 0, 6),
           child: Row(
             children: [
               Container(
@@ -1307,7 +1442,8 @@ class _PublicCardPageState extends State<PublicCardPage>
                 child: Text(
                   title,
                   style: TextStyle(
-                    fontSize: 14,
+                    fontFamily: KartType.titles,
+                    fontSize: KartType.profileSection,
                     fontWeight: FontWeight.w600,
                     color: colors.onSurface,
                     letterSpacing: 0.2,
@@ -1398,7 +1534,7 @@ class _PublicCardPageState extends State<PublicCardPage>
                                 style: TextStyle(
                                   color: colors.onSurface,
                                   fontWeight: FontWeight.w600,
-                                  fontSize: 12,
+                                  fontSize: KartType.label,
                                 ),
                               ),
                               const SizedBox(height: 3),
@@ -1411,7 +1547,7 @@ class _PublicCardPageState extends State<PublicCardPage>
                                       ? colors.primary
                                       : colors.error,
                                   fontWeight: FontWeight.w600,
-                                  fontSize: 10,
+                                  fontSize: KartType.smallest,
                                 ),
                               ),
                             ],
@@ -1472,7 +1608,7 @@ class _PublicCardPageState extends State<PublicCardPage>
                     Text(
                       label,
                       style: TextStyle(
-                        fontSize: 11,
+                        fontSize: KartType.label,
                         color: colors.onSurface.withValues(alpha: 0.5),
                         fontWeight: FontWeight.w500,
                         letterSpacing: 0.3,
@@ -1482,7 +1618,7 @@ class _PublicCardPageState extends State<PublicCardPage>
                     Text(
                       value,
                       style: TextStyle(
-                        fontSize: 15,
+                        fontSize: KartType.body,
                         color: colors.onSurface,
                         fontWeight: FontWeight.w500,
                       ),
@@ -1539,7 +1675,7 @@ class _PublicCardPageState extends State<PublicCardPage>
     return _buildSection(
       colors: colors,
       icon: Icons.person_outline,
-      title: 'Mes coordonnées',
+      title: _isOwner ? 'Mes coordonnées' : 'Coordonnées',
       children: rows,
     );
   }
@@ -1556,9 +1692,9 @@ class _PublicCardPageState extends State<PublicCardPage>
           padding: const EdgeInsets.fromLTRB(0, 0, 0, 16),
           child: skills.isEmpty
               ? Text(
-                  'Aucune compétence ajoutée',
+                  'Ajoutez vos compétences depuis l’onglet Profil.',
                   style: TextStyle(
-                      fontSize: 14,
+                      fontSize: KartType.body,
                       color: colors.onSurface.withValues(alpha: 0.4)),
                 )
               : _buildChipsWithToggle(
@@ -1580,15 +1716,15 @@ class _PublicCardPageState extends State<PublicCardPage>
     return _buildSection(
       colors: colors,
       icon: Icons.interests_outlined,
-      title: "Centre d'intérêt",
+      title: "Centres d'intérêt",
       children: [
         Padding(
           padding: const EdgeInsets.fromLTRB(0, 0, 0, 16),
           child: interests.isEmpty
               ? Text(
-                  "Aucun centre d'intérêt ajouté",
+                  "Ajoutez vos centres d'intérêt depuis l’onglet Profil.",
                   style: TextStyle(
-                      fontSize: 14,
+                      fontSize: KartType.body,
                       color: colors.onSurface.withValues(alpha: 0.4)),
                 )
               : _buildChipsWithToggle(
@@ -1636,8 +1772,8 @@ class _PublicCardPageState extends State<PublicCardPage>
                   Text(
                     expanded ? 'Voir moins' : 'Voir plus',
                     style: TextStyle(
-                      fontSize: 12.5,
-                      fontWeight: FontWeight.w700,
+                      fontSize: KartType.secondary,
+                      fontWeight: FontWeight.w600,
                       color: color,
                     ),
                   ),
@@ -1678,13 +1814,13 @@ class _PublicCardPageState extends State<PublicCardPage>
       title: 'Expériences',
       trailing: sorted.isEmpty
           ? null
-          : GestureDetector(
+          : TouchTarget(
               onTap: () => _showAllExperiences(colors, sorted),
               child: Text(
                 'Voir tout',
                 style: TextStyle(
-                    fontSize: 12.5,
-                    fontWeight: FontWeight.w700,
+                    fontSize: KartType.secondary,
+                    fontWeight: FontWeight.w600,
                     color: _accentColor),
               ),
             ),
@@ -1693,9 +1829,9 @@ class _PublicCardPageState extends State<PublicCardPage>
           Padding(
             padding: const EdgeInsets.fromLTRB(0, 0, 0, 16),
             child: Text(
-              'Aucune expérience',
+              'Ajoutez votre première expérience depuis l’onglet Profil.',
               style: TextStyle(
-                  fontSize: 14, color: colors.onSurface.withValues(alpha: 0.4)),
+                  fontSize: KartType.body, color: colors.onSurface.withValues(alpha: 0.4)),
             ),
           )
         else
@@ -1761,8 +1897,9 @@ class _PublicCardPageState extends State<PublicCardPage>
               Text(
                 'Expériences',
                 style: TextStyle(
-                    fontSize: 24,
-                    fontWeight: FontWeight.bold,
+                    fontFamily: KartType.titles,
+                    fontSize: KartType.tabTitle,
+                    fontWeight: FontWeight.w600,
                     color: colors.onSurface),
               ),
               const SizedBox(height: 20),
@@ -1823,13 +1960,13 @@ class _PublicCardPageState extends State<PublicCardPage>
       title: 'Formation',
       trailing: sorted.length <= 3
           ? null
-          : GestureDetector(
+          : TouchTarget(
               onTap: () => _showAllEducations(colors, sorted),
               child: Text(
                 'Voir tout',
                 style: TextStyle(
-                    fontSize: 12.5,
-                    fontWeight: FontWeight.w700,
+                    fontSize: KartType.secondary,
+                    fontWeight: FontWeight.w600,
                     color: _accentColor),
               ),
             ),
@@ -1838,9 +1975,9 @@ class _PublicCardPageState extends State<PublicCardPage>
           Padding(
             padding: const EdgeInsets.fromLTRB(0, 0, 0, 16),
             child: Text(
-              'Aucune formation ajoutée',
+              'Ajoutez votre formation depuis l’onglet Profil.',
               style: TextStyle(
-                  fontSize: 14, color: colors.onSurface.withValues(alpha: 0.4)),
+                  fontSize: KartType.body, color: colors.onSurface.withValues(alpha: 0.4)),
             ),
           )
         else
@@ -1887,7 +2024,7 @@ class _PublicCardPageState extends State<PublicCardPage>
                     Text(
                       degree,
                       style: TextStyle(
-                          fontSize: 14,
+                          fontSize: KartType.body,
                           fontWeight: FontWeight.w600,
                           color: colors.onSurface),
                     ),
@@ -1895,7 +2032,7 @@ class _PublicCardPageState extends State<PublicCardPage>
                     Text(
                       school,
                       style: const TextStyle(
-                          fontSize: 13,
+                          fontSize: KartType.secondary,
                           color: Color(0xFF8B5CF6),
                           fontWeight: FontWeight.w500),
                     ),
@@ -1914,7 +2051,7 @@ class _PublicCardPageState extends State<PublicCardPage>
                             child: Text(
                               field,
                               style: const TextStyle(
-                                  fontSize: 11,
+                                  fontSize: KartType.label,
                                   color: Color(0xFF8B5CF6),
                                   fontWeight: FontWeight.w500),
                             ),
@@ -1923,7 +2060,7 @@ class _PublicCardPageState extends State<PublicCardPage>
                         Text(
                           '$startYear - $endYear',
                           style: TextStyle(
-                              fontSize: 11,
+                              fontSize: KartType.label,
                               color: colors.onSurface.withValues(alpha: 0.45)),
                         ),
                       ],
@@ -1974,8 +2111,9 @@ class _PublicCardPageState extends State<PublicCardPage>
               Text(
                 'Formation',
                 style: TextStyle(
-                    fontSize: 24,
-                    fontWeight: FontWeight.bold,
+                    fontFamily: KartType.titles,
+                    fontSize: KartType.tabTitle,
+                    fontWeight: FontWeight.w600,
                     color: colors.onSurface),
               ),
               const SizedBox(height: 20),
@@ -2173,8 +2311,9 @@ class _PublicTimelineItem extends StatelessWidget {
                     Text(
                       title,
                       style: TextStyle(
-                          fontSize: 14.5,
-                          fontWeight: FontWeight.w700,
+                          fontFamily: KartType.titles,
+                          fontSize: KartType.cardTitle,
+                          fontWeight: FontWeight.w600,
                           color: colors.onSurface),
                     ),
                     if (company.isNotEmpty) ...[
@@ -2182,7 +2321,7 @@ class _PublicTimelineItem extends StatelessWidget {
                       Text(
                         company,
                         style: TextStyle(
-                            fontSize: 13,
+                            fontSize: KartType.secondary,
                             fontWeight: FontWeight.w600,
                             color: accentColor),
                       ),
@@ -2191,7 +2330,7 @@ class _PublicTimelineItem extends StatelessWidget {
                     Text(
                       period,
                       style: TextStyle(
-                          fontSize: 11.5,
+                          fontSize: KartType.label,
                           color: colors.onSurface.withValues(alpha: 0.45)),
                     ),
                     if (description.isNotEmpty) ...[
@@ -2201,7 +2340,7 @@ class _PublicTimelineItem extends StatelessWidget {
                         maxLines: 3,
                         accentColor: accentColor,
                         style: TextStyle(
-                            fontSize: 12,
+                            fontSize: KartType.label,
                             height: 1.4,
                             color: colors.onSurface.withValues(alpha: 0.6)),
                       ),

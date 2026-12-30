@@ -4,11 +4,13 @@ import 'package:mobile_scanner/mobile_scanner.dart';
 import '../services/event_checkin_service.dart';
 import '../services/scan_service.dart';
 import '../../card_scanner/ui/card_scanner_screen.dart';
+import '../../explore/providers/connection_store.dart';
 import '../../digital_card/ui/my_digital_card_page.dart';
 import '../../navigation/home_shell.dart';
 
 import 'package:kart_app/core/ui/feedback/feedback_overlay.dart';
 import '../../../shared/widgets/glass_sheet.dart';
+import '../../../core/theme/kart_type.dart';
 
 class ScanPage extends StatefulWidget {
   const ScanPage({super.key});
@@ -54,9 +56,10 @@ void _showComingSoonDialog() {
           const Text(
             "Fonctionnalité bientôt disponible",
             style: TextStyle(
+              fontFamily: KartType.titles,
               color: Colors.white,
-              fontSize: 20,
-              fontWeight: FontWeight.bold,
+              fontSize: KartType.sectionTitle,
+              fontWeight: FontWeight.w600,
             ),
           ),
           const SizedBox(height: 12),
@@ -65,7 +68,7 @@ void _showComingSoonDialog() {
             textAlign: TextAlign.center,
             style: TextStyle(
               color: Colors.white70,
-              fontSize: 15,
+              fontSize: KartType.body,
             ),
           ),
           const SizedBox(height: 24),
@@ -115,6 +118,10 @@ void _showComingSoonDialog() {
 
       final message = result['message'];
 
+      // Contact créé : demandes, listes et compteur suivent aussitôt.
+      ConnectionStore.instance.onContactAdded?.call();
+      ConnectionStore.instance.refresh();
+
       if (statusCode == 201) {
         _showSuccess(message);
         _goToContacts();
@@ -122,6 +129,8 @@ void _showComingSoonDialog() {
         _showInfo(message);
         _goToContacts();
       }
+    } on ScanException catch (e) {
+      if (mounted) _showError(e.message);
     } catch (_) {
       _showError('Erreur inconnue');
     } finally {
@@ -314,7 +323,7 @@ void _showComingSoonDialog() {
                   textAlign: TextAlign.center,
                   style: TextStyle(
                     color: Colors.white,
-                    fontSize: 16,
+                    fontSize: KartType.body,
                   ),
                 ),
               ),

@@ -2,12 +2,15 @@ import 'dart:convert';
 
 import 'package:dio/dio.dart';
 import '../../../core/network/api_client.dart';
+import '../../explore/models/explore_user.dart';
+import '../../explore/providers/connection_store.dart';
 
 class PublicCardService {
   // Accès direct au Dio statique
   final Dio _dio = ApiClient.dio;
 
   Future<Map<String, dynamic>?> fetchCard(String slug) async {
+    final stamp = ConnectionStore.instance.stamp();
     final response = await _dio.get('/cards/$slug');
     if (response.statusCode == 200) {
       final data = response.data;
@@ -19,6 +22,20 @@ class PublicCardService {
         result = Map<String, dynamic>.from(jsonDecode(data));
       } else {
         return null;
+      }
+
+      final userId = int.tryParse('${result['user_id']}');
+      if (userId != null && result['connection_status'] != null) {
+        ConnectionStore.instance.absorb(
+          stamp,
+          {
+            userId: ConnectionLink(
+              connectionStatusFromApi(result['connection_status']),
+              int.tryParse('${result['connection_request_id']}'),
+            ),
+          },
+          fromNetwork: ConnectionStore.isFromNetwork(response),
+        );
       }
 
       final socialKeys = [

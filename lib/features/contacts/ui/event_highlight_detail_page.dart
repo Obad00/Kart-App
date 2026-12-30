@@ -18,6 +18,7 @@ import '../../../shared/widgets/photo_viewer.dart';
 import '../../../shared/widgets/poster_image.dart';
 import '../models/highlight_model.dart';
 import '../providers/highlight_provider.dart';
+import '../../../core/theme/kart_type.dart';
 
 /// Ouverte en tapant sur un highlight d'événement (voir highlight_bar.dart) :
 /// affiche les infos de l'événement (thème, lieu, date, description) ainsi
@@ -194,7 +195,6 @@ class _EventHighlightDetailPageState extends State<EventHighlightDetailPage> {
         userId: user.id,
         connectionStatus: _statusToString(user.connectionStatus),
         connectionRequestId: user.connectionRequestId,
-        onResolved: _load,
       ),
     );
   }
@@ -397,7 +397,7 @@ class _EventHighlightDetailPageState extends State<EventHighlightDetailPage> {
                           ),
                           child: SwitchListTile(
                             key: const Key('event-highlight-on-card'),
-                            title: const Text('Afficher cet événement sur ma carte', style: TextStyle(fontWeight: FontWeight.w700)),
+                            title: const Text('Afficher cet événement sur ma carte', style: TextStyle(fontWeight: FontWeight.w600)),
                             subtitle: Text(_onCard
                                 ? 'Votre carte montre cet événement. Vous pouvez le retirer à tout moment.'
                                 : 'Retiré de votre carte. Vous pouvez le remettre à tout moment.'),
@@ -412,8 +412,9 @@ class _EventHighlightDetailPageState extends State<EventHighlightDetailPage> {
                             ? 'Aucun autre participant pour le moment'
                             : 'Participants (${_attendees.length})',
                         style: TextStyle(
-                          fontSize: 15,
-                          fontWeight: FontWeight.w700,
+                          fontFamily: KartType.titles,
+                          fontSize: KartType.cardTitle,
+                          fontWeight: FontWeight.w600,
                           color: Theme.of(context)
                               .colorScheme
                               .onSurface
@@ -471,7 +472,7 @@ class _EventHighlightDetailPageState extends State<EventHighlightDetailPage> {
       ),
       child: SwitchListTile(
         key: const Key('event-highlight-broadcast'),
-        title: const Text('Afficher pour tous les inscrits', style: TextStyle(fontWeight: FontWeight.w700)),
+        title: const Text('Afficher pour tous les inscrits', style: TextStyle(fontWeight: FontWeight.w600)),
         subtitle: Text([
           enabled
               ? 'Tous les inscrits voient ce highlight dans l\'app.'
@@ -567,9 +568,9 @@ class _EventInfoCard extends StatelessWidget {
                   Text(
                     event['name'] ?? '',
                     style: const TextStyle(
-                      fontFamily: 'Syne',
-                      fontSize: 20,
-                      fontWeight: FontWeight.w800,
+                      fontFamily: KartType.titles,
+                      fontSize: KartType.sectionTitle,
+                      fontWeight: FontWeight.w600,
                       color: Colors.white,
                     ),
                   ),
@@ -578,7 +579,7 @@ class _EventInfoCard extends StatelessWidget {
                     Text(
                       theme!,
                       style: TextStyle(
-                          fontSize: 13.5,
+                          fontSize: KartType.body,
                           color: Colors.white.withValues(alpha: 0.85)),
                     ),
                   ],
@@ -600,7 +601,7 @@ class _EventInfoCard extends StatelessWidget {
                       description!,
                       maxLines: 3,
                       style: TextStyle(
-                          fontSize: 13,
+                          fontSize: KartType.secondary,
                           color: Colors.white.withValues(alpha: 0.9),
                           height: 1.4),
                       accentColor: Colors.white,
@@ -633,7 +634,7 @@ class _InfoLine extends StatelessWidget {
           child: Text(
             label,
             style: TextStyle(
-                fontSize: 13, color: Colors.white.withValues(alpha: 0.9)),
+                fontSize: KartType.secondary, color: Colors.white.withValues(alpha: 0.9)),
           ),
         ),
       ],

@@ -4,6 +4,8 @@ import '../providers/auth_provider.dart';
 import '../../../shared/widgets/auth_text_field.dart';
 import '../../../shared/widgets/auth_primary_button.dart';
 import '../widgets/social_auth_buttons.dart';
+import '../../../core/theme/kart_type.dart';
+import '../../../shared/widgets/touch_target.dart';
 
 class LoginPage extends StatefulWidget {
   const LoginPage({super.key});
@@ -144,8 +146,9 @@ class _LoginPageState extends State<LoginPage>
                               Text(
                                 'Connexion',
                                 style: TextStyle(
-                                  fontSize: tight ? 24 : 28,
-                                  fontWeight: FontWeight.w700,
+                                  fontFamily: KartType.titles,
+                                  fontSize: KartType.tabTitle,
+                                  fontWeight: FontWeight.w600,
                                   color: colors.onSurface,
                                   letterSpacing: -0.5,
                                 ),
@@ -158,7 +161,7 @@ class _LoginPageState extends State<LoginPage>
                                   style: TextStyle(
                                     color:
                                         colors.onSurface.withValues(alpha: 0.6),
-                                    fontSize: 15,
+                                    fontSize: KartType.body,
                                   ),
                                 ),
                               ],
@@ -190,11 +193,9 @@ class _LoginPageState extends State<LoginPage>
                                 onChanged: (_) => setState(() {}),
                               ),
 
-                              const SizedBox(height: 12),
-
                               Align(
                                 alignment: Alignment.centerRight,
-                                child: GestureDetector(
+                                child: TouchTarget(
                                   onTap: () => Navigator.pushNamed(
                                     context,
                                     '/forgot-password',
@@ -205,7 +206,7 @@ class _LoginPageState extends State<LoginPage>
                                     style: TextStyle(
                                       color: colors.onSurface
                                           .withValues(alpha: 0.6),
-                                      fontSize: 13,
+                                      fontSize: KartType.secondary,
                                       fontWeight: FontWeight.w600,
                                     ),
                                   ),
@@ -248,7 +249,7 @@ class _LoginPageState extends State<LoginPage>
                                                 style: TextStyle(
                                                   color: Colors
                                                       .red[isDark ? 300 : 700],
-                                                  fontSize: 14,
+                                                  fontSize: KartType.body,
                                                 ),
                                               ),
                                             ),
@@ -263,7 +264,7 @@ class _LoginPageState extends State<LoginPage>
                                               style: TextStyle(
                                                 color: Colors
                                                     .red[isDark ? 200 : 800],
-                                                fontSize: 12,
+                                                fontSize: KartType.label,
                                                 fontFamily: 'monospace',
                                               ),
                                             ),
@@ -318,14 +319,7 @@ class _LoginPageState extends State<LoginPage>
             width: iconBox,
             height: iconBox,
             decoration: BoxDecoration(
-              gradient: LinearGradient(
-                colors: [
-                  colors.onSurface.withValues(alpha: isDark ? 0.15 : 0.08),
-                  colors.onSurface.withValues(alpha: isDark ? 0.05 : 0.03),
-                ],
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-              ),
+              color: colors.onSurface.withValues(alpha: isDark ? 0.1 : 0.06),
               borderRadius: BorderRadius.circular(20),
               border: Border.all(
                 color: colors.onSurface.withValues(alpha: isDark ? 0.1 : 0.12),
@@ -346,6 +340,7 @@ class _LoginPageState extends State<LoginPage>
         Text(
           'KART',
           style: TextStyle(
+ fontFamily: 'Syne',
             fontSize: compact ? 28 : 36,
             fontWeight: FontWeight.w800,
             letterSpacing: 6,
@@ -359,7 +354,7 @@ class _LoginPageState extends State<LoginPage>
           'Votre carte de visite digitale',
           style: TextStyle(
             color: colors.onSurface.withValues(alpha: 0.5),
-            fontSize: 14,
+            fontSize: KartType.body,
             letterSpacing: 0.5,
           ),
         ),
@@ -378,7 +373,7 @@ class _LoginPageState extends State<LoginPage>
             'Pas encore de compte ? ',
             style: TextStyle(
               color: colors.onSurface.withValues(alpha: 0.5),
-              fontSize: 15,
+              fontSize: KartType.body,
             ),
           ),
         ),
@@ -396,9 +391,10 @@ class _LoginPageState extends State<LoginPage>
             child: Text(
               'Créer un compte',
               style: TextStyle(
+                fontFamily: KartType.titles,
                 color: colors.onSurface,
                 fontWeight: FontWeight.w600,
-                fontSize: 15,
+                fontSize: KartType.cardTitle,
               ),
             ),
           ),

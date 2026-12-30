@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../shared/utils/color_contrast.dart';
 
 /// "Réseaux populaires" — communautés créées par le superadmin (CRM web),
 /// affichées en scroll horizontal sur l'onglet "Découvrir" de la page
@@ -43,10 +44,19 @@ class Community {
 
   static Color _colorFromHex(dynamic value) {
     final hex = (value ?? '').toString().replaceAll('#', '');
-    if (hex.length != 6) return const Color(0xFF7C3AED);
+    if (hex.length != 6) return const Color(0xFF3B82F6);
     final intValue = int.tryParse('FF$hex', radix: 16);
-    return intValue != null ? Color(intValue) : const Color(0xFF7C3AED);
+    return intValue != null ? Color(intValue) : const Color(0xFF3B82F6);
   }
+
+  /// [color] éclaircie ou foncée au besoin pour rester lisible sur la pastille
+  /// posée sur [surface] (icône bleu nuit en thème sombre).
+  Color readableOn(Color surface) => ColorContrast.readableOn(
+        color,
+        ColorContrast.composite(color.withValues(alpha: badgeAlpha), surface),
+      );
+
+  static const double badgeAlpha = 0.16;
 
   Community copyWith({bool? isJoined, int? membersCount}) {
     return Community(

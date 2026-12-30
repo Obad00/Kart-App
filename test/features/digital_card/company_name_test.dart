@@ -6,7 +6,7 @@
 //    logo même à la taille minimale, il passe sur sa propre ligne, pleine
 //    largeur, sur 2 lignes. Jamais de « … » tant que A ou B suffit.
 //  - Profil : 2 lignes au lieu d'une.
-// Rendu avec la vraie police de l'app (Syne) : avec la police de test par
+// Rendu avec la vraie police de l'app (Syne et Archivo) : avec la police de test par
 // défaut, les largeurs ne voudraient rien dire.
 import 'dart:io';
 import 'dart:ui' as ui;
@@ -82,10 +82,10 @@ RenderParagraph _paragraph(WidgetTester tester, String text) =>
 
 void main() {
   setUpAll(() async {
-    final font = File('assets/fonts/Syne.ttf').readAsBytesSync();
-    final loader = FontLoader('Syne')
-      ..addFont(Future.value(ByteData.view(font.buffer)));
-    await loader.load();
+    for (final family in ['Syne', 'Archivo']) {
+      final font = File('assets/fonts/$family.ttf').readAsBytesSync();
+      await (FontLoader(family)..addFont(Future.value(ByteData.view(font.buffer)))).load();
+    }
   });
 
   group('carte', () {

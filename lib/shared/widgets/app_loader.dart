@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../utils/company_color_helper.dart';
+import '../../core/theme/kart_type.dart';
 
 /// Loader plein écran homogène — même habillage que celui de "Mes
 /// contacts" (spinner à la couleur de l'entreprise + libellé en dessous),
@@ -31,7 +32,7 @@ class AppLoader extends StatelessWidget {
             label,
             style: TextStyle(
               color: colors.onSurface.withValues(alpha: 0.6),
-              fontSize: 14,
+              fontSize: KartType.body,
             ),
           ),
         ],

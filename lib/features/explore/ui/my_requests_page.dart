@@ -1,17 +1,15 @@
 import 'package:flutter/material.dart';
-import 'package:provider/provider.dart';
 import '../models/connection_request_item.dart';
 import '../models/explore_user.dart' show ConnectionStatus;
-import '../providers/connection_badge_provider.dart';
-import '../providers/explore_provider.dart';
-import '../../contacts/providers/contacts_provider.dart';
+import '../providers/connection_store.dart';
+import '../widgets/connect_action_button.dart';
 import '../../public_card/ui/public_card_page.dart';
 import '../../../shared/widgets/app_loader.dart';
 import '../../../shared/widgets/filter_pill_chip.dart';
 import '../../../shared/widgets/glass_app_bar.dart';
 import '../../../shared/widgets/sticky_header_delegate.dart';
 import '../../../shared/widgets/bottom_nav_metrics.dart';
-import '../../../core/ui/feedback/feedback_overlay.dart';
+import '../../../core/theme/kart_type.dart';
 
 /// "Mes demandes" — accepter/refuser une demande de connexion reçue,
 /// suivre celles envoyées. Anciennement un onglet de la page Explorer
@@ -19,9 +17,7 @@ import '../../../core/ui/feedback/feedback_overlay.dart';
 /// ouvert depuis le bouton filtre d'Explorer — le nouveau design de cette
 /// page n'a plus de place pour un onglet visible en permanence.
 ///
-/// Attend un [ExploreProvider] déjà fourni par un ancêtre (même instance
-/// que celle d'Explorer, passée via `ChangeNotifierProvider.value` au
-/// moment du push) — pas de service/chargement propre ici.
+/// Lit les demandes et leur état dans [ConnectionStore], commun à toute l'app.
 class MyRequestsPage extends StatefulWidget {
   const MyRequestsPage({super.key});
 
@@ -30,37 +26,36 @@ class MyRequestsPage extends StatefulWidget {
 }
 
 class _MyRequestsPageState extends State<MyRequestsPage> {
-  // 44 (pas 40), même hauteur que les puces de catégorie d'Explorer
-  // (_chipsRowHeight) — marge de sécurité pour le texte d'une puce
-  // (padding interne 10+10, cf. _StatusChip), plutôt qu'une valeur qui se
-  // révèle tout juste suffisante en pratique.
-  // 36 (pas 44) : vérifié par mesure avec la vraie police Syne que le
-  // texte des puces tient pile dedans sans être rogné — 44 laissait trop
-  // d'air, jugé "trop grand" côté produit.
-  static const double _statusChipsRowHeight = 36;
+  final _store = ConnectionStore.instance;
+  String _filter = 'all';
 
   @override
   void initState() {
     super.initState();
-    // Différé (postFrameCallback) plutôt qu'appelé directement ici : cette
-    // page partage la même instance d'ExploreProvider qu'ExplorePage
-    // (toujours montée dessous, pas remplacée), donc son
-    // notifyListeners() synchrone atteindrait aussi les Consumer
-    // d'ExplorePage — en plein milieu du build de la transition de push
-    // vers cet écran, ce qui déclenche l'assertion Flutter
-    // "!_dirty is not true" (setState pendant un build).
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!mounted) return;
-      final provider = context.read<ExploreProvider>();
-      if (provider.myRequests.isEmpty) {
-        provider.loadMyRequests();
-      }
-    });
+    // Après la transition : refresh() prévient aussi les écrans dessous.
+    WidgetsBinding.instance.addPostFrameCallback((_) => _store.refresh());
   }
+
+  /// « Connectés » (par un scan) se range avec les demandes acceptées.
+  List<ConnectionRequestItem> get _visible => [
+        for (final r in _store.requests)
+          if (_filter == 'all' ||
+              _store.displayStatus(r) == _filter ||
+              (_filter == 'accepted' && _store.displayStatus(r) == 'connected'))
+            r,
+      ];
+
+  Widget _chip(String label, String status) => FilterPillChip(
+        label: label,
+        active: _filter == status,
+        onTap: () => setState(() => _filter = status),
+      );
 
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
+    // Suit la taille du texte du téléphone : sinon les filtres sont coupés.
+    final chipsHeight = FilterPillChip.heightOf(context);
 
     final glassAppBar = GlassAppBar(
       title: const Text('Mes demandes'),
@@ -82,7 +77,7 @@ class _MyRequestsPageState extends State<MyRequestsPage> {
                 SliverPersistentHeader(
                   pinned: true,
                   delegate: StickyHeaderDelegate(
-                    height: topPadding + 12 + _statusChipsRowHeight + 4,
+                    height: topPadding + 12 + chipsHeight + 4,
                     blurBackground: true,
                     child: Column(
                       children: [
@@ -95,7 +90,7 @@ class _MyRequestsPageState extends State<MyRequestsPage> {
                         //
                         // padding horizontal SEULEMENT (pas vertical) : ce
                         // ListView est déjà strictement borné à
-                        // _statusChipsRowHeight par le SizedBox ci-dessous —
+                        // chipsHeight par le SizedBox ci-dessous —
                         // lui ajouter EN PLUS un padding vertical (12+4=16)
                         // ne laissait quasiment plus de place aux puces
                         // elles-mêmes (padding interne 10+10) pour leur
@@ -103,22 +98,19 @@ class _MyRequestsPageState extends State<MyRequestsPage> {
                         // l'invisible — remonté côté produit avec capture
                         // à l'appui ("je ne vois plus le contenu des puces").
                         SizedBox(
-                          height: _statusChipsRowHeight,
+                          height: chipsHeight,
                           child: ListView(
                             padding:
                                 const EdgeInsets.symmetric(horizontal: 16),
                             scrollDirection: Axis.horizontal,
                             children: [
-                              _StatusChip(label: 'Toutes', status: 'all'),
+                              _chip('Toutes', 'all'),
                               const SizedBox(width: 8),
-                              _StatusChip(
-                                  label: 'En attente', status: 'pending'),
+                              _chip('En attente', 'pending'),
                               const SizedBox(width: 8),
-                              _StatusChip(
-                                  label: 'Acceptées', status: 'accepted'),
+                              _chip('Acceptées', 'accepted'),
                               const SizedBox(width: 8),
-                              _StatusChip(
-                                  label: 'Refusées', status: 'declined'),
+                              _chip('Refusées', 'declined'),
                             ],
                           ),
                         ),
@@ -126,24 +118,39 @@ class _MyRequestsPageState extends State<MyRequestsPage> {
                     ),
                   ),
                 ),
-                Consumer<ExploreProvider>(
-                  builder: (context, provider, _) {
-                    if (provider.isLoadingMyRequests) {
+                ListenableBuilder(
+                  listenable: _store,
+                  builder: (context, _) {
+                    final items = _visible;
+                    if (!_store.requestsLoaded && !_store.requestsFailed) {
                       return const SliverFillRemaining(
                         hasScrollBody: false,
                         child: AppLoader(label: 'Chargement de vos demandes...'),
                       );
                     }
 
-                    if (provider.myRequests.isEmpty) {
+                    if (items.isEmpty) {
+                      final failed = !_store.requestsLoaded;
                       return SliverFillRemaining(
                         hasScrollBody: false,
                         child: Center(
-                          child: Text(
-                            'Aucune demande pour l\'instant',
-                            style: TextStyle(
-                              color: colors.onSurface.withValues(alpha: 0.5),
-                            ),
+                          child: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Text(
+                                failed
+                                    ? 'Impossible de charger vos demandes.'
+                                    : 'Aucune demande pour l\'instant',
+                                style: TextStyle(
+                                  color: colors.onSurface.withValues(alpha: 0.5),
+                                ),
+                              ),
+                              if (failed)
+                                TextButton(
+                                  onPressed: _store.refresh,
+                                  child: const Text('Réessayer'),
+                                ),
+                            ],
                           ),
                         ),
                       );
@@ -157,9 +164,9 @@ class _MyRequestsPageState extends State<MyRequestsPage> {
                                 MediaQuery.of(context).padding.bottom),
                       ),
                       sliver: SliverList.builder(
-                        itemCount: provider.myRequests.length,
+                        itemCount: items.length,
                         itemBuilder: (context, index) =>
-                            _MyRequestRow(item: provider.myRequests[index]),
+                            _MyRequestRow(item: items[index]),
                       ),
                     );
                   },
@@ -179,95 +186,36 @@ class _MyRequestsPageState extends State<MyRequestsPage> {
   }
 }
 
-// Container/Material personnalisé, plus le ChoiceChip Material d'origine
-// — remonté côté produit ("le contenu est collé/coupé en dessous dans
-// chaque puce") : ChoiceChip applique son propre padding vertical interne
-// (asymétrique une fois combiné à sa coche de sélection), différent de
-// celui des autres puces de l'app (cf. _CategoryChip dans explore_page.dart,
-// dont ce widget reprend maintenant exactement le patron : Material +
-// InkWell + Padding symétrique 14/10, sans coche).
-class _StatusChip extends StatelessWidget {
-  final String label;
-  final String status;
-
-  const _StatusChip({required this.label, required this.status});
-
-  // Widget partagé (lib/shared/widgets/filter_pill_chip.dart) — un seul
-  // point de vérité pour l'apparence de toutes les puces de filtre/onglet
-  // de l'app (Explorer, Mes demandes, Contacts...).
-  @override
-  Widget build(BuildContext context) {
-    final provider = context.watch<ExploreProvider>();
-    final active = provider.myRequestsStatusFilter == status;
-
-    return FilterPillChip(
-      label: label,
-      active: active,
-      onTap: () => context.read<ExploreProvider>().loadMyRequests(status: status),
-    );
-  }
-}
-
 class _MyRequestRow extends StatelessWidget {
   final ConnectionRequestItem item;
 
   const _MyRequestRow({required this.item});
 
-  Color _statusColor() {
-    switch (item.status) {
-      case 'accepted':
-        return Colors.green;
-      case 'declined':
-        return Colors.red;
-      default:
-        return Colors.orange;
-    }
-  }
+  static const _blue = Color(0xFF3B82F6);
 
-  String _statusLabel() {
-    switch (item.status) {
-      case 'accepted':
-        return 'Acceptée';
-      case 'declined':
-        return 'Refusée';
-      default:
-        return 'En attente';
-    }
-  }
+  Color _statusColor(String status, ColorScheme colors) => switch (status) {
+        'accepted' || 'connected' => Colors.green,
+        'declined' => colors.onSurface.withValues(alpha: 0.6),
+        _ => _blue,
+      };
 
-  /// Sans afficher l'erreur retournée par le provider, un échec réseau/
-  /// serveur sur Accepter/Refuser ne montrait strictement rien à
-  /// l'utilisateur — d'où l'impression que "rien ne se passe".
-  Future<void> _respond(BuildContext context, String action) async {
-    final error = await context
-        .read<ExploreProvider>()
-        .respondFromMyRequests(item.id, action);
-    if (error != null) {
-      if (context.mounted) {
-        FeedbackOverlay.showError(context, title: 'Demande non traitée', subtitle: error);
-      }
-      return;
-    }
-    if (!context.mounted) return;
-    if (action == 'accept') {
-      // ContactsProvider est un singleton chargé une seule fois au
-      // démarrage de l'app — sans ce refresh explicite, accepter une
-      // demande ici n'affichait le nouveau contact dans l'onglet Contacts
-      // qu'après avoir quitté et relancé l'app.
-      context.read<ContactsProvider>().fetchGroupedContacts();
-    }
-    // Accepter ou refuser résout une demande reçue en attente : le badge
-    // de la barre de nav doit le refléter tout de suite.
-    context.read<ConnectionBadgeProvider>().refresh();
-  }
+  String _statusLabel(String status) => switch (status) {
+        'accepted' => 'Acceptée',
+        'connected' => 'Connectés',
+        'declined' => 'Refusée',
+        _ => 'En attente',
+      };
 
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final user = item.otherUser;
+    final store = ConnectionStore.instance;
+    final status = store.displayStatus(item);
+    final pending = status == 'pending';
     final isPendingReceived =
-        item.status == 'pending' && item.direction == RequestDirection.received;
+        pending && item.direction == RequestDirection.received;
 
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
@@ -312,13 +260,13 @@ class _MyRequestRow extends StatelessWidget {
                         // Une demande encore en attente doit rester
                         // "Accepter/Refuser" une fois le profil ouvert, pas
                         // redevenir "Se connecter" (cf. PublicCardPage).
-                        initialConnectionStatus: item.status != 'pending'
+                        initialConnectionStatus: !pending
                             ? null
                             : (item.direction == RequestDirection.received
                                 ? ConnectionStatus.pendingReceived
                                 : ConnectionStatus.pendingSent),
                         initialConnectionRequestId:
-                            item.status == 'pending' ? item.id : null,
+                            pending ? item.id : null,
                       ),
                     ),
                   );
@@ -329,10 +277,11 @@ class _MyRequestRow extends StatelessWidget {
                     Text(
                       user.name,
                       style: TextStyle(
-                          fontSize: 14.5,
-                          fontWeight: FontWeight.w700,
+                          fontFamily: KartType.titles,
+                          fontSize: KartType.cardTitle,
+                          fontWeight: FontWeight.w600,
                           color: colors.onSurface),
-                      maxLines: 1,
+                      maxLines: 2,
                       overflow: TextOverflow.ellipsis,
                     ),
                     if ((user.jobTitle ?? user.company ?? '').isNotEmpty)
@@ -341,7 +290,7 @@ class _MyRequestRow extends StatelessWidget {
                             .where((v) => (v ?? '').isNotEmpty)
                             .join(' · '),
                         style: TextStyle(
-                            fontSize: 12,
+                            fontSize: KartType.label,
                             color: colors.onSurface.withValues(alpha: 0.55)),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
@@ -351,71 +300,32 @@ class _MyRequestRow extends StatelessWidget {
               ),
             ),
             if (isPendingReceived)
-              Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  _CircleActionButton(
-                    icon: Icons.close_rounded,
-                    color: Colors.red,
-                    onTap: () => _respond(context, 'decline'),
-                  ),
-                  const SizedBox(width: 8),
-                  _CircleActionButton(
-                    icon: Icons.check_rounded,
-                    color: Colors.green,
-                    onTap: () => _respond(context, 'accept'),
-                  ),
-                ],
+              // Le même bouton que partout ailleurs.
+              ConnectActionButton(
+                userId: user.id,
+                userName: user.name,
+                initialStatus: ConnectionStatus.pendingReceived,
+                initialRequestId: item.id,
+                compact: true,
               )
             else
               Container(
                 padding:
                     const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
                 decoration: BoxDecoration(
-                  color: _statusColor().withValues(alpha: 0.12),
+                  color: _statusColor(status, colors).withValues(alpha: 0.12),
                   borderRadius: BorderRadius.circular(999),
                 ),
                 child: Text(
-                  _statusLabel(),
+                  _statusLabel(status),
                   style: TextStyle(
-                      fontSize: 11,
+                      fontSize: KartType.label,
                       fontWeight: FontWeight.w600,
-                      color: _statusColor()),
+                      color: _statusColor(status, colors)),
                 ),
               ),
           ],
         ),
-      ),
-    );
-  }
-}
-
-/// Petit bouton rond (✓/✕) pour accepter/refuser une demande reçue
-/// directement dans la liste, sans passer par le mail.
-class _CircleActionButton extends StatelessWidget {
-  final IconData icon;
-  final Color color;
-  final VoidCallback onTap;
-
-  const _CircleActionButton({
-    required this.icon,
-    required this.color,
-    required this.onTap,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return InkWell(
-      borderRadius: BorderRadius.circular(999),
-      onTap: onTap,
-      child: Container(
-        width: 32,
-        height: 32,
-        decoration: BoxDecoration(
-          color: color.withValues(alpha: 0.12),
-          shape: BoxShape.circle,
-        ),
-        child: Icon(icon, color: color, size: 18),
       ),
     );
   }

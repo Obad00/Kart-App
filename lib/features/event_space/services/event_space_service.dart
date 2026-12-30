@@ -3,6 +3,7 @@ import 'dart:typed_data';
 import 'package:dio/dio.dart';
 
 import '../../../core/network/api_client.dart';
+import '../../explore/providers/connection_store.dart';
 import '../models/event_space_models.dart';
 
 /// Espace événement : Explorer « Événements à suivre », saisie du code,
@@ -63,6 +64,7 @@ class EventSpaceService {
   }
 
   Future<ParticipantsPage> participants(int eventId, {String? search, String? category, int page = 1}) async {
+    final stamp = ConnectionStore.instance.stamp();
     final response = await ApiClient.dio.get('/event-space/$eventId/participants', queryParameters: {
       if (search != null && search.isNotEmpty) 'search': search,
       if (category != null && category.isNotEmpty) 'category': category,
@@ -70,11 +72,17 @@ class EventSpaceService {
     });
     final data = (response.data as Map).cast<String, dynamic>();
     final meta = (data['meta'] as Map?)?.cast<String, dynamic>() ?? const {};
+    final people = (data['data'] as List? ?? const [])
+        .whereType<Map>()
+        .map((e) => SpacePerson.fromJson(e.cast<String, dynamic>()))
+        .toList();
+    ConnectionStore.instance.absorb(
+      stamp,
+      {for (final p in people) p.id: ConnectionLink(p.connectionStatus, p.connectionRequestId)},
+      fromNetwork: ConnectionStore.isFromNetwork(response),
+    );
     return ParticipantsPage(
-      people: (data['data'] as List? ?? const [])
-          .whereType<Map>()
-          .map((e) => SpacePerson.fromJson(e.cast<String, dynamic>()))
-          .toList(),
+      people: people,
       optInRequired: data['participants_access'] == 'opt_in_required',
       message: data['message']?.toString(),
       teamView: data['team_view'] == true,

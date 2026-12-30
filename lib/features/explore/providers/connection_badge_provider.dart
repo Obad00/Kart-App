@@ -1,8 +1,7 @@
 import 'package:app_badge_plus/app_badge_plus.dart';
 import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import '../models/connection_request_item.dart';
-import '../services/explore_service.dart';
+import 'connection_store.dart';
 
 /// Compteur de demandes de connexion reçues en attente — affiché en badge
 /// sur l'onglet Explorer. Séparé d'ExploreProvider (qui est page-scoped)
@@ -15,10 +14,22 @@ import '../services/explore_service.dart';
 class ConnectionBadgeProvider extends ChangeNotifier {
   static const prefsKey = 'pending_connection_requests_count';
 
-  final ExploreService _service;
+  final ConnectionStore _store;
 
-  ConnectionBadgeProvider({ExploreService? service}) : _service = service ?? ExploreService() {
+  ConnectionBadgeProvider({ConnectionStore? store}) : _store = store ?? ConnectionStore.instance {
+    _store.addListener(_sync);
     _restore();
+  }
+
+  /// Le compteur suit l'état commun : il baisse dès qu'on répond.
+  void _sync() {
+    if (_store.requestsLoaded) _set(_store.pendingReceivedCount);
+  }
+
+  @override
+  void dispose() {
+    _store.removeListener(_sync);
+    super.dispose();
   }
 
   int _pendingReceivedCount = 0;
@@ -35,15 +46,7 @@ class ConnectionBadgeProvider extends ChangeNotifier {
     } catch (_) {}
   }
 
-  Future<void> refresh() async {
-    try {
-      final requests = await _service.fetchMyRequests(status: 'pending');
-      final count = requests
-          .where((r) => r.direction == RequestDirection.received)
-          .length;
-      await _set(count);
-    } catch (_) {}
-  }
+  Future<void> refresh() => _store.refresh();
 
   void clearBadge() {
     _set(0);

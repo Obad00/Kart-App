@@ -1,9 +1,9 @@
 import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
 import '../../../shared/utils/safe_change_notifier.dart';
-import '../models/connection_request_item.dart';
 import '../models/explore_user.dart';
 import '../services/explore_service.dart';
+import 'connection_store.dart';
 
 class ExploreProvider extends SafeChangeNotifier {
   final ExploreService _service;
@@ -18,9 +18,22 @@ class ExploreProvider extends SafeChangeNotifier {
   final String category;
 
   ExploreProvider(this._service,
-      {this.section = 'recommended', this.category = ''});
+      {this.section = 'recommended', this.category = ''}) {
+    ConnectionStore.instance.addListener(notifyListeners);
+  }
 
-  List<ExploreUser> users = [];
+  @override
+  void dispose() {
+    ConnectionStore.instance.removeListener(notifyListeners);
+    super.dispose();
+  }
+
+  // Un contact, ou une personne refusée à l'instant, quitte la liste tout de
+  // suite, quel que soit l'écran où on a répondu.
+  List<ExploreUser> _users = [];
+  List<ExploreUser> get users => _users
+      .where((u) => !ConnectionStore.instance.hiddenFromDiscovery(u.id))
+      .toList();
   List<String> jobTitles = [];
   bool isLoading = false;
   bool isLoadingMore = false;
@@ -51,7 +64,7 @@ class ExploreProvider extends SafeChangeNotifier {
     // recherche se contente de les remplacer une fois arrivée, au lieu de
     // vider l'écran puis de le remplir (impression de lenteur à chaque
     // frappe).
-    isLoading = users.isEmpty;
+    isLoading = _users.isEmpty;
     error = null;
     notifyListeners();
 
@@ -64,7 +77,7 @@ class ExploreProvider extends SafeChangeNotifier {
         category: category,
         cancelToken: token,
       );
-      users = result.users;
+      _users = result.users;
       hasMore = result.hasMore;
       // La liste des postes ne change pas selon la page/recherche en
       // cours côté serveur — on la garde une fois récupérée pour éviter
@@ -126,7 +139,7 @@ class ExploreProvider extends SafeChangeNotifier {
         section: section,
         category: category,
       );
-      users = [...users, ...result.users];
+      _users = [..._users, ...result.users];
       hasMore = result.hasMore;
       _page++;
     } catch (e) {
@@ -137,105 +150,8 @@ class ExploreProvider extends SafeChangeNotifier {
     notifyListeners();
   }
 
-  /// Retire un profil de la liste de découverte — utilisé après avoir
-  /// accepté/refusé une demande reçue depuis cette liste (le widget
-  /// ConnectActionButton gère l'appel réseau lui-même, ce provider ne
-  /// gère plus que l'état de la liste).
-  void removeUserLocally(int userId) {
-    users = users.where((u) => u.id != userId).toList();
-    notifyListeners();
-  }
-
-  /// Synchronise le statut de connexion d'un profil affiché ici — remonté
-  /// côté produit : envoyer/annuler une demande depuis la fiche détail
-  /// (PublicCardPage) d'un profil ne se répercutait pas sur son bouton
-  /// dans cette liste (deux instances de ConnectActionButton, chacune avec
-  /// son propre état interne). Voir ConnectActionButton.onStatusChanged.
-  void updateUserConnection(int userId, ConnectionStatus status, int? requestId) {
-    users = users.map((u) {
-      if (u.id != userId) return u;
-      return status == ConnectionStatus.none
-          ? u.clearConnection()
-          : u.copyWith(connectionStatus: status, connectionRequestId: requestId);
-    }).toList();
-    notifyListeners();
-  }
-
-  // ───────────────── Onglet "Mes demandes" ─────────────────
-  List<ConnectionRequestItem> myRequests = [];
-  bool isLoadingMyRequests = false;
-  String myRequestsStatusFilter = 'all';
-
-  Future<void> loadMyRequests({String? status}) async {
-    myRequestsStatusFilter = status ?? myRequestsStatusFilter;
-    isLoadingMyRequests = true;
-    notifyListeners();
-
-    try {
-      myRequests =
-          await _service.fetchMyRequests(status: myRequestsStatusFilter);
-    } catch (e) {
-      debugPrint('❌ Erreur loadMyRequests (explore): $e');
-    }
-
-    isLoadingMyRequests = false;
-    notifyListeners();
-  }
-
-  /// Répond à une demande reçue depuis l'onglet "Mes demandes" — met à jour
-  /// son statut localement DANS CETTE LISTE au lieu de la faire disparaître
-  /// (utile ici pour voir tout de suite le résultat), mais retire bien le
-  /// profil correspondant de la liste de découverte Explorer (voir plus bas).
-  ///
-  /// Retourne un message d'erreur en cas d'échec (à afficher par l'appelant,
-  /// ex: SnackBar) ou `null` en cas de succès — sans ça, un échec réseau/
-  /// serveur ne montrait rien à l'utilisateur ("j'accepte et rien ne se
-  /// passe").
-  Future<String?> respondFromMyRequests(int requestId, String action) async {
-    try {
-      await _service.respond(requestId, action);
-    } catch (e) {
-      return e is DioException
-          ? ((e.response?.data is Map
-                  ? (e.response?.data as Map)['message']?.toString()
-                  : null) ??
-              'Une erreur est survenue, réessayez.')
-          : 'Une erreur est survenue, réessayez.';
-    }
-
-    ExploreUser? otherUser;
-    myRequests = myRequests
-        .map((r) {
-          if (r.id != requestId) return r;
-          otherUser = r.otherUser;
-          return ConnectionRequestItem(
-            id: r.id,
-            direction: r.direction,
-            status: action == 'accept' ? 'accepted' : 'declined',
-            createdAt: r.createdAt,
-            otherUser: r.otherUser,
-          );
-        })
-        .toList();
-
-    // Sans ça, accepter/refuser ici ne se répercutait pas sur la liste
-    // Explorer (l'app devait être relancée pour que le profil en disparaisse)
-    // — même correctif que ConnectActionButton._respond(), qui retire déjà
-    // la carte de la liste via onResolved/removeUserLocally dans les deux
-    // cas (accepter ET refuser) quand la résolution se fait depuis cette
-    // liste-là. Accepter crée un contact — le backend exclut déjà les
-    // contacts de /api/explore, donc le profil n'y réapparaîtra pas même
-    // après un vrai rafraîchissement.
-    if (otherUser != null) {
-      removeUserLocally(otherUser!.id);
-    }
-
-    notifyListeners();
-    return null;
-  }
-
   void reset() {
-    users = [];
+    _users = [];
     jobTitles = [];
     isLoading = false;
     isLoadingMore = false;
@@ -244,9 +160,6 @@ class ExploreProvider extends SafeChangeNotifier {
     _page = 1;
     _search = '';
     _jobTitleFilter = '';
-    myRequests = [];
-    isLoadingMyRequests = false;
-    myRequestsStatusFilter = 'all';
     notifyListeners();
   }
 }

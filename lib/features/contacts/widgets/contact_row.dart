@@ -6,6 +6,8 @@ import '../../../shared/utils/initials.dart';
 import '../models/contact_model.dart';
 import '../../public_card/ui/public_card_page.dart';
 import '../../../core/ui/feedback/feedback_overlay.dart';
+import '../../../core/theme/kart_type.dart';
+import '../../../core/theme/kart_tokens.dart';
 
 const _themeBlue = Color(0xFF3B82F6);
 
@@ -59,7 +61,9 @@ class ContactRow extends StatelessWidget {
   void _openPublicCard(BuildContext context) {
     final slug = contact.cardSlug;
     if (slug == null || slug.isEmpty) {
-      FeedbackOverlay.showInfo(context, title: 'Carte introuvable', subtitle: 'Ce contact n\'a pas de carte associée.');
+      FeedbackOverlay.showInfo(context,
+          title: 'Carte introuvable',
+          subtitle: 'Ce contact n\'a pas de carte associée.');
       return;
     }
     Navigator.push(
@@ -142,13 +146,7 @@ class ContactRow extends StatelessWidget {
                 height: 48,
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
-                  gradient: avatarUrl == null
-                      ? const LinearGradient(
-                          colors: [Color(0xFF2563EB), Color(0xFF1D4ED8)],
-                          begin: Alignment.topLeft,
-                          end: Alignment.bottomRight,
-                        )
-                      : null,
+                  color: avatarUrl == null ? KartTokens.night : null,
                   image: avatarUrl != null
                       ? DecorationImage(
                           image: CachedNetworkImageProvider(avatarUrl),
@@ -166,8 +164,9 @@ class ContactRow extends StatelessWidget {
                         child: Text(
                           getInitials(contact.fullname),
                           style: const TextStyle(
+                            fontFamily: KartType.titles,
                             color: Colors.white,
-                            fontWeight: FontWeight.bold,
+                            fontWeight: FontWeight.w600,
                             fontSize: 15,
                           ),
                         ),
@@ -184,11 +183,12 @@ class ContactRow extends StatelessWidget {
                     Text(
                       contact.fullname,
                       style: TextStyle(
-                        fontSize: 15,
-                        fontWeight: FontWeight.w700,
+                        fontFamily: KartType.titles,
+                        fontSize: KartType.cardTitle,
+                        fontWeight: FontWeight.w600,
                         color: colors.onSurface,
                       ),
-                      maxLines: 1,
+                      maxLines: 2,
                       overflow: TextOverflow.ellipsis,
                     ),
                     if ((contact.job ?? contact.company ?? '').isNotEmpty) ...[
@@ -198,7 +198,7 @@ class ContactRow extends StatelessWidget {
                             .where((v) => (v ?? '').isNotEmpty)
                             .join(' · '),
                         style: TextStyle(
-                          fontSize: 12.5,
+                          fontSize: KartType.secondary,
                           color: colors.onSurface.withValues(alpha: 0.55),
                         ),
                         maxLines: 1,
@@ -208,51 +208,48 @@ class ContactRow extends StatelessWidget {
                     if (contact.highlightName != null ||
                         contact.capturedAt != null) ...[
                       const SizedBox(height: 6),
-                      Row(
-                        mainAxisSize: MainAxisSize.min,
+                      Wrap(
+                        spacing: 6,
+                        runSpacing: 4,
+                        crossAxisAlignment: WrapCrossAlignment.center,
                         children: [
                           if (contact.highlightName != null)
-                            Flexible(
-                              child: Container(
-                                padding: const EdgeInsets.symmetric(
-                                    horizontal: 8, vertical: 3),
-                                decoration: BoxDecoration(
-                                  color: _themeBlue.withValues(alpha: 0.1),
-                                  borderRadius: BorderRadius.circular(999),
-                                  border: Border.all(
-                                    color: _themeBlue.withValues(alpha: 0.3),
-                                  ),
-                                ),
-                                child: Row(
-                                  mainAxisSize: MainAxisSize.min,
-                                  children: [
-                                    const Icon(Icons.event_rounded,
-                                        size: 11, color: _themeBlue),
-                                    const SizedBox(width: 4),
-                                    Flexible(
-                                      child: Text(
-                                        contact.highlightName!,
-                                        style: const TextStyle(
-                                          fontSize: 10.5,
-                                          fontWeight: FontWeight.w600,
-                                          color: _themeBlue,
-                                        ),
-                                        maxLines: 1,
-                                        overflow: TextOverflow.ellipsis,
-                                      ),
-                                    ),
-                                  ],
+                            Container(
+                              padding: const EdgeInsets.symmetric(
+                                  horizontal: 8, vertical: 3),
+                              decoration: BoxDecoration(
+                                color: _themeBlue.withValues(alpha: 0.1),
+                                borderRadius: BorderRadius.circular(999),
+                                border: Border.all(
+                                  color: _themeBlue.withValues(alpha: 0.3),
                                 ),
                               ),
+                              child: Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  const Icon(Icons.event_rounded,
+                                      size: 11, color: _themeBlue),
+                                  const SizedBox(width: 4),
+                                  Flexible(
+                                    child: Text(
+                                      contact.highlightName!,
+                                      style: const TextStyle(
+                                        fontSize: KartType.smallest,
+                                        fontWeight: FontWeight.w600,
+                                        color: _themeBlue,
+                                      ),
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                    ),
+                                  ),
+                                ],
+                              ),
                             ),
-                          if (contact.highlightName != null &&
-                              contact.capturedAt != null)
-                            const SizedBox(width: 6),
                           if (contact.capturedAt != null)
                             Text(
                               _formatFrenchDate(contact.capturedAt!),
                               style: TextStyle(
-                                fontSize: 11,
+                                fontSize: KartType.label,
                                 color: colors.onSurface.withValues(alpha: 0.4),
                               ),
                             ),

@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import '../../../core/network/api_endpoints.dart';
 import '../models/community.dart';
+import '../../../core/theme/kart_type.dart';
 
 /// Carte d'une communauté dans le carrousel "Réseaux populaires" — icône
 /// colorée, nom, nombre de membres, pile d'avatars des derniers membres et
@@ -66,21 +67,21 @@ class CommunityCard extends StatelessWidget {
                 width: 40,
                 height: 40,
                 decoration: BoxDecoration(
-                  color: community.color.withValues(alpha: 0.16),
+                  color: community.color.withValues(alpha: Community.badgeAlpha),
                   shape: BoxShape.circle,
                 ),
                 child: Icon(Icons.groups_rounded,
-                    color: community.color, size: 20),
+                    color: community.readableOn(colors.surface), size: 20),
               ),
               const SizedBox(height: 10),
               Text(
                 community.name,
                 style: TextStyle(
-                  fontFamily: 'Syne',
+                  fontFamily: KartType.titles,
                   // 14.5 tronquait les noms un peu longs ("Tech & Innovation
                   // Sénégal"...) avant même la fin d'un premier mot.
-                  fontSize: 13,
-                  fontWeight: FontWeight.w800,
+                  fontSize: KartType.cardTitle,
+                  fontWeight: FontWeight.w600,
                   color: colors.onSurface,
                   height: 1.15,
                 ),
@@ -95,7 +96,7 @@ class CommunityCard extends StatelessWidget {
               Text(
                 _membersLabel(community.membersCount),
                 style: TextStyle(
-                  fontSize: 12,
+                  fontSize: KartType.label,
                   fontWeight: FontWeight.w500,
                   color: colors.onSurface.withValues(alpha: 0.55),
                 ),
@@ -120,10 +121,10 @@ class CommunityCard extends StatelessWidget {
                   style: ElevatedButton.styleFrom(
                     backgroundColor: community.isJoined
                         ? colors.onSurface.withValues(alpha: 0.06)
-                        : community.color.withValues(alpha: 0.16),
+                        : community.color.withValues(alpha: Community.badgeAlpha),
                     foregroundColor: community.isJoined
                         ? colors.onSurface.withValues(alpha: 0.7)
-                        : community.color,
+                        : community.readableOn(colors.surface),
                     elevation: 0,
                     padding: const EdgeInsets.symmetric(vertical: 9),
                     shape: RoundedRectangleBorder(
@@ -133,7 +134,7 @@ class CommunityCard extends StatelessWidget {
                   child: Text(
                     community.isJoined ? 'Membre' : 'Rejoindre',
                     style: const TextStyle(
-                        fontSize: 12.5, fontWeight: FontWeight.w700),
+                        fontSize: KartType.secondary, fontWeight: FontWeight.w600),
                   ),
                 ),
               ),

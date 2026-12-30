@@ -3,9 +3,8 @@ name: Build & Deploy Android App
 # Lancé au même push sur release/flutter que ios-build.yml, donc sur le
 # même commit, avec la même version (scripts/ci_version.sh). Produit un APK
 # et un AAB signés avec la clé d'upload, les dépose en artifacts, puis envoie
-# l'AAB sur le Play Store : en production depuis release/flutter, sur la
-# piste interne depuis ci/android-cicd. Lancement à la main possible
-# (workflow_dispatch) pour choisir une autre piste depuis release/flutter.
+# l'AAB en TEST INTERNE sur le Play Store. Ce workflow ne publie jamais en
+# production : c'est le rôle de android-production.yml, lancé à la main.
 on:
   push:
     branches: [release/flutter, ci/android-cicd]
@@ -14,8 +13,8 @@ on:
       track:
         description: "Piste Play Store"
         type: choice
-        options: [production, beta, alpha, internal]
-        default: production
+        options: [internal, alpha, beta]
+        default: internal
 
 # Un seul déploiement Android à la fois : deux pushes rapprochés ne doivent
 # pas envoyer deux AAB en parallèle à la Play Console.
@@ -148,8 +147,7 @@ jobs:
           fi
 
       - name: Publier sur le Play Store
-        # Compte de service Google Cloud lié à la Play Console (droit
-        # « Publier en production » pour release/flutter). L'application doit
+        # Compte de service Google Cloud lié à la Play Console. L'application doit
         # déjà exister dans la Play Console avec un premier AAB envoyé à la main.
         if: steps.play.outputs.enabled == 'true'
         uses: r0adkll/upload-google-play@v1
@@ -158,7 +156,7 @@ jobs:
           packageName: com.kartapp.app
           releaseFiles: dist/*.aab
           releaseName: ${{ env.BUILD_NAME }} (${{ env.BUILD_NUMBER }})
-          tracks: ${{ github.ref == 'refs/heads/release/flutter' && (inputs.track || 'production') || 'internal' }}
+          tracks: ${{ github.ref == 'refs/heads/release/flutter' && inputs.track || 'internal' }}
           status: completed
           mappingFile: build/app/outputs/mapping/release/mapping.txt
 

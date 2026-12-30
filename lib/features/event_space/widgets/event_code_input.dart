@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 
 import '../../../core/theme/kart_tokens.dart';
 import '../utils/event_space_logic.dart';
+import '../../../core/theme/kart_type.dart';
 
 /// « Code de l'événement » : 6 cases, clavier numérique, collage accepté
 /// (espaces ou tirets retirés), erreur affichée sous le champ.
@@ -107,7 +108,7 @@ class _EventCodeInputState extends State<EventCodeInput> {
                             ),
                             child: Text(
                               filled ? code[i] : '',
-                              style: TextStyle(fontSize: 22, fontWeight: FontWeight.w800, color: tokens.textPrimary),
+                              style: TextStyle(fontSize: KartType.tabTitle, fontWeight: FontWeight.w600, color: tokens.textPrimary),
                             ),
                           ),
                         );
@@ -121,7 +122,7 @@ class _EventCodeInputState extends State<EventCodeInput> {
         ),
         if (hasError) ...[
           const SizedBox(height: 8),
-          Text(widget.errorText!, style: TextStyle(color: tokens.negative, fontSize: 13, fontWeight: FontWeight.w600)),
+          Text(widget.errorText!, style: TextStyle(color: tokens.negative, fontSize: KartType.secondary, fontWeight: FontWeight.w600)),
         ],
       ],
     );

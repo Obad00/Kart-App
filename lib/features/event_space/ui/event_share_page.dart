@@ -9,6 +9,7 @@ import '../../../core/ui/feedback/feedback_overlay.dart';
 import '../../../shared/widgets/glass_app_bar.dart';
 import '../../../shared/widgets/glass_dialog.dart';
 import '../utils/event_space_logic.dart';
+import '../../../core/theme/kart_type.dart';
 
 /// Organisateur : « Partager l'événement ». Code de l'événement, lien
 /// d'inscription, lien de téléchargement et message complet modifiable, à
@@ -117,7 +118,7 @@ class _EventSharePageState extends State<EventSharePage> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(label, style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: tokens.textSecondary)),
+              Text(label, style: TextStyle(fontSize: KartType.label, fontWeight: FontWeight.w600, color: tokens.textSecondary)),
               const SizedBox(height: 4),
               Row(
                 children: [
@@ -147,12 +148,12 @@ class _EventSharePageState extends State<EventSharePage> {
                   style: TextStyle(color: tokens.textSecondary),
                 ),
                 const SizedBox(height: 16),
-                Text("Code de l'événement", style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: tokens.textSecondary)),
+                Text("Code de l'événement", style: TextStyle(fontSize: KartType.label, fontWeight: FontWeight.w600, color: tokens.textSecondary)),
                 const SizedBox(height: 4),
                 Row(
                   children: [
                     Text(_code.isEmpty ? '······' : _code,
-                        style: TextStyle(fontSize: 28, letterSpacing: 6, fontWeight: FontWeight.w900, color: tokens.textPrimary, fontFeatures: const [FontFeature.tabularFigures()])),
+                        style: TextStyle(fontSize: KartType.tabTitle, letterSpacing: 6, fontWeight: FontWeight.w600, color: tokens.textPrimary, fontFeatures: const [FontFeature.tabularFigures()])),
                     const Spacer(),
                     IconButton(tooltip: 'Copier le code', icon: const Icon(Icons.copy_rounded), onPressed: _code.isEmpty ? null : () => _copy(_code, "Code de l'événement")),
                   ],
@@ -162,7 +163,7 @@ class _EventSharePageState extends State<EventSharePage> {
                 const SizedBox(height: 12),
                 if (_registrationUrl != null) row("Lien d'inscription", _registrationUrl!, "Lien d'inscription"),
                 row("Lien de téléchargement de l'app", kartDownloadUrl, 'Lien de téléchargement'),
-                Text('Message complet (modifiable)', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: tokens.textSecondary)),
+                Text('Message complet (modifiable)', style: TextStyle(fontSize: KartType.label, fontWeight: FontWeight.w600, color: tokens.textSecondary)),
                 const SizedBox(height: 6),
                 TextField(
                   controller: _message,

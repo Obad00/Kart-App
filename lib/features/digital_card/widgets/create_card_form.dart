@@ -8,6 +8,7 @@ import '../../../shared/widgets/auth_primary_button.dart';
 import '../../../shared/services/card_service.dart';
 import '../../../core/network/api_endpoints.dart';
 import '../../auth/providers/auth_provider.dart';
+import '../../../core/theme/kart_type.dart';
 
 class CreateCardForm extends StatefulWidget {
   const CreateCardForm({super.key});
@@ -296,6 +297,7 @@ class _CreateCardFormState extends State<CreateCardForm> {
                     Text(
                       'KART',
                       style: TextStyle(
+ fontFamily: 'Syne',
                         fontSize: 18,
                         fontWeight: FontWeight.w700,
                         letterSpacing: 3,
@@ -313,8 +315,9 @@ class _CreateCardFormState extends State<CreateCardForm> {
                 Text(
                   'Créer ma carte',
                   style: TextStyle(
-                    fontSize: 28,
-                    fontWeight: FontWeight.w700,
+                    fontFamily: KartType.titles,
+                    fontSize: KartType.tabTitle,
+                    fontWeight: FontWeight.w600,
                     color: colors.onSurface,
                     letterSpacing: -0.5,
                   ),
@@ -326,7 +329,7 @@ class _CreateCardFormState extends State<CreateCardForm> {
                   'Remplissez vos informations professionnelles',
                   style: TextStyle(
                     color: colors.onSurface.withValues(alpha: 0.5),
-                    fontSize: 15,
+                    fontSize: KartType.body,
                   ),
                 ),
 
@@ -336,8 +339,9 @@ class _CreateCardFormState extends State<CreateCardForm> {
                 Text(
                   'Informations personnelles',
                   style: TextStyle(
+                    fontFamily: KartType.titles,
                     color: colors.onSurface.withValues(alpha: 0.7),
-                    fontSize: 16,
+                    fontSize: KartType.sectionTitle,
                     fontWeight: FontWeight.w600,
                   ),
                 ),
@@ -395,8 +399,9 @@ class _CreateCardFormState extends State<CreateCardForm> {
                     Text(
                       'Informations de l\'entreprise',
                       style: TextStyle(
+                        fontFamily: KartType.titles,
                         color: colors.onSurface.withValues(alpha: 0.7),
-                        fontSize: 16,
+                        fontSize: KartType.sectionTitle,
                         fontWeight: FontWeight.w600,
                       ),
                     ),
@@ -427,7 +432,7 @@ class _CreateCardFormState extends State<CreateCardForm> {
                           'Défini par votre entreprise',
                           style: TextStyle(
                             color: const Color(0xFF60A5FA),
-                            fontSize: 12,
+                            fontSize: KartType.label,
                             fontWeight: FontWeight.w500,
                           ),
                         ),
@@ -459,8 +464,9 @@ class _CreateCardFormState extends State<CreateCardForm> {
                 Text(
                   'Coordonnées de contact',
                   style: TextStyle(
+                    fontFamily: KartType.titles,
                     color: colors.onSurface.withValues(alpha: 0.7),
-                    fontSize: 16,
+                    fontSize: KartType.sectionTitle,
                     fontWeight: FontWeight.w600,
                   ),
                 ),
@@ -515,8 +521,9 @@ class _CreateCardFormState extends State<CreateCardForm> {
                 Text(
                   'Visibilité',
                   style: TextStyle(
+                    fontFamily: KartType.titles,
                     color: colors.onSurface.withValues(alpha: 0.7),
-                    fontSize: 16,
+                    fontSize: KartType.sectionTitle,
                     fontWeight: FontWeight.w600,
                   ),
                 ),
@@ -584,7 +591,7 @@ class _CreateCardFormState extends State<CreateCardForm> {
               child: Text(
                 s,
                 style: TextStyle(
-                  fontSize: 12.5,
+                  fontSize: KartType.secondary,
                   fontWeight: FontWeight.w600,
                   color: selected
                       ? const Color(0xFF3B82F6)
@@ -654,7 +661,7 @@ class _CreateCardFormState extends State<CreateCardForm> {
                     color: value
                         ? colors.onSurface
                         : colors.onSurface.withValues(alpha: 0.7),
-                    fontSize: 15,
+                    fontSize: KartType.body,
                     fontWeight: FontWeight.w500,
                   ),
                 ),
@@ -664,7 +671,7 @@ class _CreateCardFormState extends State<CreateCardForm> {
                     subtitle,
                     style: TextStyle(
                       color: colors.onSurface.withValues(alpha: 0.5),
-                      fontSize: 12,
+                      fontSize: KartType.label,
                     ),
                   ),
                 ],

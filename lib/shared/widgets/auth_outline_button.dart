@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../core/theme/kart_type.dart';
 
 class AuthOutlineButton extends StatefulWidget {
   final String label;
@@ -137,7 +138,7 @@ class _AuthOutlineButtonState extends State<AuthOutlineButton>
                               color:
                                   isEnabled ? Colors.white : Colors.grey[600],
                               fontWeight: FontWeight.w600,
-                              fontSize: 16,
+                              fontSize: KartType.body,
                               letterSpacing: 0.3,
                             ),
                           ),

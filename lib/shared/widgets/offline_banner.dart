@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../../core/services/connectivity_provider.dart';
+import '../../core/theme/kart_type.dart';
 
 /// Bandeau fin affiché en haut de l'écran quand l'appareil n'a plus de
 /// connexion — les données déjà chargées restent visibles (cache disque
@@ -45,7 +46,7 @@ class OfflineBanner extends StatelessWidget {
                           textAlign: TextAlign.center,
                           style: TextStyle(
                             color: Colors.white,
-                            fontSize: 12,
+                            fontSize: KartType.label,
                             fontWeight: FontWeight.w600,
                           ),
                         ),

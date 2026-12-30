@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../core/theme/kart_tokens.dart';
+import '../../core/theme/kart_type.dart';
 
 /// Pages de la politique de confidentialité et des CGU sur le site. Le
 /// contenu et la version vivent côté serveur (legal_documents) : un
@@ -77,7 +78,7 @@ class _LegalConsentCheckboxState extends State<LegalConsentCheckbox> {
             Expanded(
               child: Text.rich(
                 TextSpan(
-                  style: TextStyle(color: t.textSecondary, fontSize: 13, height: 1.45),
+                  style: TextStyle(color: t.textSecondary, fontSize: KartType.secondary, height: 1.45),
                   children: [
                     const TextSpan(text: "J'accepte la "),
                     TextSpan(text: 'politique de confidentialité', style: link, recognizer: _privacy),

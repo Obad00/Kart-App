@@ -7,6 +7,7 @@ import '../../../shared/widgets/glass_dialog.dart';
 import '../../../shared/widgets/glass_sheet.dart';
 import '../../../shared/widgets/legal_consent_checkbox.dart' show kSupportEmail;
 import '../services/event_space_service.dart';
+import '../../../core/theme/kart_type.dart';
 
 /// Signaler un événement ou une personne : motif dans une liste,
 /// commentaire facultatif. L'auteur n'est jamais révélé à la cible.
@@ -120,13 +121,13 @@ class _ReportFormState extends State<_ReportForm> {
             children: [
               Text(
                 widget.targetType == 'event' ? "Signaler l'événement" : 'Signaler ${widget.targetName}',
-                style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800, color: tokens.textPrimary),
+                style: TextStyle(fontFamily: KartType.titles, fontSize: KartType.sectionTitle, fontWeight: FontWeight.w600, color: tokens.textPrimary),
               ),
               const SizedBox(height: 6),
               Text(
                 "L'équipe KART examine chaque signalement sous 24 heures. Votre nom n'est jamais communiqué à la personne ou à l'organisateur signalés. "
                 'En cas d’urgence : $kSupportEmail.',
-                style: TextStyle(fontSize: 13, color: tokens.textSecondary),
+                style: TextStyle(fontSize: KartType.secondary, color: tokens.textSecondary),
               ),
               const SizedBox(height: 12),
               if (_loading) const Center(child: Padding(padding: EdgeInsets.all(16), child: CircularProgressIndicator())),

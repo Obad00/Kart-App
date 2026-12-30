@@ -52,6 +52,8 @@ import '../../contacts/providers/contacts_provider.dart';
 import 'notification_settings_page.dart';
 import '../../../shared/utils/status_bar_style.dart';
 import '../../../shared/widgets/glass_sheet.dart';
+import '../../../core/theme/kart_type.dart';
+import '../../../shared/widgets/touch_target.dart';
 
 /// Ouvre la feuille « Couleur et logo » (couleur d'accent et logo de la
 /// carte). Depuis le Profil, et depuis « Personnaliser ma carte publique ».
@@ -502,7 +504,9 @@ class _ProfilePageState extends State<ProfilePage>
                   Positioned(
                     bottom: 0,
                     right: 0,
-                    child: GestureDetector(
+                    child: TouchTarget(
+                      label: 'Changer la photo',
+                      alignment: Alignment.bottomRight,
                       onTap: () => _showAvatarOptions(avatarUrl != null),
                       child: Container(
                         padding: const EdgeInsets.all(5),
@@ -539,11 +543,12 @@ class _ProfilePageState extends State<ProfilePage>
                         child: Text(
                           fullName.isEmpty ? 'Utilisateur' : fullName,
                           style: TextStyle(
-                            fontSize: 20,
-                            fontWeight: FontWeight.w700,
+                            fontFamily: KartType.titles,
+                            fontSize: KartType.sectionTitle,
+                            fontWeight: FontWeight.w600,
                             color: colors.onSurface,
                           ),
-                          maxLines: 1,
+                          maxLines: 2,
                           overflow: TextOverflow.ellipsis,
                         ),
                       ),
@@ -566,7 +571,7 @@ class _ProfilePageState extends State<ProfilePage>
                     Text(
                       card.jobTitle!,
                       style: TextStyle(
-                        fontSize: 14,
+                        fontSize: KartType.body,
                         fontWeight: FontWeight.w500,
                         color: companyColor,
                         height: 1.3,
@@ -590,7 +595,7 @@ class _ProfilePageState extends State<ProfilePage>
                       maxLines: 3,
                       accentColor: companyColor,
                       style: TextStyle(
-                        fontSize: 13.5,
+                        fontSize: KartType.body,
                         height: 1.5,
                         color: colors.onSurface.withValues(alpha: 0.75),
                       ),
@@ -664,23 +669,23 @@ class _ProfilePageState extends State<ProfilePage>
               child: ElevatedButton.icon(
                 onPressed: () => _shareProfile(context),
                 icon: const Icon(Icons.ios_share_rounded, size: 17),
-                label: const Text('Partager mon profil'),
+                // Rétrécit au lieu de toucher les bords (police agrandie).
+                label: const FittedBox(fit: BoxFit.scaleDown, child: Text('Partager mon profil', maxLines: 1)),
                 style: ElevatedButton.styleFrom(
                   // Fond plein : la couleur de marque exacte, texte noir
                   // ou blanc selon elle.
                   backgroundColor: context.companyFill,
                   foregroundColor: readableForegroundOn(context.companyFill),
                   elevation: 0,
-                  padding: const EdgeInsets.symmetric(vertical: 14),
+                  padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 12),
                   // fontFamily explicite : ElevatedButton.styleFrom(textStyle: ...)
                   // remplace entièrement le DefaultTextStyle ambiant (celui du thème,
-                  // en Syne) au lieu de le compléter — sans ce fontFamily, ce label
-                  // retombait sur la police système et jurait avec le reste de la
-                  // page (nom, titres...), tous en Syne.
+                  // en Archivo) au lieu de le compléter — sans ce fontFamily, ce
+                  // label retombait sur la police système.
                   textStyle: const TextStyle(
-                      fontFamily: 'Syne',
-                      fontSize: 13.5,
-                      fontWeight: FontWeight.w700),
+                      fontFamily: KartType.text,
+                      fontSize: KartType.body,
+                      fontWeight: FontWeight.w600),
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(14),
                   ),
@@ -695,8 +700,8 @@ class _ProfilePageState extends State<ProfilePage>
                 icon: Icon(Icons.edit_outlined, size: 17, color: companyColor),
                 label: Text('Modifier',
                     style: TextStyle(
-                        fontSize: 13.5,
-                        fontWeight: FontWeight.w700,
+                        fontSize: KartType.body,
+                        fontWeight: FontWeight.w600,
                         color: companyColor)),
                 style: OutlinedButton.styleFrom(
                   side: BorderSide(color: companyColor.withValues(alpha: 0.3)),
@@ -731,15 +736,14 @@ class _ProfilePageState extends State<ProfilePage>
         children: [
           Icon(icon, size: 17, color: companyColor),
           const SizedBox(height: 8),
-          Text(
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            alignment: Alignment.centerLeft,
+            child: Text(
             label.toUpperCase(),
             style: TextStyle(
-              // 8 plutôt que 9.5, letterSpacing resserré : "COMPÉTENCES"
-              // tient maintenant sur une ligne sans être tronqué, plutôt
-              // que de compter sur l'ellipsis (maxLines ci-dessous) qui
-              // coupait le mot sur les colonnes étroites.
-              fontSize: 8,
-              fontWeight: FontWeight.w700,
+              fontSize: KartType.smallest,
+              fontWeight: FontWeight.w600,
               letterSpacing: 0.2,
               color: colors.onSurface.withValues(alpha: 0.45),
             ),
@@ -748,14 +752,15 @@ class _ProfilePageState extends State<ProfilePage>
             // stat — sans limite, un libellé comme "COMPÉTENCES" pouvait
             // passer à la ligne et désaligner la rangée entière.
             maxLines: 1,
-            overflow: TextOverflow.ellipsis,
+            ),
           ),
           const SizedBox(height: 2),
           Text(
             value,
             style: TextStyle(
-              fontSize: 13.5,
-              fontWeight: FontWeight.w800,
+              fontSize: KartType.body,
+              fontWeight: FontWeight.w600,
+              fontFeatures: const [FontFeature.liningFigures()],
               color: colors.onSurface,
             ),
             maxLines: 1,
@@ -766,7 +771,7 @@ class _ProfilePageState extends State<ProfilePage>
             Text(
               caption,
               style: TextStyle(
-                fontSize: 10.5,
+                fontSize: KartType.smallest,
                 fontWeight: FontWeight.w600,
                 color: companyColor,
               ),
@@ -876,12 +881,12 @@ class _ProfilePageState extends State<ProfilePage>
         style: TextButton.styleFrom(
           foregroundColor: companyColor,
           padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-          minimumSize: const Size(0, 0),
+          minimumSize: const Size(TouchTarget.size, TouchTarget.size),
           tapTargetSize: MaterialTapTargetSize.shrinkWrap,
         ),
         child: const Text(
           'Ajouter',
-          style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600),
+          style: TextStyle(fontSize: KartType.label, fontWeight: FontWeight.w600),
         ),
       ),
       children: [
@@ -896,7 +901,7 @@ class _ProfilePageState extends State<ProfilePage>
             child: Text(
               'Ajoutez vos diplômes, attestations ou certificats pour renforcer votre profil.',
               style: TextStyle(
-                fontSize: 12.5,
+                fontSize: KartType.secondary,
                 color: colors.onSurface.withValues(alpha: 0.5),
               ),
             ),
@@ -958,7 +963,7 @@ class _ProfilePageState extends State<ProfilePage>
           onTap: collapsible ? onToggle : null,
           borderRadius: BorderRadius.circular(20),
           child: Padding(
-            padding: EdgeInsets.fromLTRB(0, cardStyle ? 4 : 0, 0, 12),
+            padding: EdgeInsets.fromLTRB(0, cardStyle ? 4 : 0, 0, trailing == null ? 12 : 4),
             child: Row(
               children: [
                 Container(
@@ -978,7 +983,8 @@ class _ProfilePageState extends State<ProfilePage>
                   child: Text(
                     title,
                     style: TextStyle(
-                      fontSize: 14,
+                      fontFamily: KartType.titles,
+                      fontSize: KartType.profileSection,
                       fontWeight: FontWeight.w600,
                       color: colors.onSurface,
                       letterSpacing: 0.2,
@@ -1053,7 +1059,7 @@ class _ProfilePageState extends State<ProfilePage>
                     Text(
                       label,
                       style: TextStyle(
-                        fontSize: 11,
+                        fontSize: KartType.label,
                         color: colors.onSurface.withValues(alpha: 0.5),
                         fontWeight: FontWeight.w500,
                         letterSpacing: 0.3,
@@ -1063,7 +1069,7 @@ class _ProfilePageState extends State<ProfilePage>
                     Text(
                       value,
                       style: TextStyle(
-                        fontSize: 15,
+                        fontSize: KartType.body,
                         color: colors.onSurface,
                         fontWeight: FontWeight.w500,
                       ),
@@ -1112,7 +1118,7 @@ class _ProfilePageState extends State<ProfilePage>
                 Text(
                   'Couleur et logo',
                   style: TextStyle(
-                    fontSize: 11,
+                    fontSize: KartType.label,
                     color: colors.onSurface.withValues(alpha: 0.5),
                     fontWeight: FontWeight.w500,
                   ),
@@ -1123,7 +1129,7 @@ class _ProfilePageState extends State<ProfilePage>
                       ? 'Personnalisés'
                       : 'Par défaut',
                   style: TextStyle(
-                    fontSize: 15,
+                    fontSize: KartType.body,
                     color: colors.onSurface,
                     fontWeight: FontWeight.w500,
                   ),
@@ -1143,7 +1149,7 @@ class _ProfilePageState extends State<ProfilePage>
             ),
             child: const Text(
               'Modifier',
-              style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
+              style: TextStyle(fontSize: KartType.secondary, fontWeight: FontWeight.w600),
             ),
           ),
         ],
@@ -1187,8 +1193,9 @@ class _ProfilePageState extends State<ProfilePage>
                   Text(
                     'Se déconnecter',
                     style: TextStyle(
+                      fontFamily: KartType.titles,
                       color: Colors.red.shade400,
-                      fontSize: 15,
+                      fontSize: KartType.cardTitle,
                       fontWeight: FontWeight.w600,
                     ),
                   ),
@@ -1204,7 +1211,7 @@ class _ProfilePageState extends State<ProfilePage>
         Text(
           _appVersion.isNotEmpty ? 'KART v$_appVersion' : 'KART',
           style: TextStyle(
-            fontSize: 11,
+            fontSize: KartType.label,
             color: colors.onSurface.withValues(alpha: 0.3),
             fontWeight: FontWeight.w500,
             letterSpacing: 1,
@@ -1260,8 +1267,9 @@ class _ProfilePageState extends State<ProfilePage>
               Text(
                 'Paramètres',
                 style: TextStyle(
-                  fontSize: 24,
-                  fontWeight: FontWeight.bold,
+                  fontFamily: KartType.titles,
+                  fontSize: KartType.tabTitle,
+                  fontWeight: FontWeight.w600,
                   color: Theme.of(context).colorScheme.onSurface,
                 ),
               ),
@@ -1271,7 +1279,7 @@ class _ProfilePageState extends State<ProfilePage>
               Text(
                 'APPARENCE',
                 style: TextStyle(
-                  fontSize: 12,
+                  fontSize: KartType.label,
                   fontWeight: FontWeight.w600,
                   color: Theme.of(context)
                       .colorScheme
@@ -1291,7 +1299,7 @@ class _ProfilePageState extends State<ProfilePage>
               Text(
                 'COMPTE',
                 style: TextStyle(
-                  fontSize: 12,
+                  fontSize: KartType.label,
                   fontWeight: FontWeight.w600,
                   color: Theme.of(context)
                       .colorScheme
@@ -1389,7 +1397,7 @@ class _ProfilePageState extends State<ProfilePage>
               Text(
                 'SUPPORT',
                 style: TextStyle(
-                  fontSize: 12,
+                  fontSize: KartType.label,
                   fontWeight: FontWeight.w600,
                   color: Theme.of(context)
                       .colorScheme
@@ -1487,6 +1495,7 @@ class _ProfilePageState extends State<ProfilePage>
                             Text(
                               'KART',
                               style: TextStyle(
+ fontFamily: 'Syne',
                                 fontSize: 18,
                                 fontWeight: FontWeight.w700,
                                 color: colors.onSurface,
@@ -1498,7 +1507,7 @@ class _ProfilePageState extends State<ProfilePage>
                                   ? 'Version $_appVersion\nVotre carte de visite digitale.\n\n© ${DateTime.now().year} KART. Tous droits réservés.'
                                   : 'Votre carte de visite digitale.\n\n© ${DateTime.now().year} KART. Tous droits réservés.',
                               style: TextStyle(
-                                fontSize: 14,
+                                fontSize: KartType.body,
                                 color: colors.onSurface.withValues(alpha: 0.7),
                                 height: 1.4,
                               ),
@@ -1566,7 +1575,7 @@ class _ProfilePageState extends State<ProfilePage>
                     Text(
                       title,
                       style: TextStyle(
-                        fontSize: 15,
+                        fontSize: KartType.body,
                         fontWeight: FontWeight.w500,
                         color: Theme.of(context).colorScheme.onSurface,
                       ),
@@ -1576,7 +1585,7 @@ class _ProfilePageState extends State<ProfilePage>
                       Text(
                         subtitle,
                         style: TextStyle(
-                          fontSize: 12,
+                          fontSize: KartType.label,
                           color: Theme.of(context)
                               .colorScheme
                               .onSurface
@@ -1638,7 +1647,8 @@ class _ProfilePageState extends State<ProfilePage>
                     Text(
                       title,
                       style: TextStyle(
-                        fontSize: 15,
+                        fontFamily: KartType.titles,
+                        fontSize: KartType.cardTitle,
                         fontWeight: FontWeight.w600,
                         color: Colors.red.shade400,
                       ),
@@ -1648,7 +1658,7 @@ class _ProfilePageState extends State<ProfilePage>
                       Text(
                         subtitle,
                         style: TextStyle(
-                          fontSize: 12,
+                          fontSize: KartType.label,
                           color: Colors.red.shade300,
                         ),
                       ),
@@ -1928,8 +1938,9 @@ class _BrandingEditorState extends State<_BrandingEditor> {
                   child: Text(
                     'Couleur et logo',
                     style: TextStyle(
-                      fontSize: 18,
-                      fontWeight: FontWeight.w700,
+                      fontFamily: KartType.titles,
+                      fontSize: KartType.sectionTitle,
+                      fontWeight: FontWeight.w600,
                     ),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
@@ -2002,7 +2013,7 @@ class _BrandingEditorState extends State<_BrandingEditor> {
                               'Envoi du logo…',
                               style: TextStyle(
                                 fontWeight: FontWeight.w600,
-                                fontSize: 15,
+                                fontSize: KartType.body,
                               ),
                             ),
                           ],
@@ -2012,7 +2023,7 @@ class _BrandingEditorState extends State<_BrandingEditor> {
                         'Enregistrer',
                         style: TextStyle(
                           fontWeight: FontWeight.w600,
-                          fontSize: 15,
+                          fontSize: KartType.body,
                         ),
                       ),
               ),

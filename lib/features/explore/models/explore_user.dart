@@ -1,5 +1,13 @@
 enum ConnectionStatus { none, pendingSent, pendingReceived, contact }
 
+/// Statut tel que l'API l'écrit, le même dans toutes ses réponses.
+ConnectionStatus connectionStatusFromApi(dynamic value) => switch (value) {
+      'pending_sent' => ConnectionStatus.pendingSent,
+      'pending_received' => ConnectionStatus.pendingReceived,
+      'contact' => ConnectionStatus.contact,
+      _ => ConnectionStatus.none,
+    };
+
 class ExploreUser {
   final int id;
   final String name;
@@ -72,7 +80,7 @@ class ExploreUser {
       cardSlug: json['cardSlug'],
       email: json['email'] as String?,
       phone: json['phone'] as String?,
-      connectionStatus: _statusFromJson(json['connectionStatus']),
+      connectionStatus: connectionStatusFromApi(json['connectionStatus']),
       connectionRequestId: json['connectionRequestId'] != null
           ? int.tryParse(json['connectionRequestId'].toString())
           : null,
@@ -85,19 +93,6 @@ class ExploreUser {
       isCertified: json['isCertified'] == true,
       isNew: json['isNew'] == true,
     );
-  }
-
-  static ConnectionStatus _statusFromJson(dynamic value) {
-    switch (value) {
-      case 'pending_sent':
-        return ConnectionStatus.pendingSent;
-      case 'pending_received':
-        return ConnectionStatus.pendingReceived;
-      case 'contact':
-        return ConnectionStatus.contact;
-      default:
-        return ConnectionStatus.none;
-    }
   }
 
   ExploreUser copyWith({
@@ -118,30 +113,6 @@ class ExploreUser {
       connectionStatus: connectionStatus ?? this.connectionStatus,
       connectionRequestId: connectionRequestId ?? this.connectionRequestId,
       isPresent: isPresent ?? this.isPresent,
-      eventParticipantId: eventParticipantId,
-      completionScore: completionScore,
-      isCertified: isCertified,
-      isNew: isNew,
-    );
-  }
-
-  /// Remet la relation à zéro (ex: après annulation d'une demande envoyée)
-  /// — distinct de copyWith car `?? this.connectionRequestId` empêcherait
-  /// de repasser l'id à null.
-  ExploreUser clearConnection() {
-    return ExploreUser(
-      id: id,
-      name: name,
-      jobTitle: jobTitle,
-      company: company,
-      city: city,
-      avatar: avatar,
-      cardSlug: cardSlug,
-      email: email,
-      phone: phone,
-      connectionStatus: ConnectionStatus.none,
-      connectionRequestId: null,
-      isPresent: isPresent,
       eventParticipantId: eventParticipantId,
       completionScore: completionScore,
       isCertified: isCertified,

@@ -27,6 +27,7 @@ import '../../shared/tour/tour_prefs.dart';
 import '../../shared/tour/tab_bar_tour_gate.dart';
 import '../../shared/utils/session_reset.dart';
 import '../explore/providers/connection_badge_provider.dart';
+import '../../core/theme/kart_type.dart';
 
 class HomeShell extends StatefulWidget {
   final int initialIndex;
@@ -228,8 +229,9 @@ class _HomeShellState extends State<HomeShell>
                 Text(
                   'Mise à jour disponible',
                   style: TextStyle(
-                    fontSize: 18,
-                    fontWeight: FontWeight.w700,
+                    fontFamily: KartType.titles,
+                    fontSize: KartType.sectionTitle,
+                    fontWeight: FontWeight.w600,
                     color: Theme.of(dialogContext).colorScheme.onSurface,
                   ),
                 ),
@@ -848,8 +850,8 @@ class _HomeShellState extends State<HomeShell>
                               badgeCount > 9 ? '9+' : '$badgeCount',
                               style: const TextStyle(
                                 color: Colors.white,
-                                fontSize: 9,
-                                fontWeight: FontWeight.bold,
+                                fontSize: KartType.smallest,
+                                fontWeight: FontWeight.w600,
                                 height: 1,
                               ),
                               textAlign: TextAlign.center,
@@ -877,7 +879,7 @@ class _HomeShellState extends State<HomeShell>
                                   label,
                                   maxLines: 1,
                                   style: TextStyle(
-                                    fontSize: 12,
+                                    fontSize: KartType.label,
                                     fontWeight: FontWeight.w600,
                                     color: primaryColor,
                                   ),
@@ -973,8 +975,9 @@ class _ProfileReminderDialog extends StatelessWidget {
                 Text(
                   'Complétez votre profil',
                   style: TextStyle(
-                    fontSize: 18,
-                    fontWeight: FontWeight.w700,
+                    fontFamily: KartType.titles,
+                    fontSize: KartType.sectionTitle,
+                    fontWeight: FontWeight.w600,
                     color: colors.onSurface,
                   ),
                 ),
@@ -982,7 +985,7 @@ class _ProfileReminderDialog extends StatelessWidget {
                 Text(
                   'Un profil complet vous rend plus facile à trouver dans Explorer.',
                   style: TextStyle(
-                    fontSize: 13,
+                    fontSize: KartType.secondary,
                     height: 1.4,
                     color: colors.onSurface.withValues(alpha: 0.6),
                   ),
@@ -1007,8 +1010,8 @@ class _ProfileReminderDialog extends StatelessWidget {
                     Text(
                       '${percent.toInt()}%',
                       style: const TextStyle(
-                        fontSize: 13,
-                        fontWeight: FontWeight.w800,
+                        fontSize: KartType.secondary,
+                        fontWeight: FontWeight.w600,
                         color: _accentColor,
                       ),
                     ),
@@ -1058,7 +1061,7 @@ class _ProfileReminderDialog extends StatelessWidget {
                         ),
                         child: const Text(
                           'Compléter',
-                          style: TextStyle(fontWeight: FontWeight.w700),
+                          style: TextStyle(fontWeight: FontWeight.w600),
                         ),
                       ),
                     ),

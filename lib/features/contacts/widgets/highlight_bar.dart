@@ -11,6 +11,7 @@ import '../../../shared/widgets/glass_dialog.dart';
 import '../../../core/theme/kart_tokens.dart';
 import '../../../shared/widgets/glass_sheet.dart';
 import '../../../core/ui/feedback/feedback_overlay.dart';
+import '../../../core/theme/kart_type.dart';
 
 /// Diamètre des cercles de la barre (catégories) et hauteur de la barre.
 const double _circleSize = 64;
@@ -236,11 +237,12 @@ class _HighlightItem extends StatelessWidget {
                                 ? highlight.name[0].toUpperCase()
                                 : '?',
                             style: TextStyle(
+                              fontFamily: KartType.titles,
                               color: highlight.isActive
                                   ? activeColor
                                   : t.textSecondary,
                               fontWeight: FontWeight.w600,
-                              fontSize: 20,
+                              fontSize: KartType.sectionTitle,
                             ),
                           ),
                   ),
@@ -306,7 +308,7 @@ class _HighlightItem extends StatelessWidget {
               overflow: TextOverflow.ellipsis,
               textAlign: TextAlign.center,
               style: TextStyle(
-                fontSize: 13,
+                fontSize: KartType.secondary,
                 color: highlight.isActive ? activeColor : t.textSecondary,
                 fontWeight:
                     highlight.isActive ? FontWeight.w600 : FontWeight.w500,
@@ -373,7 +375,7 @@ class _AddHighlightButton extends StatelessWidget {
             Text(
               'Nouveau',
               style: TextStyle(
-                fontSize: 13,
+                fontSize: KartType.secondary,
                 fontWeight: FontWeight.w500,
                 color: contentColor,
               ),
@@ -511,7 +513,8 @@ class _CreateHighlightSheetState extends State<_CreateHighlightSheet> {
                       ? 'Modifier le highlight'
                       : 'Nouveau highlight',
                   style: TextStyle(
-                    fontSize: 18,
+                    fontFamily: KartType.titles,
+                    fontSize: KartType.sectionTitle,
                     fontWeight: FontWeight.w600,
                     color: textColor,
                   ),
@@ -527,7 +530,7 @@ class _CreateHighlightSheetState extends State<_CreateHighlightSheet> {
                   widget.isCompanyUser ? widget.accentColor : colors.primary,
               style: TextStyle(
                 color: textColor,
-                fontSize: 16,
+                fontSize: KartType.body,
                 fontWeight: FontWeight.w500,
               ),
               decoration: InputDecoration(
@@ -569,7 +572,7 @@ class _CreateHighlightSheetState extends State<_CreateHighlightSheet> {
             Text(
               'Icône (facultatif)',
               style: TextStyle(
-                fontSize: 14,
+                fontSize: KartType.body,
                 fontWeight: FontWeight.w600,
                 color: textColor,
               ),
@@ -577,7 +580,7 @@ class _CreateHighlightSheetState extends State<_CreateHighlightSheet> {
             const SizedBox(height: 4),
             Text(
               "Sans icône, l'initiale du nom est affichée.",
-              style: TextStyle(fontSize: 12, color: t.textSecondary),
+              style: TextStyle(fontSize: KartType.label, color: t.textSecondary),
             ),
             const SizedBox(height: 12),
             ValueListenableBuilder<TextEditingValue>(
@@ -596,7 +599,8 @@ class _CreateHighlightSheetState extends State<_CreateHighlightSheet> {
                       child: Text(
                         name.isNotEmpty ? name[0].toUpperCase() : 'A',
                         style: const TextStyle(
-                          fontSize: 17,
+                          fontFamily: KartType.titles,
+                          fontSize: KartType.sectionTitle,
                           fontWeight: FontWeight.w600,
                         ),
                       ),
@@ -645,7 +649,7 @@ class _CreateHighlightSheetState extends State<_CreateHighlightSheet> {
                     : Text(
                         widget.existing != null ? 'Enregistrer' : 'Créer',
                         style: const TextStyle(
-                          fontSize: 15,
+                          fontSize: KartType.body,
                           fontWeight: FontWeight.w600,
                         ),
                       ),

@@ -333,7 +333,7 @@ void main() {
       // L'étape en cours est en gras, les suivantes non.
       expect(
         tester.widget<Text>(find.text('En fabrication')).style!.fontWeight,
-        FontWeight.w700,
+        FontWeight.w600,
       );
       expect(
         tester.widget<Text>(find.text('Prête')).style!.fontWeight,

@@ -4,6 +4,7 @@ import '../../../core/network/api_client.dart';
 import '../models/connection_request_item.dart';
 import '../models/explore_category.dart';
 import '../models/explore_user.dart';
+import '../providers/connection_store.dart';
 
 class ExploreService {
   /// "Explorer par catégorie" — cf. ExploreController::categories().
@@ -27,6 +28,7 @@ class ExploreService {
     String category = '',
     CancelToken? cancelToken,
   }) async {
+    final stamp = ConnectionStore.instance.stamp();
     final response = await ApiClient.dio.get(
       '/explore',
       queryParameters: {
@@ -49,6 +51,7 @@ class ExploreService {
         .whereType<Map<String, dynamic>>()
         .map(ExploreUser.fromJson)
         .toList();
+    absorbUsers(stamp, list, response);
 
     final currentPage =
         (data is Map ? data['current_page'] : null) as int? ?? page;
@@ -61,30 +64,43 @@ class ExploreService {
     return (users: list, hasMore: currentPage < lastPage, jobTitles: jobTitles);
   }
 
-  /// Onglet "Mes demandes" — [status] : null/'all', 'pending', 'accepted' ou 'declined'.
-  Future<List<ConnectionRequestItem>> fetchMyRequests({String? status}) async {
-    final response =
-        await ApiClient.dio.get('/connection-requests', queryParameters: {
-      if (status != null && status != 'all') 'status': status,
-    });
-
-    return (response.data['data'] as List)
-        .map((e) => ConnectionRequestItem.fromJson(e as Map<String, dynamic>))
-        .toList();
+  /// Statuts de connexion d'une liste de personnes, versés à l'état commun.
+  static void absorbUsers(int stamp, Iterable<ExploreUser> users, Response response) {
+    ConnectionStore.instance.absorb(
+      stamp,
+      {for (final u in users) u.id: ConnectionLink(u.connectionStatus, u.connectionRequestId)},
+      fromNetwork: ConnectionStore.isFromNetwork(response),
+    );
   }
 
-  /// Retourne l'id de la demande créée — utilisé pour permettre d'accepter/
-  /// refuser directement dans l'app sans recharger toute la liste.
-  Future<int?> connect(int userId) async {
+  /// Toutes les demandes, envoyées et reçues (filtrées ensuite sur place).
+  Future<({List<ConnectionRequestItem> items, bool fromNetwork})> fetchRequests() async {
+    final response = await ApiClient.dio.get('/connection-requests');
+    return (
+      items: (response.data['data'] as List)
+          .map((e) => ConnectionRequestItem.fromJson(e as Map<String, dynamic>))
+          .toList(),
+      fromNetwork: ConnectionStore.isFromNetwork(response),
+    );
+  }
+
+  /// Demande créée, ou celle qui existait déjà entre les deux personnes.
+  Future<({int? id, int? senderId, String status})> connect(int userId) async {
     final response = await ApiClient.dio.post('/explore/$userId/connect');
-    final id = response.data?['request']?['id'];
-    return id != null ? int.tryParse(id.toString()) : null;
+    final request = response.data is Map ? response.data['request'] as Map? : null;
+    return (
+      id: int.tryParse('${request?['id']}'),
+      senderId: int.tryParse('${request?['sender_id']}'),
+      status: request?['status']?.toString() ?? 'pending',
+    );
   }
 
   /// Accepte/refuse une demande directement dans l'app (même résultat que
   /// les liens du mail) — [action] : 'accept' ou 'decline'.
-  Future<void> respond(int requestId, String action) async {
-    await ApiClient.dio.post('/connection-requests/$requestId/$action');
+  /// Renvoie le statut final : la demande a pu être traitée ailleurs.
+  Future<String?> respond(int requestId, String action) async {
+    final response = await ApiClient.dio.post('/connection-requests/$requestId/$action');
+    return response.data is Map ? response.data['status']?.toString() : null;
   }
 
   /// Annule une demande envoyée encore en attente.

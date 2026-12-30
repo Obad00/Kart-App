@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../core/theme/kart_tokens.dart';
 import '../../shared/widgets/glass_sheet.dart';
+import '../../core/theme/kart_type.dart';
 
 /// Feuille "Fonctionnalité bientôt disponible" — même présentation que celle
 /// du scan de cartes physiques (ScanPage), mais aux couleurs du thème et
@@ -38,16 +39,17 @@ class ComingSoonSheet extends StatelessWidget {
               'Fonctionnalité bientôt disponible',
               textAlign: TextAlign.center,
               style: TextStyle(
+                fontFamily: KartType.titles,
                 color: t.textPrimary,
-                fontSize: 20,
-                fontWeight: FontWeight.bold,
+                fontSize: KartType.sectionTitle,
+                fontWeight: FontWeight.w600,
               ),
             ),
             const SizedBox(height: 12),
             Text(
               message,
               textAlign: TextAlign.center,
-              style: TextStyle(color: t.textSecondary, fontSize: 15),
+              style: TextStyle(color: t.textSecondary, fontSize: KartType.body),
             ),
             const SizedBox(height: 24),
             SizedBox(

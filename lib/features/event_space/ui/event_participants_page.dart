@@ -6,15 +6,18 @@ import 'package:flutter/material.dart';
 import '../../../core/network/api_error.dart';
 import '../../../core/theme/kart_tokens.dart';
 import '../../../shared/widgets/app_search_bar.dart';
+import '../../../shared/widgets/filter_pill_chip.dart';
 import '../../../shared/widgets/glass_app_bar.dart';
 import '../../../shared/widgets/glass_sheet.dart';
 import '../../explore/models/explore_user.dart';
+import '../../explore/providers/connection_store.dart';
 import '../../explore/widgets/connect_action_button.dart';
 import '../../public_card/ui/public_card_page.dart';
 import '../models/event_space_models.dart';
 import '../services/event_space_service.dart';
 import '../widgets/report_sheet.dart';
 import 'event_visibility_sheet.dart';
+import '../../../core/theme/kart_type.dart';
 
 /// Participants d'un événement : règle réciproque appliquée par le serveur
 /// (seuls les participants visibles se voient ; l'organisateur voit tout le
@@ -59,14 +62,19 @@ class _EventParticipantsPageState extends State<EventParticipantsPage> {
     super.dispose();
   }
 
+  // Seule la dernière demande compte : une recherche lente ne doit pas
+  // remplacer la liste rétablie par la croix.
+  int _request = 0;
+
   Future<void> _load() async {
+    final request = ++_request;
     setState(() {
       _loading = _people.isEmpty;
       _error = null;
     });
     try {
       final page = await _service.participants(widget.eventId, search: _search.text.trim(), category: _category);
-      if (!mounted) return;
+      if (!mounted || request != _request) return;
       setState(() {
         _last = page;
         _people
@@ -75,7 +83,7 @@ class _EventParticipantsPageState extends State<EventParticipantsPage> {
         _loading = false;
       });
     } catch (e) {
-      if (!mounted) return;
+      if (!mounted || request != _request) return;
       setState(() {
         _error = getErrorMessage(e, fallback: 'Les participants ne sont pas disponibles.');
         _loading = false;
@@ -86,10 +94,11 @@ class _EventParticipantsPageState extends State<EventParticipantsPage> {
   Future<void> _loadMore() async {
     final last = _last;
     if (_loadingMore || last == null || last.currentPage >= last.lastPage) return;
+    final request = _request;
     setState(() => _loadingMore = true);
     try {
       final page = await _service.participants(widget.eventId, search: _search.text.trim(), category: _category, page: last.currentPage + 1);
-      if (!mounted) return;
+      if (!mounted || request != _request) return;
       setState(() {
         _last = page;
         final known = _people.map((p) => p.id).toSet();
@@ -102,8 +111,13 @@ class _EventParticipantsPageState extends State<EventParticipantsPage> {
     }
   }
 
-  void _onSearch(String _) {
+  void _onSearch(String value) {
     _debounce?.cancel();
+    // Champ vidé (croix) : la liste revient tout de suite.
+    if (value.trim().isEmpty) {
+      _load();
+      return;
+    }
     _debounce = Timer(const Duration(milliseconds: 400), _load);
   }
 
@@ -129,17 +143,17 @@ class _EventParticipantsPageState extends State<EventParticipantsPage> {
               children: [
                 Center(child: _Avatar(person: person, radius: 36)),
                 const SizedBox(height: 12),
-                Text(person.name, textAlign: TextAlign.center, style: TextStyle(fontSize: 20, fontWeight: FontWeight.w900, color: tokens.textPrimary)),
+                Text(person.name, textAlign: TextAlign.center, style: TextStyle(fontFamily: KartType.titles, fontSize: KartType.sectionTitle, fontWeight: FontWeight.w600, color: tokens.textPrimary)),
                 if (person.subtitle.isNotEmpty)
                   Text(person.subtitle, textAlign: TextAlign.center, style: TextStyle(color: tokens.textSecondary)),
                 if (person.category != null)
-                  Text(person.category!, textAlign: TextAlign.center, style: TextStyle(color: tokens.textSecondary, fontSize: 12)),
+                  Text(person.category!, textAlign: TextAlign.center, style: TextStyle(color: tokens.textSecondary, fontSize: KartType.label)),
                 if (_last?.teamView == true && person.networkingVisible != null) ...[
                   const SizedBox(height: 6),
                   Text(
                     [person.networkingVisible! ? 'Visible pour le networking' : 'Non visible des autres participants', if (person.entrySourceLabel != null) person.entrySourceLabel!].join(' · '),
                     textAlign: TextAlign.center,
-                    style: TextStyle(color: tokens.textSecondary, fontSize: 12),
+                    style: TextStyle(color: tokens.textSecondary, fontSize: KartType.label),
                   ),
                 ],
                 const SizedBox(height: 12),
@@ -152,7 +166,6 @@ class _EventParticipantsPageState extends State<EventParticipantsPage> {
                   ),
                 const SizedBox(height: 12),
                 ConnectActionButton(
-                  key: ValueKey('connect-${person.id}-${person.connectionStatus}'),
                   userId: person.id,
                   userName: person.name,
                   initialStatus: person.connectionStatus,
@@ -252,8 +265,9 @@ class _EventParticipantsPageState extends State<EventParticipantsPage> {
     } else {
       content = ListView.builder(
         controller: _scroll,
+        keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
         physics: const AlwaysScrollableScrollPhysics(),
-        padding: const EdgeInsets.fromLTRB(16, 4, 16, 32),
+        padding: const EdgeInsets.fromLTRB(16, 12, 16, 32),
         itemCount: _people.length + 2,
         itemBuilder: (context, index) {
           if (index == 0) {
@@ -262,10 +276,12 @@ class _EventParticipantsPageState extends State<EventParticipantsPage> {
               child: Text(
                 last?.teamView == true
                     ? "En tant qu'organisateur, vous voyez tous les inscrits, y compris ceux qui n'ont pas activé leur visibilité."
+                    : _people.isEmpty && _search.text.trim().isNotEmpty
+                        ? 'Aucun participant ne correspond à votre recherche.'
                     : _people.isEmpty
                         ? "Aucun participant visible pour l'instant."
                         : 'Participants qui ont activé leur visibilité.',
-                style: TextStyle(fontSize: 12, color: tokens.textSecondary),
+                style: TextStyle(fontSize: KartType.label, color: tokens.textSecondary),
               ),
             );
           }
@@ -276,11 +292,15 @@ class _EventParticipantsPageState extends State<EventParticipantsPage> {
           return ListTile(
             contentPadding: const EdgeInsets.symmetric(vertical: 2),
             leading: _Avatar(person: person, radius: 22),
-            title: Text(person.name, style: TextStyle(fontWeight: FontWeight.w700, color: tokens.textPrimary)),
-            subtitle: person.subtitle.isEmpty ? null : Text(person.subtitle, maxLines: 1, overflow: TextOverflow.ellipsis),
-            trailing: person.connectionStatus == ConnectionStatus.contact
-                ? Icon(Icons.check_circle_rounded, color: tokens.activeBlue)
-                : const Icon(Icons.chevron_right_rounded),
+            // Même taille et même graisse que dans « Mes demandes ».
+            title: Text(person.name, maxLines: 2, overflow: TextOverflow.ellipsis, style: TextStyle(fontFamily: KartType.titles, fontSize: KartType.cardTitle, fontWeight: FontWeight.w600, color: tokens.textPrimary)),
+            subtitle: person.subtitle.isEmpty ? null : Text(person.subtitle, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: KartType.label, color: tokens.textSecondary)),
+            trailing: ListenableBuilder(
+              listenable: ConnectionStore.instance,
+              builder: (_, __) => ConnectionStore.instance.linkOf(person.id, fallback: person.connectionStatus).status == ConnectionStatus.contact
+                  ? Icon(Icons.check_circle_rounded, color: tokens.activeBlue)
+                  : const Icon(Icons.chevron_right_rounded),
+            ),
             onTap: () => _openPerson(person),
           );
         },
@@ -303,7 +323,7 @@ class _EventParticipantsPageState extends State<EventParticipantsPage> {
               ),
               if (categories.isNotEmpty)
                 SizedBox(
-                  height: 44,
+                  height: FilterPillChip.heightOf(context),
                   child: ListView(
                     scrollDirection: Axis.horizontal,
                     padding: const EdgeInsets.symmetric(horizontal: 16),
@@ -311,10 +331,10 @@ class _EventParticipantsPageState extends State<EventParticipantsPage> {
                       for (final c in [null, ...categories])
                         Padding(
                           padding: const EdgeInsets.only(right: 8),
-                          child: ChoiceChip(
-                            label: Text(c ?? 'Tous'),
-                            selected: _category == c,
-                            onSelected: (_) {
+                          child: FilterPillChip(
+                            label: c ?? 'Tous',
+                            active: _category == c,
+                            onTap: () {
                               setState(() => _category = c);
                               _load();
                             },
@@ -345,7 +365,7 @@ class _Avatar extends StatelessWidget {
     final fallback = CircleAvatar(
       radius: radius,
       backgroundColor: tokens.activeBlueBackground,
-      child: Text(initial, style: TextStyle(color: tokens.activeBlue, fontWeight: FontWeight.w800)),
+      child: Text(initial, style: TextStyle(color: tokens.activeBlue, fontWeight: FontWeight.w600)),
     );
     if (person.avatar == null) return fallback;
     return ClipOval(

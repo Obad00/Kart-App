@@ -1,0 +1,438 @@
+import 'dart:ui' as ui;
+
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+
+import '../../../core/theme/kart_tokens.dart';
+import '../../../core/theme/kart_type.dart';
+import '../../../shared/widgets/text_scale_clamp.dart';
+
+/// Profil d'une autre personne qui n'a ni bio, ni parcours, ni compétences,
+/// ni réseaux. Aplats seulement : pas de dégradé, de flou ni de halo.
+///
+/// La feuille a la hauteur de son contenu et reste en bas, collée au bouton ;
+/// la photo (ou le bleu nuit) prend tout le reste, au moins 40 % de l'écran.
+/// Le bouton garde sa hauteur dans tous les états.
+class SparseProfileView extends StatefulWidget {
+  static const connectHint = 'Connectez-vous pour échanger vos coordonnées.';
+
+  /// En dessous, une photo en pleine largeur serait floue.
+  static const minPhotoPixels = 480;
+
+  /// Part de l'écran toujours laissée à la photo.
+  static const minPhotoShare = 0.4;
+
+  final ImageProvider? photo;
+  final VoidCallback? onPhotoTap;
+  final String initials;
+  final String name;
+  final String jobTitle;
+  final String company;
+  final String city;
+  final int connections;
+
+  /// Bouton « … » ; null sur une page sans menu.
+  final Widget? menu;
+  final Widget? action;
+  final bool showHint;
+
+  /// Déjà un contact : coordonnées activées.
+  final List<({IconData icon, String value, VoidCallback onTap})> contactLines;
+  final List<Widget> extra;
+
+  const SparseProfileView({
+    super.key,
+    required this.initials,
+    required this.name,
+    this.photo,
+    this.onPhotoTap,
+    this.jobTitle = '',
+    this.company = '',
+    this.city = '',
+    this.connections = 0,
+    this.menu,
+    this.action,
+    this.showHint = false,
+    this.contactLines = const [],
+    this.extra = const [],
+  });
+
+  @override
+  State<SparseProfileView> createState() => _SparseProfileViewState();
+}
+
+class _SparseProfileViewState extends State<SparseProfileView> {
+  static const _corner = 28.0;
+
+  /// Haut de la photo. Sans photo, le bleu nuit est sombre.
+  PhotoTop _top = PhotoTop.dark;
+
+  static Color _blockColor(BuildContext context) =>
+      Theme.of(context).brightness == Brightness.dark ? const Color(0xFF2A2A2A) : const Color(0xFFF1F3F5);
+
+  @override
+  Widget build(BuildContext context) {
+    final tokens = KartTokens.of(context);
+    final surface = tokens.sheetBackground;
+    final statusBar = MediaQuery.paddingOf(context).top;
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      value: _top == PhotoTop.light ? SystemUiOverlayStyle.dark : SystemUiOverlayStyle.light,
+      child: ColoredBox(
+        color: surface,
+        child: Column(
+          children: [
+            Expanded(
+              child: CustomScrollView(
+                physics: const ClampingScrollPhysics(),
+                slivers: [
+                  SliverFillRemaining(
+                    hasScrollBody: false,
+                    child: Stack(
+                      children: [
+                        Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            Expanded(
+                              child: Stack(
+                                clipBehavior: Clip.none,
+                                children: [
+                                  SizedBox(height: MediaQuery.sizeOf(context).height * SparseProfileView.minPhotoShare),
+                                  // Passe sous les coins arrondis de la feuille.
+                                  Positioned(
+                                    top: 0,
+                                    left: 0,
+                                    right: 0,
+                                    bottom: -_corner,
+                                    child: GestureDetector(
+                                      onTap: widget.onPhotoTap,
+                                      child: SharpPhoto(
+                                        photo: widget.photo,
+                                        initials: widget.initials,
+                                        onTop: (top) {
+                                          if (mounted && top != _top) setState(() => _top = top);
+                                        },
+                                      ),
+                                    ),
+                                  ),
+                                  // Haut de photo à la fois clair et sombre : aucune
+                                  // couleur d'icône ne suffit, une bande unie aide.
+                                  if (_top == PhotoTop.mixed)
+                                    Positioned(top: 0, left: 0, right: 0, height: statusBar, child: const ColoredBox(color: Color(0x8C000000))),
+                                ],
+                              ),
+                            ),
+                            _sheet(context, surface),
+                          ],
+                        ),
+                        _topButtons(context, statusBar),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            if (widget.action != null) _bottomAction(context),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _bottomAction(BuildContext context) {
+    final theme = Theme.of(context);
+    const family = TextStyle(fontFamily: KartType.text);
+    return SafeArea(
+      top: false,
+      minimum: const EdgeInsets.only(bottom: 16),
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(20, 12, 20, 0),
+        child: SizedBox(
+          height: TextScaleClamp.grow(context, 52),
+          child: Theme(
+            data: theme.copyWith(
+              elevatedButtonTheme: ElevatedButtonThemeData(style: ElevatedButton.styleFrom(textStyle: family)),
+              outlinedButtonTheme: OutlinedButtonThemeData(style: OutlinedButton.styleFrom(textStyle: family)),
+            ),
+            child: widget.action!,
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _topButtons(BuildContext context, double statusBar) => Padding(
+        padding: EdgeInsets.fromLTRB(16, statusBar + 8, 16, 0),
+        child: Row(
+          children: [
+            if (Navigator.of(context).canPop())
+              RoundWhiteButton(
+                child: IconButton(
+                  tooltip: 'Retour',
+                  color: KartTokens.night,
+                  icon: const Icon(Icons.arrow_back_rounded, size: 22),
+                  onPressed: () => Navigator.of(context).pop(),
+                ),
+              ),
+            const Spacer(),
+            if (widget.menu != null) RoundWhiteButton(child: widget.menu!),
+          ],
+        ),
+      );
+
+  Widget _sheet(BuildContext context, Color surface) {
+    final tokens = KartTokens.of(context);
+    final cells = [
+      if (widget.city.isNotEmpty) (Icons.location_on_outlined, widget.city, 'Ville'),
+      if (widget.connections > 0) (Icons.people_alt_outlined, '${widget.connections}', widget.connections > 1 ? 'Connexions' : 'Connexion'),
+    ];
+    return Container(
+      padding: const EdgeInsets.fromLTRB(20, 24, 20, 4),
+      decoration: BoxDecoration(color: surface, borderRadius: const BorderRadius.vertical(top: Radius.circular(_corner))),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            widget.name,
+            style: TextStyle(fontFamily: KartType.titles, fontSize: KartType.tabTitle, height: 1.2, fontWeight: KartType.bold, color: tokens.textPrimary),
+          ),
+          if (widget.jobTitle.isNotEmpty) ...[
+            const SizedBox(height: 4),
+            Text(widget.jobTitle, style: TextStyle(fontSize: KartType.body, height: 1.35, fontWeight: FontWeight.w500, color: tokens.textPrimary)),
+          ],
+          if (widget.company.isNotEmpty) ...[
+            const SizedBox(height: 2),
+            Text(widget.company, style: TextStyle(fontSize: KartType.body, height: 1.35, color: tokens.textSecondary)),
+          ],
+          if (cells.isNotEmpty) ...[
+            const SizedBox(height: 16),
+            IntrinsicHeight(
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  for (final (i, cell) in cells.indexed) ...[
+                    if (i > 0) const SizedBox(width: 10),
+                    Expanded(child: _cell(context, cell.$1, cell.$2, cell.$3)),
+                  ],
+                ],
+              ),
+            ),
+          ],
+          if (widget.contactLines.isNotEmpty) ...[const SizedBox(height: 10), _contacts(context)],
+          if (widget.showHint) ...[
+            const SizedBox(height: 14),
+            Text(SparseProfileView.connectHint, style: TextStyle(fontSize: KartType.secondary, height: 1.35, color: tokens.textSecondary)),
+          ],
+          for (final extra in widget.extra) ...[const SizedBox(height: 12), extra],
+        ],
+      ),
+    );
+  }
+
+  Widget _cell(BuildContext context, IconData icon, String value, String label) {
+    final tokens = KartTokens.of(context);
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 12),
+      decoration: BoxDecoration(color: _blockColor(context), borderRadius: BorderRadius.circular(16)),
+      child: Column(
+        children: [
+          Icon(icon, size: 20, color: tokens.textPrimary),
+          const SizedBox(height: 6),
+          Text(value, textAlign: TextAlign.center, maxLines: 2, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: KartType.body, fontWeight: KartType.bold, color: tokens.textPrimary)),
+          const SizedBox(height: 2),
+          Text(label, maxLines: 1, style: TextStyle(fontSize: KartType.label, color: tokens.textSecondary)),
+        ],
+      ),
+    );
+  }
+
+  Widget _contacts(BuildContext context) {
+    final tokens = KartTokens.of(context);
+    return Material(
+      color: _blockColor(context),
+      borderRadius: BorderRadius.circular(16),
+      clipBehavior: Clip.antiAlias,
+      child: Column(
+        children: [
+          for (final line in widget.contactLines)
+            InkWell(
+              onTap: line.onTap,
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+                child: Row(
+                  children: [
+                    Icon(line.icon, size: 20, color: tokens.textPrimary),
+                    const SizedBox(width: 12),
+                    Expanded(child: Text(line.value, style: TextStyle(fontSize: KartType.body, fontWeight: FontWeight.w500, color: tokens.textPrimary))),
+                  ],
+                ),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Rond blanc posé sur la photo ou le fond, avec une ombre très légère.
+class RoundWhiteButton extends StatelessWidget {
+  final Widget child;
+
+  const RoundWhiteButton({super.key, required this.child});
+
+  @override
+  Widget build(BuildContext context) => SizedBox.square(
+        dimension: 44,
+        child: Material(
+          color: Colors.white,
+          shape: const CircleBorder(),
+          clipBehavior: Clip.antiAlias,
+          elevation: 1,
+          shadowColor: Colors.black26,
+          child: IconTheme.merge(data: const IconThemeData(color: KartTokens.night), child: child),
+        ),
+      );
+}
+
+/// Ce qu'il y a derrière l'heure (à gauche) et la batterie (à droite).
+enum PhotoTop {
+  /// Icônes blanches.
+  dark,
+
+  /// Icônes noires.
+  light,
+
+  /// Un côté clair, un côté sombre.
+  mixed;
+
+  /// Au-dessus de cette luminance, le noir contraste plus que le blanc.
+  static const _limit = 0.18;
+
+  static PhotoTop of(double left, double right) {
+    if (left > _limit && right > _limit) return light;
+    if (left <= _limit && right <= _limit) return dark;
+    return mixed;
+  }
+}
+
+/// Photo si elle est assez grande pour rester nette, sinon initiales blanches
+/// sur bleu nuit. Les initiales restent aussi pendant le chargement.
+class SharpPhoto extends StatefulWidget {
+  final ImageProvider? photo;
+  final String initials;
+  final ValueChanged<PhotoTop>? onTop;
+
+  const SharpPhoto({super.key, required this.photo, required this.initials, this.onTop});
+
+  @override
+  State<SharpPhoto> createState() => _SharpPhotoState();
+}
+
+class _SharpPhotoState extends State<SharpPhoto> {
+  /// Vers le haut : un visage est rarement en bas d'une photo.
+  static const _alignment = Alignment(0, -0.8);
+
+  ImageStream? _stream;
+  ImageInfo? _image;
+  late final _listener = ImageStreamListener(_onImage, onError: (_, __) {});
+
+  void _onImage(ImageInfo info, bool _) {
+    const min = SparseProfileView.minPhotoPixels;
+    final sharp = info.image.width >= min && info.image.height >= min;
+    setState(() {
+      _image?.dispose();
+      _image = sharp ? info : null;
+    });
+    if (sharp) {
+      // Après la mise en page : une photo déjà en mémoire arrive pendant la
+      // construction, avant que la taille du cadre soit connue.
+      final copy = info.image.clone();
+      WidgetsBinding.instance.addPostFrameCallback((_) => mounted ? _readTop(copy) : copy.dispose());
+    } else {
+      info.dispose();
+    }
+  }
+
+  /// Luminance moyenne du haut de la photo, à gauche et à droite : la bande
+  /// est réduite à quelques pixels avant lecture.
+  Future<void> _readTop(ui.Image image) async {
+    ui.Image? small;
+    try {
+      final size = context.size ?? MediaQuery.sizeOf(context);
+      final bar = MediaQuery.paddingOf(context).top;
+      final fitted = applyBoxFit(BoxFit.cover, Size(image.width.toDouble(), image.height.toDouble()), size);
+      final visible = _alignment.inscribe(fitted.source, Offset.zero & Size(image.width.toDouble(), image.height.toDouble()));
+      final strip = Rect.fromLTWH(visible.left, visible.top, visible.width, visible.height * ((bar < 24 ? 24 : bar) / size.height).clamp(0.02, 1));
+      const width = 8, height = 2;
+      final recorder = ui.PictureRecorder();
+      Canvas(recorder).drawImageRect(image, strip, Rect.fromLTWH(0, 0, width.toDouble(), height.toDouble()), Paint()..filterQuality = FilterQuality.medium);
+      final picture = recorder.endRecording();
+      small = await picture.toImage(width, height);
+      picture.dispose();
+      final bytes = await small.toByteData();
+      if (bytes == null || !mounted) return;
+      double side(int from) {
+        var sum = 0.0;
+        for (var y = 0; y < height; y++) {
+          for (var x = from; x < from + 3; x++) {
+            final i = (y * width + x) * 4;
+            sum += Color.fromARGB(255, bytes.getUint8(i), bytes.getUint8(i + 1), bytes.getUint8(i + 2)).computeLuminance();
+          }
+        }
+        return sum / (3 * height);
+      }
+
+      widget.onTop?.call(PhotoTop.of(side(0), side(width - 3)));
+    } finally {
+      small?.dispose();
+      image.dispose();
+    }
+  }
+
+  void _resolve() {
+    final stream = widget.photo?.resolve(createLocalImageConfiguration(context));
+    if (stream?.key == _stream?.key && stream != null) return;
+    _stream?.removeListener(_listener);
+    _stream = stream?..addListener(_listener);
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _resolve();
+  }
+
+  @override
+  void didUpdateWidget(SharpPhoto old) {
+    super.didUpdateWidget(old);
+    if (old.photo != widget.photo) {
+      _image?.dispose();
+      _image = null;
+      _resolve();
+    }
+  }
+
+  @override
+  void dispose() {
+    _stream?.removeListener(_listener);
+    _image?.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final image = _image;
+    if (image != null) {
+      return RawImage(image: image.image, fit: BoxFit.cover, alignment: _alignment, filterQuality: FilterQuality.medium);
+    }
+    return ColoredBox(
+      color: KartTokens.night,
+      child: Center(
+        child: Text(
+          widget.initials,
+          textScaler: TextScaler.noScaling,
+          style: const TextStyle(fontFamily: KartType.titles, fontSize: 88, fontWeight: KartType.bold, color: Colors.white),
+        ),
+      ),
+    );
+  }
+}

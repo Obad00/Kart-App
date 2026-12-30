@@ -6,6 +6,7 @@ import '../../../core/theme/kart_tokens.dart';
 import '../models/nfc_order_failure.dart';
 import 'nfc_card_widgets.dart';
 import '../../../shared/widgets/glass_sheet.dart';
+import '../../../core/theme/kart_type.dart';
 
 /// Formulaire de commande d'une carte NFC : téléphone, adresse de
 /// livraison, notes. Aucun prix ni paiement dans l'app — KART recontacte
@@ -144,7 +145,7 @@ class _NfcOrderSheetState extends State<NfcOrderSheet> {
   @override
   Widget build(BuildContext context) {
     final t = KartTokens.of(context);
-    final fieldStyle = TextStyle(color: t.textPrimary, fontSize: 15);
+    final fieldStyle = TextStyle(color: t.textPrimary, fontSize: KartType.body);
 
     return SafeArea(
       child: Padding(
@@ -164,15 +165,16 @@ class _NfcOrderSheetState extends State<NfcOrderSheet> {
                 Text(
                   'Commander ma carte',
                   style: TextStyle(
+                    fontFamily: KartType.titles,
                     color: t.textPrimary,
-                    fontSize: 18,
-                    fontWeight: FontWeight.w700,
+                    fontSize: KartType.sectionTitle,
+                    fontWeight: FontWeight.w600,
                   ),
                 ),
                 const SizedBox(height: 6),
                 Text(
                   'Choisissez le pays et saisissez votre numéro. Nous vous contacterons pour la livraison.',
-                  style: TextStyle(color: t.textSecondary, fontSize: 13),
+                  style: TextStyle(color: t.textSecondary, fontSize: KartType.secondary),
                 ),
                 const SizedBox(height: 16),
                 PhoneFormField(
@@ -239,7 +241,7 @@ class _NfcOrderSheetState extends State<NfcOrderSheet> {
                   const SizedBox(height: 12),
                   Text(
                     _error!,
-                    style: TextStyle(color: t.negative, fontSize: 13),
+                    style: TextStyle(color: t.negative, fontSize: KartType.secondary),
                   ),
                 ],
                 const SizedBox(height: 16),
@@ -258,7 +260,7 @@ class _NfcOrderSheetState extends State<NfcOrderSheet> {
                       ),
                       child: const Text(
                         'Besoin de plusieurs cartes ? Contactez-nous',
-                        style: TextStyle(fontSize: 13),
+                        style: TextStyle(fontSize: KartType.secondary),
                       ),
                     ),
                   ),

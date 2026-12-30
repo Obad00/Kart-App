@@ -101,7 +101,7 @@ class KartCardSurface extends StatelessWidget {
               bottom: -width * 0.04,
               child: Text(
                 'K',
-                style: TextStyle(
+                style: TextStyle(fontFamily: 'Syne', 
                   color: t.onCard.withValues(alpha: 0.045),
                   fontSize: width * 0.55,
                   fontWeight: FontWeight.w800,
@@ -215,7 +215,7 @@ class KartCardQrFace extends StatelessWidget {
                               'Scannez pour me contacter',
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
-                              style: TextStyle(
+                              style: TextStyle(fontFamily: 'Syne', 
                                 color: t.onCard,
                                 fontSize: 12.5 * s,
                                 fontWeight: FontWeight.w500,
@@ -383,7 +383,7 @@ class _CustomizeButton extends StatelessWidget {
                         'Personnaliser ma carte',
                         maxLines: 1,
                         minFontSize: _minTextSize,
-                        style: TextStyle(
+                        style: TextStyle(fontFamily: 'Syne', 
                           color: t.onCard,
                           fontSize: 13,
                           fontWeight: FontWeight.w600,
@@ -444,7 +444,7 @@ class _CardTopRowState extends State<_CardTopRow> {
     }
   }
 
-  TextStyle _nameStyle(KartTokens t, double fontSize) => TextStyle(
+  TextStyle _nameStyle(KartTokens t, double fontSize) => TextStyle(fontFamily: 'Syne', 
         color: t.onCard,
         fontSize: fontSize,
         fontWeight: FontWeight.w600,
@@ -471,7 +471,7 @@ class _CardTopRowState extends State<_CardTopRow> {
             ),
             child: Text(
               data.badgeLabel!,
-              style: TextStyle(
+              style: TextStyle(fontFamily: 'Syne', 
                 color: t.onCard,
                 fontSize: 12 * s,
                 fontWeight: FontWeight.w700,
@@ -481,7 +481,7 @@ class _CardTopRowState extends State<_CardTopRow> {
           )
         : Text(
             'KART',
-            style: TextStyle(
+            style: TextStyle(fontFamily: 'Syne', 
               color: t.onCard,
               fontSize: 17 * s,
               fontWeight: FontWeight.w700,
@@ -574,7 +574,7 @@ class _LogoTile extends StatelessWidget {
       alignment: Alignment.center,
       child: Text(
         initialSource.isNotEmpty ? initialSource[0].toUpperCase() : 'K',
-        style: TextStyle(
+        style: TextStyle(fontFamily: 'Syne', 
           color: t.onCard,
           fontSize: size * 0.45,
           fontWeight: FontWeight.w700,
@@ -690,7 +690,7 @@ class _NameBlock extends StatelessWidget {
           data.fullName,
           maxLines: 2,
           overflow: TextOverflow.ellipsis,
-          style: TextStyle(
+          style: TextStyle(fontFamily: 'Syne', 
             color: t.onCard,
             fontSize: (data.fullName.length > 16 ? 20 : 24) * s,
             fontWeight: FontWeight.w700,
@@ -703,7 +703,7 @@ class _NameBlock extends StatelessWidget {
             data.jobTitle!.toUpperCase(),
             maxLines: 2,
             overflow: TextOverflow.ellipsis,
-            style: TextStyle(
+            style: TextStyle(fontFamily: 'Syne', 
               color: t.onCardMuted,
               fontSize: 10.5 * s,
               fontWeight: FontWeight.w500,
@@ -742,7 +742,7 @@ class _ContactLine extends StatelessWidget {
             text,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: TextStyle(
+            style: TextStyle(fontFamily: 'Syne', 
               color: t.onCard,
               // Jamais sous 11 px, même sur un petit écran.
               fontSize: math.max(_minTextSize, 13.5 * s),

@@ -8,6 +8,7 @@ import '../../../shared/widgets/skill_chip.dart';
 import '../model/skill_model.dart';
 import '../providers/candidate_skills_provider.dart';
 import '../../../shared/widgets/glass_sheet.dart';
+import '../../../core/theme/kart_type.dart';
 
 const _levels = [
   {'value': 'debutant', 'label': 'Débutant'},
@@ -169,8 +170,9 @@ class _SkillEditorSheetState extends State<SkillEditorSheet> {
                     child: Text(
                       'Compétences',
                       style: TextStyle(
-                        fontSize: 17,
-                        fontWeight: FontWeight.w700,
+                        fontFamily: KartType.titles,
+                        fontSize: KartType.sectionTitle,
+                        fontWeight: FontWeight.w600,
                         color: colors.onSurface,
                       ),
                     ),
@@ -190,10 +192,12 @@ class _SkillEditorSheetState extends State<SkillEditorSheet> {
                 controller: _searchCtrl,
                 prefixIcon: Icons.search,
                 onChanged: _onSearchChanged,
+                clearable: true,
               ),
             ),
             Expanded(
               child: SingleChildScrollView(
+                keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
                 padding: const EdgeInsets.fromLTRB(20, 12, 20, 20),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -230,7 +234,7 @@ class _SkillEditorSheetState extends State<SkillEditorSheet> {
                                   child: Text(
                                     'Ajouter "${_searchCtrl.text.trim()}"',
                                     style: const TextStyle(
-                                      fontSize: 14,
+                                      fontSize: KartType.body,
                                       fontWeight: FontWeight.w600,
                                       color: blueColor,
                                     ),
@@ -244,7 +248,7 @@ class _SkillEditorSheetState extends State<SkillEditorSheet> {
                     Text(
                       'Sélectionnées (${_selected.length})',
                       style: TextStyle(
-                        fontSize: 12,
+                        fontSize: KartType.label,
                         fontWeight: FontWeight.w600,
                         color: colors.onSurface.withValues(alpha: 0.5),
                       ),
@@ -254,7 +258,7 @@ class _SkillEditorSheetState extends State<SkillEditorSheet> {
                       Text(
                         'Aucune compétence sélectionnée pour le moment',
                         style: TextStyle(
-                          fontSize: 13,
+                          fontSize: KartType.secondary,
                           color: colors.onSurface.withValues(alpha: 0.4),
                         ),
                       )
@@ -275,7 +279,7 @@ class _SkillEditorSheetState extends State<SkillEditorSheet> {
                       Text(
                         'Ajoutez au moins 5 compétences pour un meilleur matching.',
                         style: TextStyle(
-                          fontSize: 12,
+                          fontSize: KartType.label,
                           color: Colors.orange[400],
                           fontWeight: FontWeight.w500,
                         ),
@@ -317,7 +321,7 @@ class _SkillEditorSheetState extends State<SkillEditorSheet> {
               Text(
                 entry.key,
                 style: TextStyle(
-                  fontSize: 12,
+                  fontSize: KartType.label,
                   fontWeight: FontWeight.w600,
                   color: colors.onSurface.withValues(alpha: 0.5),
                 ),
@@ -385,8 +389,9 @@ Future<String?> _pickLevel(BuildContext context) {
               Text(
                 'Quel est votre niveau ?',
                 style: TextStyle(
-                  fontSize: 17,
-                  fontWeight: FontWeight.w700,
+                  fontFamily: KartType.titles,
+                  fontSize: KartType.sectionTitle,
+                  fontWeight: FontWeight.w600,
                   color: colors.onSurface,
                 ),
               ),
@@ -437,7 +442,8 @@ Future<String?> _pickLevel(BuildContext context) {
                                 Text(
                                   label,
                                   style: TextStyle(
-                                    fontSize: 15,
+                                    fontFamily: KartType.titles,
+                                    fontSize: KartType.cardTitle,
                                     fontWeight: FontWeight.w600,
                                     color: colors.onSurface,
                                   ),
@@ -446,7 +452,7 @@ Future<String?> _pickLevel(BuildContext context) {
                                 Text(
                                   _levelDescriptions[value] ?? '',
                                   style: TextStyle(
-                                    fontSize: 12,
+                                    fontSize: KartType.label,
                                     color:
                                         colors.onSurface.withValues(alpha: 0.5),
                                   ),

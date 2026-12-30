@@ -136,7 +136,7 @@ class _BasicQrCardState extends State<BasicQrCard>
                         const SizedBox(width: 8),
                         const Text(
                           'KART',
-                          style: TextStyle(
+                          style: TextStyle(fontFamily: 'Syne', 
                             color: Colors.white70,
                             fontSize: 11,
                             fontWeight: FontWeight.w600,
@@ -178,7 +178,7 @@ class _BasicQrCardState extends State<BasicQrCard>
                   // Nom utilisateur
                   Text(
                     widget.userName,
-                    style: const TextStyle(
+                    style: const TextStyle(fontFamily: 'Syne', 
                       color: Colors.white,
                       fontSize: 18,
                       fontWeight: FontWeight.w600,
@@ -194,7 +194,7 @@ class _BasicQrCardState extends State<BasicQrCard>
                     const SizedBox(height: 4),
                     Text(
                       widget.jobTitle!,
-                      style: TextStyle(
+                      style: TextStyle(fontFamily: 'Syne', 
                         color: Colors.grey[500],
                         fontSize: 13,
                         fontWeight: FontWeight.w400,
@@ -228,7 +228,7 @@ class _BasicQrCardState extends State<BasicQrCard>
                   // Footer
                   Text(
                     'Scannez pour me contacter',
-                    style: TextStyle(
+                    style: TextStyle(fontFamily: 'Syne', 
                       color: Colors.grey[600],
                       fontSize: 11,
                       fontWeight: FontWeight.w400,

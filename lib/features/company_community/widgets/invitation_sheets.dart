@@ -9,6 +9,7 @@ import '../models/event_invitation.dart';
 import '../services/event_invitations_service.dart';
 import '../utils/phone_display.dart';
 import 'invitation_category_field.dart';
+import '../../../core/theme/kart_type.dart';
 
 const _themeBlue = Color(0xFF3B82F6);
 
@@ -309,8 +310,9 @@ class _InvitationFormSheetState extends State<_InvitationFormSheet> {
               Text(
                 _editing ? "Modifier l'invité" : 'Ajouter un invité',
                 style: TextStyle(
-                    fontSize: 18,
-                    fontWeight: FontWeight.w700,
+                    fontFamily: KartType.titles,
+                    fontSize: KartType.sectionTitle,
+                    fontWeight: FontWeight.w600,
                     color: colors.onSurface),
               ),
               const SizedBox(height: 4),
@@ -319,7 +321,7 @@ class _InvitationFormSheetState extends State<_InvitationFormSheet> {
                     ? 'Le téléphone est facultatif. Sans numéro, le lien pourra être copié.'
                     : 'Sans indicatif, le numéro est considéré comme sénégalais (+221).',
                 style: TextStyle(
-                    fontSize: 13,
+                    fontSize: KartType.secondary,
                     color: colors.onSurface.withValues(alpha: 0.55)),
               ),
               const SizedBox(height: 20),
@@ -343,7 +345,7 @@ class _InvitationFormSheetState extends State<_InvitationFormSheet> {
                 Text('Invitation d’honneur',
                     style: TextStyle(
                         color: Colors.amber.shade700,
-                        fontWeight: FontWeight.w700)),
+                        fontWeight: FontWeight.w600)),
                 const SizedBox(height: 12),
               ],
               _field(_name, 'Nom complet', colors),
@@ -376,7 +378,7 @@ class _InvitationFormSheetState extends State<_InvitationFormSheet> {
                   maxLines: 7,
                   maxLength: 2000,
                   onChanged: (_) => setState(() {}),
-                  style: TextStyle(color: colors.onSurface, fontSize: 14),
+                  style: TextStyle(color: colors.onSurface, fontSize: KartType.body),
                   decoration:
                       _decoration('Message protocolaire', colors).copyWith(
                     helperText:
@@ -429,7 +431,7 @@ class _InvitationFormSheetState extends State<_InvitationFormSheet> {
                 const SizedBox(height: 4),
                 Text('JPG, PNG ou WebP · 5 Mo maximum',
                     style: TextStyle(
-                        fontSize: 12,
+                        fontSize: KartType.label,
                         color: colors.onSurface.withValues(alpha: 0.6))),
               ],
               const SizedBox(height: 12),
@@ -456,7 +458,7 @@ class _InvitationFormSheetState extends State<_InvitationFormSheet> {
                   'Un numéro de stand place l’invité dans votre catégorie d’exposants (à créer dans les catégories si besoin).',
                   style: TextStyle(
                     color: colors.onSurface.withValues(alpha: 0.6),
-                    fontSize: 12,
+                    fontSize: KartType.label,
                   ),
                 ),
                 ],
@@ -485,7 +487,7 @@ class _InvitationFormSheetState extends State<_InvitationFormSheet> {
                               : (_phone.text.trim().isEmpty
                                   ? 'Ajouter'
                                   : 'Ajouter et ouvrir WhatsApp'),
-                          style: const TextStyle(fontWeight: FontWeight.w700)),
+                          style: const TextStyle(fontWeight: FontWeight.w600)),
                 ),
               ),
               if (_editing) ...[
@@ -517,7 +519,7 @@ class _InvitationFormSheetState extends State<_InvitationFormSheet> {
       keyboardType: keyboardType,
       inputFormatters: inputFormatters,
       onChanged: (_) => setState(() {}),
-      style: TextStyle(color: colors.onSurface, fontSize: 15),
+      style: TextStyle(color: colors.onSurface, fontSize: KartType.body),
       decoration: InputDecoration(
         labelText: label,
         labelStyle: TextStyle(color: colors.onSurface.withValues(alpha: 0.5)),
@@ -590,8 +592,9 @@ class _InvitationReportSheet extends StatelessWidget {
             Text(
               report.created > 0 ? 'Invités ajoutés' : 'Aucun invité ajouté',
               style: TextStyle(
-                  fontSize: 18,
-                  fontWeight: FontWeight.w700,
+                  fontFamily: KartType.titles,
+                  fontSize: KartType.sectionTitle,
+                  fontWeight: FontWeight.w600,
                   color: colors.onSurface),
             ),
             const SizedBox(height: 16),
@@ -621,8 +624,8 @@ class _InvitationReportSheet extends StatelessWidget {
               const SizedBox(height: 18),
               Text('Non ajoutés',
                   style: TextStyle(
-                      fontSize: 12,
-                      fontWeight: FontWeight.w700,
+                      fontSize: KartType.label,
+                      fontWeight: FontWeight.w600,
                       color: colors.onSurface.withValues(alpha: 0.6))),
               const SizedBox(height: 6),
               ConstrainedBox(
@@ -643,7 +646,8 @@ class _InvitationReportSheet extends StatelessWidget {
                                       maxLines: 1,
                                       overflow: TextOverflow.ellipsis,
                                       style: TextStyle(
-                                          fontSize: 14,
+                                          fontFamily: KartType.titles,
+                                          fontSize: KartType.cardTitle,
                                           fontWeight: FontWeight.w600,
                                           color: colors.onSurface)),
                                   if (report
@@ -655,7 +659,7 @@ class _InvitationReportSheet extends StatelessWidget {
                                         maxLines: 1,
                                         overflow: TextOverflow.ellipsis,
                                         style: TextStyle(
-                                            fontSize: 12,
+                                            fontSize: KartType.label,
                                             color: colors.onSurface
                                                 .withValues(alpha: 0.5))),
                                 ],
@@ -664,7 +668,7 @@ class _InvitationReportSheet extends StatelessWidget {
                             const SizedBox(width: 12),
                             Text(row.reason,
                                 style: TextStyle(
-                                    fontSize: 13,
+                                    fontSize: KartType.secondary,
                                     color: colors.onSurface
                                         .withValues(alpha: 0.55))),
                           ],
@@ -687,7 +691,7 @@ class _InvitationReportSheet extends StatelessWidget {
                 ),
                 onPressed: () => Navigator.pop(context),
                 child: const Text('Terminé',
-                    style: TextStyle(fontWeight: FontWeight.w700)),
+                    style: TextStyle(fontWeight: FontWeight.w600)),
               ),
             ),
           ],
@@ -719,15 +723,14 @@ class _ReportCount extends StatelessWidget {
         children: [
           Text('$value',
               style: TextStyle(
-                  fontFamily: 'Syne',
-                  fontSize: 22,
-                  fontWeight: FontWeight.w800,
+                  fontSize: KartType.tabTitle,
+                  fontWeight: FontWeight.w600,
                   color: color)),
           const SizedBox(height: 2),
           Text(label,
               textAlign: TextAlign.center,
               style: TextStyle(
-                  fontSize: 11,
+                  fontSize: KartType.label,
                   color: colors.onSurface.withValues(alpha: 0.55))),
         ],
       ),

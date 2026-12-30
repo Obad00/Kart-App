@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 
 import '../providers/auth_provider.dart';
+import '../../../core/theme/kart_type.dart';
 
 /// Nudge non bloquant affiché tant que le compte utilise encore le code
 /// PIN à 4 chiffres généré à l'inscription événement (has_temporary_pin,
@@ -63,8 +64,8 @@ class SecurePinBanner extends StatelessWidget {
                   Text(
                     'Sécurisez votre compte',
                     style: TextStyle(
-                      fontSize: 14,
-                      fontWeight: FontWeight.w700,
+                      fontSize: KartType.body,
+                      fontWeight: FontWeight.w600,
                       color: colors.onSurface,
                     ),
                   ),
@@ -72,7 +73,7 @@ class SecurePinBanner extends StatelessWidget {
                   Text(
                     'Vous utilisez encore le code reçu à l\'inscription — définissez un vrai mot de passe.',
                     style: TextStyle(
-                      fontSize: 12,
+                      fontSize: KartType.label,
                       color: colors.onSurface.withValues(alpha: 0.55),
                       fontWeight: FontWeight.w500,
                     ),

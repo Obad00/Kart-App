@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import 'glass_sheet.dart';
+import '../../core/theme/kart_type.dart';
 
 const _themeBlue = Color(0xFF3B82F6);
 
@@ -178,7 +179,8 @@ class _GlassMenu<T> extends StatelessWidget {
                                     Text(
                                       item.title,
                                       style: TextStyle(
-                                        fontSize: 14.5,
+                                        fontFamily: KartType.titles,
+                                        fontSize: KartType.cardTitle,
                                         fontWeight: FontWeight.w600,
                                         color: item.destructive ? Colors.redAccent : colors.onSurface,
                                       ),
@@ -188,7 +190,7 @@ class _GlassMenu<T> extends StatelessWidget {
                                         item.subtitle!,
                                         maxLines: 1,
                                         overflow: TextOverflow.ellipsis,
-                                        style: TextStyle(fontSize: 12, color: colors.onSurface.withValues(alpha: 0.55)),
+                                        style: TextStyle(fontSize: KartType.label, color: colors.onSurface.withValues(alpha: 0.55)),
                                       ),
                                   ],
                                 ),

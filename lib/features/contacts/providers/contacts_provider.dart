@@ -2,6 +2,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:dio/dio.dart';
 import '../../../core/network/api_client.dart';
+import '../../explore/providers/connection_store.dart';
 import '../models/highlight_group.dart';
 import '../models/contact_model.dart';
 
@@ -89,12 +90,18 @@ class ContactsProvider extends ChangeNotifier {
     notifyListeners();
 
     try {
+      final stamp = ConnectionStore.instance.stamp();
       final res = await ApiClient.dio.get('/contacts/grouped-by-highlight');
       final data = res.data;
       if (data is List) {
         groups = data
             .map((e) => HighlightGroup.fromJson(e as Map<String, dynamic>))
             .toList();
+        ConnectionStore.instance.absorbContacts(
+          stamp,
+          groups.expand((g) => g.contacts).map((c) => c.linkedUserId).whereType<int>(),
+          fromNetwork: ConnectionStore.isFromNetwork(res),
+        );
       } else {
         groups = [];
         debugPrint(
@@ -175,7 +182,13 @@ class ContactsProvider extends ChangeNotifier {
 
   /// Supprime un contact via l'API et le retire localement des groupes.
   Future<void> deleteContact(int contactId) async {
+    final linkedUserId = groups
+        .expand((g) => g.contacts)
+        .where((c) => c.id == contactId)
+        .firstOrNull
+        ?.linkedUserId;
     await ApiClient.dio.delete('/contacts/$contactId');
+    if (linkedUserId != null) ConnectionStore.instance.contactRemoved(linkedUserId);
 
     groups = groups
         .map((group) => HighlightGroup(

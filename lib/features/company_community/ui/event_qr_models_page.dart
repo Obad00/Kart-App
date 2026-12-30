@@ -6,6 +6,7 @@ import '../../../core/ui/feedback/feedback_overlay.dart';
 import '../../../shared/utils/file_share.dart';
 import '../../../shared/widgets/glass_app_bar.dart';
 import '../services/event_qr_cards_service.dart';
+import '../../../core/theme/kart_type.dart';
 
 /// QR de l'événement en 5 modèles : aperçu, puis partage (enregistrer,
 /// imprimer, envoyer) en PNG ou en PDF.
@@ -84,7 +85,7 @@ class _EventQrModelsPageState extends State<EventQrModelsPage> {
             children: [
               Text(
                 "À imprimer ou afficher à l'accueil : scanné avec l'appareil photo, il enregistre la présence.",
-                style: TextStyle(fontSize: 13, color: colors.onSurface.withValues(alpha: 0.6)),
+                style: TextStyle(fontSize: KartType.secondary, color: colors.onSurface.withValues(alpha: 0.6)),
               ),
               const SizedBox(height: 16),
               for (final model in EventQrCardsService.models) _modelCard(model, colors),
@@ -128,9 +129,9 @@ class _EventQrModelsPageState extends State<EventQrModelsPage> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(model.label,
-                    style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: colors.onSurface)),
+                    style: TextStyle(fontFamily: KartType.titles, fontSize: KartType.cardTitle, fontWeight: FontWeight.w600, color: colors.onSurface)),
                 const SizedBox(height: 2),
-                Text(model.hint, style: TextStyle(fontSize: 13, color: colors.onSurface.withValues(alpha: 0.55))),
+                Text(model.hint, style: TextStyle(fontSize: KartType.secondary, color: colors.onSurface.withValues(alpha: 0.55))),
                 const SizedBox(height: 12),
                 Wrap(
                   spacing: 8,
