@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:image_picker/image_picker.dart';
 
+import '../../../shared/widgets/product_photo.dart';
 import '../../../core/network/api_error.dart';
 import '../../../core/ui/feedback/feedback_overlay.dart';
 import '../../../shared/widgets/auth_text_field.dart';
@@ -725,26 +726,12 @@ class _ProductImage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final color = Theme.of(context).colorScheme;
-
     return ClipRRect(
       borderRadius: BorderRadius.circular(10),
       child: SizedBox(
         width: size,
         height: size,
-        child: url == null
-            ? ColoredBox(
-                color: color.primaryContainer,
-                child: Icon(Icons.inventory_2_outlined, color: color.primary),
-              )
-            : Image.network(
-                url!,
-                fit: BoxFit.cover,
-                errorBuilder: (_, __, ___) => ColoredBox(
-                  color: color.primaryContainer,
-                  child: Icon(Icons.inventory_2_outlined, color: color.primary),
-                ),
-              ),
+        child: ProductPhoto(url: url, iconSize: 26),
       ),
     );
   }

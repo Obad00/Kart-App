@@ -10,6 +10,7 @@ import 'package:flutter/services.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:url_launcher/url_launcher.dart';
+import '../../../shared/widgets/product_photo.dart';
 import '../../../shared/widgets/avatar_initials.dart';
 import '../../../shared/widgets/card_header_image.dart';
 import '../../../shared/utils/company_color_helper.dart'
@@ -1422,31 +1423,7 @@ class _PublicCardPageState extends State<PublicCardPage>
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Expanded(
-                          child: photoUrl == null || photoUrl.isEmpty
-                              ? ColoredBox(
-                                  color: colors.primaryContainer,
-                                  child: Center(
-                                    child: Icon(
-                                      Icons.inventory_2_outlined,
-                                      color: colors.primary,
-                                      size: 28,
-                                    ),
-                                  ),
-                                )
-                              : Image.network(
-                                  photoUrl,
-                                  width: double.infinity,
-                                  fit: BoxFit.cover,
-                                  errorBuilder: (_, __, ___) => ColoredBox(
-                                    color: colors.primaryContainer,
-                                    child: Center(
-                                      child: Icon(
-                                        Icons.inventory_2_outlined,
-                                        color: colors.primary,
-                                      ),
-                                    ),
-                                  ),
-                                ),
+                          child: ProductPhoto(url: photoUrl),
                         ),
                         Padding(
                           padding: const EdgeInsets.fromLTRB(10, 8, 10, 9),
