@@ -26,7 +26,25 @@ class EmailVerificationPage extends StatefulWidget {
   final bool blocking;
   final EmailVerificationService? service;
 
-  const EmailVerificationPage({super.key, this.blocking = true, this.service});
+  /// Délai avant un nouvel envoi, si l'écran précédent vient d'en faire un.
+  final int? cooldown;
+
+  const EmailVerificationPage({super.key, this.blocking = true, this.service, this.cooldown});
+
+  /// Demande une autre adresse. Null si la personne renonce ou ne change rien.
+  static Future<String?> askEmail(BuildContext context, String current) async {
+    final email = await GlassDialog.input(
+      context,
+      title: 'Corriger mon adresse',
+      message: 'Un nouveau code partira à cette adresse.',
+      label: 'Adresse email',
+      initialValue: current,
+      icon: Icons.alternate_email_rounded,
+      keyboardType: TextInputType.emailAddress,
+      confirmLabel: 'Envoyer le code',
+    );
+    return email == null || email.isEmpty || email == current ? null : email;
+  }
 
   @override
   State<EmailVerificationPage> createState() => _EmailVerificationPageState();
@@ -56,7 +74,7 @@ class _EmailVerificationPageState extends State<EmailVerificationPage> {
       // Serveur d'avant le code : il n'envoie rien à l'inscription.
       unawaited(_service.resend());
     } else {
-      _startCooldown(user?.emailVerificationRetryAfter ?? 0);
+      _startCooldown(widget.cooldown ?? user?.emailVerificationRetryAfter ?? 0);
     }
     // Le lien de l'email ouvre le navigateur, pas l'app : on regarde
     // régulièrement si l'adresse a été confirmée par ce biais.
@@ -166,17 +184,8 @@ class _EmailVerificationPageState extends State<EmailVerificationPage> {
   Future<void> _changeEmail(AuthProvider auth) async {
     final user = auth.user;
     if (user == null) return;
-    final email = await GlassDialog.input(
-      context,
-      title: 'Corriger mon adresse',
-      message: 'Un nouveau code partira à cette adresse.',
-      label: 'Adresse email',
-      initialValue: user.email,
-      icon: Icons.alternate_email_rounded,
-      keyboardType: TextInputType.emailAddress,
-      confirmLabel: 'Envoyer le code',
-    );
-    if (email == null || email.isEmpty || email == user.email || !mounted) return;
+    final email = await EmailVerificationPage.askEmail(context, user.email);
+    if (email == null || !mounted) return;
 
     // Un nouveau code part à la nouvelle adresse (PUT /me, autorisé avant
     // la vérification).

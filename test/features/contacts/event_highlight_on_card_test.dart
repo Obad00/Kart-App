@@ -14,6 +14,7 @@ import 'package:kart_app/features/contacts/models/highlight_model.dart';
 import 'package:kart_app/features/contacts/providers/highlight_provider.dart';
 import 'package:kart_app/features/contacts/ui/event_highlight_detail_page.dart';
 import 'package:kart_app/features/digital_card/providers/card_provider.dart';
+import 'package:kart_app/features/event_space/widgets/event_page_frame.dart';
 import 'package:provider/provider.dart';
 
 class _FakeApi implements HttpClientAdapter {
@@ -25,7 +26,7 @@ class _FakeApi implements HttpClientAdapter {
     calls.add(key);
     final Object body = switch (key) {
       'GET /events/7/attendees' => {
-          'event': {'id': 7, 'name': 'Salon Exemple', 'starts_at': '2026-12-11T09:00:00Z', 'ends_at': '2026-12-13T18:00:00Z'},
+          'event': {'id': 7, 'name': 'Salon Exemple', 'starts_at': '2026-12-11T09:00:00Z', 'ends_at': '2026-12-13T18:00:00Z', 'location': 'Centre Exemple', 'theme': 'Thème fictif', 'description': 'Trois jours de rencontres.', 'brand_color': '#B91C1C'},
           'attendees': [],
         },
       'GET /highlights' => [],
@@ -72,6 +73,16 @@ void main() {
 
     final toggle = find.byKey(const Key('event-highlight-on-card'));
     expect(toggle, findsOneWidget);
+    // Même page que l'espace événement, sans dégradé.
+    expect(find.byType(EventPageFrame), findsOneWidget);
+    for (final text in ['Thème fictif', 'Trois jours de rencontres.', 'Centre Exemple', 'Aucun autre participant pour le moment']) {
+      expect(find.text(text), findsOneWidget, reason: text);
+    }
+    expect(
+        find.descendant(
+            of: find.byType(EventPageFrame),
+            matching: find.byWidgetPredicate((w) => w is Container && w.decoration is BoxDecoration && (w.decoration! as BoxDecoration).gradient != null)),
+        findsNothing);
     expect(find.text('Retiré de votre carte. Vous pouvez le remettre à tout moment.'), findsOneWidget);
 
     await tester.tap(toggle);

@@ -17,7 +17,10 @@ class EventHeader extends StatelessWidget {
   final VoidCallback? onPlace;
   final VoidCallback? onWebsite;
 
-  const EventHeader({super.key, required this.detail, this.nameKey, this.onPlace, this.onWebsite});
+  /// Thème de l'événement, sous son nom.
+  final String? theme;
+
+  const EventHeader({super.key, required this.detail, this.nameKey, this.onPlace, this.onWebsite, this.theme});
 
   @override
   Widget build(BuildContext context) {
@@ -50,6 +53,10 @@ class EventHeader extends StatelessWidget {
         Text(event.name,
             key: nameKey,
             style: TextStyle(fontFamily: KartType.titles, fontSize: KartType.tabTitle, height: 1.2, fontWeight: KartType.bold, color: tokens.textPrimary)),
+        if (theme != null) ...[
+          const SizedBox(height: 6),
+          Text(theme!, style: TextStyle(fontSize: KartType.body, height: 1.4, color: tokens.textSecondary)),
+        ],
         if (event.editionLabel != null || (event.registrationFull && !detail.ended)) ...[
           const SizedBox(height: 6),
           Wrap(

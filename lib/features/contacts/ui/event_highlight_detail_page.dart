@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart' show defaultTargetPlatform;
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:dio/dio.dart';
@@ -12,13 +13,15 @@ import '../../../shared/utils/file_share.dart';
 import '../../explore/models/explore_user.dart';
 import '../../../shared/services/card_service.dart';
 import '../../../shared/widgets/app_loader.dart';
-import '../../../shared/widgets/glass_app_bar.dart';
 import '../../../shared/widgets/expandable_text.dart';
-import '../../../shared/widgets/photo_viewer.dart';
-import '../../../shared/widgets/poster_image.dart';
 import '../models/highlight_model.dart';
 import '../providers/highlight_provider.dart';
+import '../../../core/theme/kart_tokens.dart';
 import '../../../core/theme/kart_type.dart';
+import '../../event_space/models/event_space_models.dart';
+import '../../event_space/utils/event_space_logic.dart';
+import '../../event_space/widgets/event_header.dart';
+import '../../event_space/widgets/event_page_frame.dart';
 
 /// Ouverte en tapant sur un highlight d'événement (voir highlight_bar.dart) :
 /// affiche les infos de l'événement (thème, lieu, date, description) ainsi
@@ -53,11 +56,19 @@ class _EventHighlightDetailPageState extends State<EventHighlightDetailPage> {
   late bool _onCard = widget.highlight?.isActive ?? false;
   bool _togglingCard = false;
   bool _togglingBroadcast = false;
+  final _scroll = ScrollController();
+  final _nameKey = GlobalKey();
 
   @override
   void initState() {
     super.initState();
     _load();
+  }
+
+  @override
+  void dispose() {
+    _scroll.dispose();
+    super.dispose();
   }
 
   /// Retire le highlight de la carte ou l'y remet (le serveur désactive
@@ -263,34 +274,6 @@ class _EventHighlightDetailPageState extends State<EventHighlightDetailPage> {
     }
   }
 
-  static const _frMonths = [
-    'janvier',
-    'février',
-    'mars',
-    'avril',
-    'mai',
-    'juin',
-    'juillet',
-    'août',
-    'septembre',
-    'octobre',
-    'novembre',
-    'décembre',
-  ];
-
-  // Formatage manuel plutôt que DateFormat(locale: 'fr_FR') : ce dernier
-  // exige initializeDateFormatting(), jamais appelé ailleurs dans l'app, et
-  // lèverait une LocaleDataException à l'exécution.
-  String? _formatDate(String? iso) {
-    if (iso == null || iso.isEmpty) return null;
-    final date = DateTime.tryParse(iso)?.toLocal();
-    if (date == null) return null;
-    final month = _frMonths[date.month - 1];
-    final hour = date.hour.toString().padLeft(2, '0');
-    final minute = date.minute.toString().padLeft(2, '0');
-    return "${date.day} $month ${date.year} à ${hour}h$minute";
-  }
-
   /// Collaborateur/admin de l'entreprise qui a créé CET événement
   /// (event.company_id === son company_id) — même calcul que le backend
   /// (EventController::attendees()), qui conditionne déjà l'envoi de
@@ -346,115 +329,135 @@ class _EventHighlightDetailPageState extends State<EventHighlightDetailPage> {
   @override
   Widget build(BuildContext context) {
     final event = _event;
-    final appBar = GlassAppBar(
-      title: Text(event?['name'] ?? widget.fallbackName),
-      actions: event != null && _canScanParticipants(context)
-          ? [
-              IconButton(
-                icon: const Icon(Icons.qr_code_scanner_rounded),
+    final detail = event == null || _error != null ? null : _detailOf(event);
+    return EventPageFrame(
+      controller: _scroll,
+      title: detail?.event.name ?? widget.fallbackName,
+      event: detail?.event,
+      placeholder: _isLoading ? const AppLoader(label: "Chargement de l'événement...") : _buildError(),
+      nameKey: _nameKey,
+      onRefresh: _load,
+      action: detail != null && _canScanParticipants(context)
+          ? EventBarButton(
+              child: IconButton(
                 tooltip: 'Scanner les participants',
+                padding: EdgeInsets.zero,
+                color: KartTokens.night,
+                icon: const Icon(Icons.qr_code_scanner_rounded, size: 22),
                 onPressed: () => _openParticipantScan(context),
               ),
-            ]
+            )
           : null,
+      header: detail == null ? const SizedBox.shrink() : _buildHeader(event!, detail),
+      slivers: detail == null ? const [] : [_buildAttendees()],
     );
+  }
 
-    return Scaffold(
-      // extendBodyBehindAppBar + le padding top ci-dessous (au lieu d'un
-      // SafeArea classique) : la liste défile réellement sous la barre en
-      // verre dépoli, qui a donc du contenu à flouter au scroll — pas
-      // seulement une bande de couleur unie.
-      extendBodyBehindAppBar: true,
-      appBar: appBar,
-      body: _isLoading
-          ? const AppLoader(label: "Chargement de l'événement...")
-          : _error != null
-              ? _buildError()
-              : RefreshIndicator(
-                  onRefresh: _load,
-                  child: ListView(
-                    padding: EdgeInsets.fromLTRB(
-                      16,
-                      appBar.preferredSize.height +
-                          MediaQuery.of(context).padding.top +
-                          16,
-                      16,
-                      32,
-                    ),
-                    children: [
-                      if (event != null)
-                        _EventInfoCard(event: event, formatDate: _formatDate),
-                      if (event != null && _isCompanyStaff(context)) ...[
-                        const SizedBox(height: 12),
-                        _buildBroadcastSwitch(event),
-                      ],
-                      if (widget.highlight != null) ...[
-                        const SizedBox(height: 12),
-                        Container(
-                          decoration: BoxDecoration(
-                            borderRadius: BorderRadius.circular(12),
-                            border: Border.all(color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.1)),
-                          ),
-                          child: SwitchListTile(
-                            key: const Key('event-highlight-on-card'),
-                            title: const Text('Afficher cet événement sur ma carte', style: TextStyle(fontWeight: FontWeight.w600)),
-                            subtitle: Text(_onCard
-                                ? 'Votre carte montre cet événement. Vous pouvez le retirer à tout moment.'
-                                : 'Retiré de votre carte. Vous pouvez le remettre à tout moment.'),
-                            value: _onCard,
-                            onChanged: _togglingCard ? null : _setOnCard,
-                          ),
-                        ),
-                      ],
-                      const SizedBox(height: 24),
-                      Text(
-                        _attendees.isEmpty
-                            ? 'Aucun autre participant pour le moment'
-                            : 'Participants (${_attendees.length})',
-                        style: TextStyle(
-                          fontFamily: KartType.titles,
-                          fontSize: KartType.cardTitle,
-                          fontWeight: FontWeight.w600,
-                          color: Theme.of(context)
-                              .colorScheme
-                              .onSurface
-                              .withValues(alpha: 0.8),
-                        ),
-                      ),
-                      const SizedBox(height: 12),
-                      // Même ParticipantListTile/ParticipantDetailSheet que
-                      // "Ma communauté" (remonté côté produit : les deux
-                      // listes de participants avaient chacune leur propre
-                      // design). Présence + mail/téléphone restent absents
-                      // (isPresent/email/phone valent alors null) pour qui
-                      // n'est pas collaborateur/admin de l'entreprise
-                      // organisatrice — le backend ne les envoie tout
-                      // simplement pas dans ce cas (cf.
-                      // EventController::attendees()), donc rien à changer
-                      // pour un participant lambda ici.
-                      ..._attendees.map(
-                        (user) => ParticipantListTile(
-                          displayName: user.name,
-                          subtitle: [user.jobTitle, user.company]
-                              .where((s) => (s ?? '').isNotEmpty)
-                              .join(' · '),
-                          isPresent: user.isPresent,
-                          eventHasEnded: _eventHasEnded(),
-                          onTap: () => _openAttendeeCard(user),
-                          // Correction manuelle seulement une fois
-                          // l'événement terminé — avant, le backend la
-                          // refuse (422) et le scan reste la seule source
-                          // de vérité pendant l'événement.
-                          onTogglePresence: user.isPresent != null &&
-                                  user.eventParticipantId != null &&
-                                  _eventHasEnded()
-                              ? () => _toggleAttendeePresence(user)
-                              : null,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
+  /// Même en-tête que l'espace événement. Le serveur ne donne ici ni
+  /// l'organisateur ni l'édition.
+  EventSpaceDetail _detailOf(Map<String, dynamic> event) => EventSpaceDetail(
+        locked: false,
+        event: SpaceEvent.fromJson({'id': widget.eventId, 'name': widget.fallbackName, ...event}),
+        ended: _eventHasEnded(),
+      );
+
+  Widget _buildHeader(Map<String, dynamic> event, EventSpaceDetail detail) {
+    final tokens = KartTokens.of(context);
+    final theme = (event['theme'] as String?)?.trim() ?? '';
+    final description = detail.event.description;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        EventHeader(
+          detail: detail,
+          nameKey: _nameKey,
+          theme: theme.isEmpty ? null : theme,
+          onPlace: detail.place.isEmpty
+              ? null
+              : () => EventPageFrame.launch(context, itineraryUri(detail.place, apple: defaultTargetPlatform == TargetPlatform.iOS)),
+        ),
+        if (description != null) ...[
+          const SizedBox(height: 16),
+          ExpandableText(
+            description,
+            style: TextStyle(fontSize: KartType.body, height: 1.4, color: tokens.textSecondary),
+            accentColor: KartTokens.readableBlue(context),
+          ),
+        ],
+        if (_isCompanyStaff(context)) ...[const SizedBox(height: 16), _buildBroadcastSwitch(event)],
+        if (widget.highlight != null) ...[
+          const SizedBox(height: 12),
+          _switchBlock(
+            key: const Key('event-highlight-on-card'),
+            title: 'Afficher cet événement sur ma carte',
+            subtitle: _onCard
+                ? 'Votre carte montre cet événement. Vous pouvez le retirer à tout moment.'
+                : 'Retiré de votre carte. Vous pouvez le remettre à tout moment.',
+            value: _onCard,
+            onChanged: _togglingCard ? null : _setOnCard,
+          ),
+        ],
+      ],
+    );
+  }
+
+  Widget _switchBlock({
+    required Key key,
+    required String title,
+    required String subtitle,
+    required bool value,
+    required ValueChanged<bool>? onChanged,
+  }) {
+    final tokens = KartTokens.of(context);
+    return Material(
+      color: KartTokens.sheetBlock(context),
+      borderRadius: BorderRadius.circular(16),
+      clipBehavior: Clip.antiAlias,
+      child: SwitchListTile(
+        key: key,
+        contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+        title: Text(title, style: TextStyle(fontSize: KartType.body, fontWeight: KartType.bold, color: tokens.textPrimary)),
+        subtitle: Text(subtitle, style: TextStyle(fontSize: KartType.secondary, height: 1.35, color: tokens.textSecondary)),
+        value: value,
+        onChanged: onChanged,
+      ),
+    );
+  }
+
+  /// Mêmes ParticipantListTile et ParticipantDetailSheet que « Ma communauté ».
+  /// Présence, email et téléphone : le serveur ne les envoie qu'à l'équipe de
+  /// l'entreprise organisatrice (EventController::attendees()).
+  Widget _buildAttendees() {
+    final ended = _eventHasEnded();
+    return SliverPadding(
+      padding: EdgeInsets.fromLTRB(20, 8, 20, 32 + MediaQuery.paddingOf(context).bottom),
+      sliver: SliverList.list(
+        children: [
+          Text(
+            _attendees.isEmpty ? 'Aucun autre participant pour le moment' : 'Participants (${_attendees.length})',
+            style: TextStyle(
+              fontFamily: KartType.titles,
+              fontSize: KartType.sectionTitle,
+              fontWeight: FontWeight.w600,
+              color: KartTokens.of(context).textPrimary,
+            ),
+          ),
+          const SizedBox(height: 12),
+          for (final user in _attendees)
+            ParticipantListTile(
+              displayName: user.name,
+              subtitle: [user.jobTitle, user.company].where((s) => (s ?? '').isNotEmpty).join(' · '),
+              isPresent: user.isPresent,
+              eventHasEnded: ended,
+              onTap: () => _openAttendeeCard(user),
+              // Correction manuelle seulement une fois l'événement terminé :
+              // avant, le backend la refuse (422) et le scan fait foi.
+              onTogglePresence: user.isPresent != null && user.eventParticipantId != null && ended
+                  ? () => _toggleAttendeePresence(user)
+                  : null,
+            ),
+        ],
+      ),
     );
   }
 
@@ -464,180 +467,26 @@ class _EventHighlightDetailPageState extends State<EventHighlightDetailPage> {
   Widget _buildBroadcastSwitch(Map<String, dynamic> event) {
     final enabled = event['highlight_broadcast_enabled'] == true;
     final canChange = event['can_feature_highlight'] == true;
-    final onSurface = Theme.of(context).colorScheme.onSurface;
-    return Container(
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: onSurface.withValues(alpha: 0.1)),
-      ),
-      child: SwitchListTile(
-        key: const Key('event-highlight-broadcast'),
-        title: const Text('Afficher pour tous les inscrits', style: TextStyle(fontWeight: FontWeight.w600)),
-        subtitle: Text([
-          enabled
-              ? 'Tous les inscrits voient ce highlight dans l\'app.'
-              : 'Visible par votre équipe uniquement.',
-          'Ne publie pas l\'événement.',
-          if (!canChange) 'Seul un responsable de l\'événement peut changer ce réglage.',
-        ].join(' ')),
-        value: enabled,
-        onChanged: canChange && !_togglingBroadcast ? _setBroadcast : null,
-      ),
+    return _switchBlock(
+      key: const Key('event-highlight-broadcast'),
+      title: 'Afficher pour tous les inscrits',
+      subtitle: [
+        enabled ? 'Tous les inscrits voient ce highlight dans l\'app.' : 'Visible par votre équipe uniquement.',
+        'Ne publie pas l\'événement.',
+        if (!canChange) 'Seul un responsable de l\'événement peut changer ce réglage.',
+      ].join(' '),
+      value: enabled,
+      onChanged: canChange && !_togglingBroadcast ? _setBroadcast : null,
     );
   }
 
-  Widget _buildError() {
-    return Center(
-      child: Padding(
-        padding: const EdgeInsets.all(24),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Text(_error!, textAlign: TextAlign.center),
-            const SizedBox(height: 12),
-            ElevatedButton(onPressed: _load, child: const Text('Réessayer')),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-class _EventInfoCard extends StatelessWidget {
-  final Map<String, dynamic> event;
-  final String? Function(String?) formatDate;
-
-  const _EventInfoCard({required this.event, required this.formatDate});
-
-  /// "#RRGGBB" (ou "RRGGBB") -> Color ; repli sur le bleu KART pour toute
-  /// valeur absente ou mal formée, jamais d'exception ici.
-  static Color _parseBrandColor(String? hex) {
-    const fallback = Color(0xFF1D4ED8);
-    if (hex == null) return fallback;
-    final cleaned = hex.replaceAll('#', '').trim();
-    if (cleaned.length != 6) return fallback;
-    final value = int.tryParse(cleaned, radix: 16);
-    return value == null ? fallback : Color(0xFF000000 | value);
-  }
-
-  static Color _darken(Color color, double amount) {
-    final hsl = HSLColor.fromColor(color);
-    return hsl
-        .withLightness((hsl.lightness - amount).clamp(0.0, 1.0))
-        .toColor();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = event['theme'] as String?;
-    final location = event['location'] as String?;
-    final description = event['description'] as String?;
-    final startsAt = formatDate(event['starts_at'] as String?);
-
-    // Dégradé aux couleurs de l'entreprise organisatrice (brand_color =
-    // couleur de l'événement, sinon celle de l'entreprise, sinon le bleu
-    // KART — cf. Event::qrColor() côté backend) au lieu du bleu→violet
-    // fixe d'avant, sans rapport avec la marque (remonté côté produit).
-    final brand = _parseBrandColor(event['brand_color'] as String?);
-    // Affiche ajoutée à la création de l'événement (cf. EventCreateView.vue
-    // côté CRM) — remonté côté produit : elle n'apparaissait nulle part
-    // dans l'app, seulement sur la page publique d'inscription.
-    final imageUrl = event['image_url'] as String?;
-
-    return ClipRRect(
-      borderRadius: BorderRadius.circular(24),
-      child: Container(
-        decoration: BoxDecoration(
-          gradient: LinearGradient(
-            colors: [brand, _darken(brand, 0.22)],
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-          ),
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            // Image entière (A4, carré, paysage), jamais recadrée.
-            if (imageUrl != null && imageUrl.isNotEmpty)
-              PosterImage(imageUrl: imageUrl, onTap: () => PhotoViewer.show(context, imageUrl)),
-            Padding(
-              padding: const EdgeInsets.all(18),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    event['name'] ?? '',
-                    style: const TextStyle(
-                      fontFamily: KartType.titles,
-                      fontSize: KartType.sectionTitle,
-                      fontWeight: FontWeight.w600,
-                      color: Colors.white,
-                    ),
-                  ),
-                  if ((theme ?? '').isNotEmpty) ...[
-                    const SizedBox(height: 6),
-                    Text(
-                      theme!,
-                      style: TextStyle(
-                          fontSize: KartType.body,
-                          color: Colors.white.withValues(alpha: 0.85)),
-                    ),
-                  ],
-                  const SizedBox(height: 14),
-                  if (startsAt != null)
-                    _InfoLine(
-                        icon: Icons.calendar_today_rounded, label: startsAt),
-                  if ((location ?? '').isNotEmpty) ...[
-                    const SizedBox(height: 8),
-                    _InfoLine(
-                        icon: Icons.location_on_rounded, label: location!),
-                  ],
-                  if ((description ?? '').isNotEmpty) ...[
-                    const SizedBox(height: 14),
-                    Container(
-                        height: 1, color: Colors.white.withValues(alpha: 0.15)),
-                    const SizedBox(height: 14),
-                    ExpandableText(
-                      description!,
-                      maxLines: 3,
-                      style: TextStyle(
-                          fontSize: KartType.secondary,
-                          color: Colors.white.withValues(alpha: 0.9),
-                          height: 1.4),
-                      accentColor: Colors.white,
-                    ),
-                  ],
-                ],
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-class _InfoLine extends StatelessWidget {
-  final IconData icon;
-  final String label;
-
-  const _InfoLine({required this.icon, required this.label});
-
-  @override
-  Widget build(BuildContext context) {
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Icon(icon, size: 16, color: Colors.white.withValues(alpha: 0.8)),
-        const SizedBox(width: 8),
-        Expanded(
-          child: Text(
-            label,
-            style: TextStyle(
-                fontSize: KartType.secondary, color: Colors.white.withValues(alpha: 0.9)),
-          ),
-        ),
-      ],
-    );
-  }
+  Widget _buildError() => ListView(
+        padding: const EdgeInsets.all(32),
+        children: [
+          Text(_error ?? 'Impossible de charger cet événement.',
+              textAlign: TextAlign.center, style: TextStyle(color: KartTokens.of(context).textPrimary)),
+          const SizedBox(height: 16),
+          FilledButton(onPressed: _load, child: const Text('Réessayer')),
+        ],
+      );
 }

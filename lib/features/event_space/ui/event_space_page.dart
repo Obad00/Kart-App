@@ -4,18 +4,14 @@ import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart' show defaultTargetPlatform;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:url_launcher/url_launcher.dart';
 
 import '../../../core/network/api_error.dart';
 import '../../../core/theme/kart_tokens.dart';
 import '../../../core/theme/kart_type.dart';
-import '../../../core/ui/feedback/feedback_overlay.dart';
 import '../../../shared/widgets/app_loader.dart';
 import '../../../shared/widgets/glass_menu.dart';
 import '../../../shared/widgets/glass_sheet.dart';
-import '../../../shared/widgets/sticky_header_delegate.dart';
 import '../../../shared/widgets/text_scale_clamp.dart';
-import '../../public_card/widgets/sparse_profile_view.dart' show RoundWhiteButton;
 import '../models/event_space_models.dart';
 import '../providers/event_participants_controller.dart';
 import '../services/event_space_service.dart';
@@ -23,7 +19,7 @@ import '../utils/event_space_logic.dart';
 import '../widgets/event_code_input.dart';
 import '../widgets/event_header.dart';
 import '../widgets/event_participants_sliver.dart';
-import '../widgets/event_poster.dart';
+import '../widgets/event_page_frame.dart';
 import '../widgets/event_visibility_row.dart';
 import '../widgets/report_sheet.dart';
 import '../widgets/space_image.dart';
@@ -60,14 +56,11 @@ class EventSpacePage extends StatefulWidget {
 }
 
 class _EventSpacePageState extends State<EventSpacePage> {
-  static const double _barHeight = 60;
-
   late final EventSpaceService _service = widget.service ?? EventSpaceService();
   late final _participants = EventParticipantsController(_service, widget.eventId);
   final _codeController = TextEditingController();
   final _scroll = ScrollController();
   final _nameKey = GlobalKey();
-  final _nameHidden = ValueNotifier(false);
   EventSpaceDetail? _detail;
   String? _loadError;
   bool _loading = true;
@@ -84,7 +77,6 @@ class _EventSpacePageState extends State<EventSpacePage> {
   @override
   void initState() {
     super.initState();
-    _scroll.addListener(_watchName);
     _scroll.addListener(() {
       if (_tab == _Tab.participants && _scroll.position.extentAfter < 600) _participants.loadMore();
     });
@@ -95,7 +87,6 @@ class _EventSpacePageState extends State<EventSpacePage> {
   void dispose() {
     _codeController.dispose();
     _scroll.dispose();
-    _nameHidden.dispose();
     _participants.dispose();
     super.dispose();
   }
@@ -179,17 +170,7 @@ class _EventSpacePageState extends State<EventSpacePage> {
     return _launch(itineraryUri([detail.place, if (address != null) address].join(', '), apple: defaultTargetPlatform == TargetPlatform.iOS));
   }
 
-  Future<void> _launch(Uri uri) async {
-    var ok = false;
-    try {
-      ok = await launchUrl(uri, mode: LaunchMode.externalApplication);
-    } on PlatformException {
-      // Aucune application ne sait l'ouvrir.
-    }
-    if (!ok && mounted) {
-      FeedbackOverlay.showError(context, title: 'Lien indisponible', subtitle: "Impossible d'ouvrir ce lien.");
-    }
-  }
+  Future<void> _launch(Uri uri) => EventPageFrame.launch(context, uri);
 
   List<_Tab> _tabsOf(EventSpaceDetail detail) => [
         _Tab.participants,
@@ -208,111 +189,86 @@ class _EventSpacePageState extends State<EventSpacePage> {
     setState(() => _tab = tab);
   }
 
-  double get _barExtent => MediaQuery.paddingOf(context).top + _barHeight;
+  double get _barExtent => EventPageFrame.barExtent(context);
 
-  /// Feuille : blanche, ou le fond de page en thème sombre.
-  Color get _sheet {
-    final tokens = KartTokens.of(context);
-    return Theme.of(context).brightness == Brightness.dark ? tokens.pageBackground : tokens.sheetBackground;
-  }
+  Color get _sheet => EventPageFrame.sheetColor(context);
 
   @override
-  Widget build(BuildContext context) => AnnotatedRegion<SystemUiOverlayStyle>(
-        value: SystemUiOverlayStyle.light,
-        child: Scaffold(backgroundColor: _sheet, body: _body()),
-      );
-
-  Widget _body() {
-    final tokens = KartTokens.of(context);
+  Widget build(BuildContext context) {
     final detail = _detail;
-    if (detail == null) {
-      return Column(
-        children: [
-          SizedBox(height: _barExtent, child: _bar(null)),
-          Expanded(
-            child: _loading
-                ? const AppLoader(label: "Chargement de l'événement...")
-                : ListView(
-                    padding: const EdgeInsets.all(32),
-                    children: [
-                      Text(_loadError ?? "Cet événement n'est pas disponible.", textAlign: TextAlign.center, style: TextStyle(color: tokens.textPrimary)),
-                      const SizedBox(height: 16),
-                      FilledButton(
-                        onPressed: () {
-                          setState(() => _loading = true);
-                          _load();
-                        },
-                        child: const Text('Réessayer'),
-                      ),
-                    ],
-                  ),
-          ),
-        ],
-      );
-    }
-    final content = detail.content.withoutRepeats(detail.event);
-    final tabs = _tabsOf(detail);
-    return Stack(
-      children: [
-        // Rebond d'iOS en haut de page : le bleu nuit continue.
-        AnimatedBuilder(
-          animation: _scroll,
-          builder: (_, __) => Container(
-            color: KartTokens.night,
-            height: _barExtent + (_scroll.hasClients ? math.max(0, -_scroll.offset) : 0) + 1,
-          ),
-        ),
-        RefreshIndicator(
-          edgeOffset: _barExtent,
-          onRefresh: _load,
-          child: CustomScrollView(
-            controller: _scroll,
-            physics: const AlwaysScrollableScrollPhysics(),
-            keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-            slivers: [
-              SliverPersistentHeader(pinned: true, delegate: _FixedHeader(height: _barExtent, child: _bar(detail))),
-              SliverToBoxAdapter(child: _top(detail)),
-              if (detail.locked)
-                SliverPadding(
-                  padding: const EdgeInsets.fromLTRB(20, 4, 20, 32),
-                  sliver: SliverList.list(children: _lockedSection(detail, tokens)),
-                )
-              else ...[
-                SliverLayoutBuilder(
-                  builder: (context, constraints) {
-                    _tabsOffset = constraints.precedingScrollExtent;
-                    return SliverPersistentHeader(
-                      pinned: true,
-                      delegate: _FixedHeader(height: TextScaleClamp.grow(context, 48), child: _tabBar(tabs)),
-                    );
-                  },
-                ),
-                KeyedSubtree(
-                  key: ValueKey(_tab),
-                  child: switch (_tab) {
-                    _Tab.participants => detail.participantsListOpen
-                        ? EventParticipantsSliver(controller: _participants)
-                        : SliverToBoxAdapter(child: _hiddenList(tokens)),
-                    _Tab.program => _padded(_programSection(content, tokens)),
-                    _Tab.infos => _padded(_infosSection(content, tokens)),
-                  },
-                ),
-                SliverToBoxAdapter(child: SizedBox(height: 32 + MediaQuery.paddingOf(context).bottom)),
-                // Un onglet court laisse la place de garder les onglets en
-                // haut : changer d'onglet ne fait pas sauter la page.
-                SliverLayoutBuilder(
-                  builder: (context, constraints) => SliverToBoxAdapter(
-                    child: SizedBox(
-                      height: math.max(0, _tabsOffset - _barExtent + constraints.viewportMainAxisExtent - constraints.precedingScrollExtent),
-                    ),
-                  ),
-                ),
-              ],
-            ],
-          ),
-        ),
-      ],
+    return EventPageFrame(
+      controller: _scroll,
+      title: detail?.event.name ?? widget.preview?.name ?? 'Événement',
+      event: detail?.event,
+      placeholder: _placeholder(),
+      nameKey: _nameKey,
+      onRefresh: _load,
+      action: detail == null ? null : _menu(detail),
+      header: detail == null ? const SizedBox.shrink() : _header(detail),
+      slivers: detail == null ? const [] : _slivers(detail),
     );
+  }
+
+  Widget _placeholder() => _loading
+      ? const AppLoader(label: "Chargement de l'événement...")
+      : ListView(
+          padding: const EdgeInsets.all(32),
+          children: [
+            Text(_loadError ?? "Cet événement n'est pas disponible.",
+                textAlign: TextAlign.center, style: TextStyle(color: KartTokens.of(context).textPrimary)),
+            const SizedBox(height: 16),
+            FilledButton(
+              onPressed: () {
+                setState(() => _loading = true);
+                _load();
+              },
+              child: const Text('Réessayer'),
+            ),
+          ],
+        );
+
+  List<Widget> _slivers(EventSpaceDetail detail) {
+    final tokens = KartTokens.of(context);
+    final content = detail.content.withoutRepeats(detail.event);
+    if (detail.locked) {
+      return [
+        SliverPadding(
+          padding: const EdgeInsets.fromLTRB(20, 4, 20, 32),
+          sliver: SliverList.list(children: _lockedSection(detail, tokens)),
+        ),
+      ];
+    }
+    return [
+      SliverLayoutBuilder(
+        builder: (context, constraints) {
+          _tabsOffset = constraints.precedingScrollExtent;
+          return SliverPersistentHeader(
+            pinned: true,
+            delegate: FixedHeader(height: TextScaleClamp.grow(context, 48), child: _tabBar(_tabsOf(detail))),
+          );
+        },
+      ),
+      KeyedSubtree(
+        key: ValueKey(_tab),
+        child: switch (_tab) {
+          _Tab.participants => detail.participantsListOpen
+              ? EventParticipantsSliver(controller: _participants)
+              : SliverToBoxAdapter(child: _hiddenList(tokens)),
+          _Tab.program => _padded(_programSection(content, tokens)),
+          _Tab.infos => _padded(_infosSection(content, tokens)),
+        },
+      ),
+      SliverToBoxAdapter(child: SizedBox(height: 32 + MediaQuery.paddingOf(context).bottom)),
+      // Un onglet court laisse la place de garder les onglets en haut :
+      // changer d'onglet ne fait pas sauter la page.
+      SliverLayoutBuilder(
+        builder: (context, constraints) => SliverToBoxAdapter(
+          child: SizedBox(
+            height: math.max(0, _tabsOffset - _barExtent + constraints.viewportMainAxisExtent - constraints.precedingScrollExtent),
+          ),
+        ),
+      ),
+    ];
   }
 
   Widget _padded(List<Widget> children) => SliverPadding(
@@ -320,127 +276,44 @@ class _EventSpacePageState extends State<EventSpacePage> {
         sliver: SliverList.list(children: children),
       );
 
-  /// Boutons toujours en place sur leur bande bleu nuit, jamais sur l'affiche.
-  /// Le nom y apparaît quand il est passé dessous.
-  Widget _bar(EventSpaceDetail? detail) {
-    return Container(
-      color: KartTokens.night,
-      padding: EdgeInsets.fromLTRB(16, MediaQuery.paddingOf(context).top + 8, 16, 8),
-      child: Row(
-        children: [
-          if (Navigator.of(context).canPop())
-            RoundWhiteButton(
-              child: IconButton(
-                tooltip: 'Retour',
-                padding: EdgeInsets.zero,
-                color: KartTokens.night,
-                icon: const Icon(Icons.arrow_back_rounded, size: 22),
-                onPressed: () => Navigator.of(context).maybePop(),
-              ),
-            )
-          else
-            const SizedBox(width: 44),
-          Expanded(
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 12),
-              child: AnimatedBuilder(
-                animation: _nameHidden,
-                builder: (context, _) {
-                  final shown = detail == null || _nameHidden.value;
-                  return AnimatedOpacity(
-                    opacity: shown ? 1 : 0,
-                    duration: const Duration(milliseconds: 150),
-                    child: ExcludeSemantics(
-                      excluding: !shown,
-                      child: Text(
-                        detail?.event.name ?? widget.preview?.name ?? 'Événement',
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        textAlign: TextAlign.center,
-                        style: const TextStyle(fontFamily: KartType.titles, fontSize: KartType.barTitle, fontWeight: KartType.bold, color: Colors.white),
-                      ),
-                    ),
-                  );
-                },
-              ),
-            ),
-          ),
-          if (detail == null)
-            const SizedBox(width: 44)
-          else
-            RoundWhiteButton(
-              child: GlassMenuButton<String>(
-                tooltip: 'Plus',
-                onSelected: (_) => showReportSheet(context, targetType: 'event', targetId: widget.eventId, targetName: detail.event.name),
-                itemBuilder: (_) => const [
-                  GlassMenuItem(value: 'report', icon: Icons.flag_outlined, title: "Signaler l'événement", subtitle: reportHint),
-                ],
-                child: const Center(child: Icon(Icons.more_horiz_rounded, size: 22)),
-              ),
-            ),
-        ],
-      ),
-    );
-  }
-
-  /// Relevé une fois la page dessinée : pendant le défilement, la position lue
-  /// est celle d'avant, et un saut d'onglet n'est suivi d'aucun autre relevé.
-  void _watchName() {
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted) _nameHidden.value = _nameIsHidden();
-    });
-  }
-
-  bool _nameIsHidden() {
-    final box = _nameKey.currentContext?.findRenderObject() as RenderBox?;
-    if (box == null || !box.hasSize || !box.attached) return _scroll.hasClients && _scroll.offset > 200;
-    return box.localToGlobal(Offset(0, box.size.height)).dy < _barExtent;
-  }
-
-  Widget _top(EventSpaceDetail detail) {
-    final p = detail.participation;
-    // Le bleu nuit s'arrête sous la feuille : jusqu'en bas, il dépassait d'un
-    // liseré quand la hauteur ne tombe pas sur un pixel entier.
-    return Stack(
-      children: [
-        const Positioned.fill(bottom: 40, child: ColoredBox(color: KartTokens.night)),
-        Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          EventPoster(event: detail.event),
-          Container(
-            padding: const EdgeInsets.fromLTRB(20, 24, 20, 16),
-            decoration: BoxDecoration(color: _sheet, borderRadius: const BorderRadius.vertical(top: Radius.circular(28))),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                EventHeader(
-                  detail: detail,
-                  nameKey: _nameKey,
-                  onPlace: detail.place.isEmpty ? null : () => _openItinerary(detail),
-                  onWebsite: isHttpsUrl(detail.event.websiteUrl) ? () => _openUrl(detail.event.websiteUrl) : null,
-                ),
-                if (!detail.locked && detail.participantsListOpen)
-                  ListenableBuilder(
-                    listenable: _participants,
-                    builder: (context, _) {
-                      final total = _participants.total ?? 0;
-                      if (total == 0 || _participants.overview.isEmpty) return const SizedBox.shrink();
-                      return Padding(
-                        padding: const EdgeInsets.only(top: 16),
-                        child: EventFaces(people: _participants.overview, total: total, team: _participants.teamView, background: _sheet),
-                      );
-                    },
-                  ),
-                if (!detail.locked && p != null && detail.networkingEnabled) ...[
-                  const SizedBox(height: 12),
-                  EventVisibilityRow(service: _service, eventId: widget.eventId, visible: p.networkingOptIn, onChanged: _load),
-                ],
-              ],
-            ),
-          ),
-        ],
+  Widget _menu(EventSpaceDetail detail) => EventBarButton(
+        child: GlassMenuButton<String>(
+          tooltip: 'Plus',
+          onSelected: (_) => showReportSheet(context, targetType: 'event', targetId: widget.eventId, targetName: detail.event.name),
+          itemBuilder: (_) => const [
+            GlassMenuItem(value: 'report', icon: Icons.flag_outlined, title: "Signaler l'événement", subtitle: reportHint),
+          ],
+          child: const Center(child: Icon(Icons.more_horiz_rounded, size: 22)),
         ),
+      );
+
+  Widget _header(EventSpaceDetail detail) {
+    final p = detail.participation;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        EventHeader(
+          detail: detail,
+          nameKey: _nameKey,
+          onPlace: detail.place.isEmpty ? null : () => _openItinerary(detail),
+          onWebsite: isHttpsUrl(detail.event.websiteUrl) ? () => _openUrl(detail.event.websiteUrl) : null,
+        ),
+        if (!detail.locked && detail.participantsListOpen)
+          ListenableBuilder(
+            listenable: _participants,
+            builder: (context, _) {
+              final total = _participants.total ?? 0;
+              if (total == 0 || _participants.overview.isEmpty) return const SizedBox.shrink();
+              return Padding(
+                padding: const EdgeInsets.only(top: 16),
+                child: EventFaces(people: _participants.overview, total: total, team: _participants.teamView, background: _sheet),
+              );
+            },
+          ),
+        if (!detail.locked && p != null && detail.networkingEnabled) ...[
+          const SizedBox(height: 12),
+          EventVisibilityRow(service: _service, eventId: widget.eventId, visible: p.networkingOptIn, onChanged: _load),
+        ],
       ],
     );
   }
@@ -703,11 +576,6 @@ class _EventSpacePageState extends State<EventSpacePage> {
       ),
     );
   }
-}
-
-/// Bloc fixe en haut du défilement, de hauteur constante.
-class _FixedHeader extends StickyHeaderDelegate {
-  _FixedHeader({required super.height, required super.child});
 }
 
 class _InfoLine extends StatelessWidget {

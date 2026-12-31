@@ -12,6 +12,7 @@ import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kart_app/core/network/api_client.dart';
 import 'package:kart_app/core/theme/app_theme.dart';
+import 'package:kart_app/core/theme/kart_tokens.dart';
 import 'package:kart_app/features/event_space/ui/event_space_page.dart';
 import 'package:kart_app/features/event_space/widgets/event_code_input.dart';
 import 'package:kart_app/features/event_space/widgets/event_header.dart';
@@ -88,14 +89,23 @@ class _Adapter implements HttpClientAdapter {
   }
 }
 
-/// Affiche unie, aux dimensions lues dans son nom (« 1200x600.png »).
+const _top = Color(0xFFB91C1C), _bottom = Color(0xFF14532D);
+
+/// Affiche aux dimensions lues dans son nom (« 1200x600.png ») : bord haut
+/// rouge (blanc si le nom contient « blanche »), milieu orange, bord bas vert.
 class _Images extends Fake implements BaseCacheManager {
   @override
   Stream<FileResponse> getFileStream(String url, {String? key, Map<String, String>? headers, bool withProgress = false}) async* {
     final size = RegExp(r'(\d+)x(\d+)').firstMatch(url)!;
     final width = int.parse(size[1]!), height = int.parse(size[2]!);
     final recorder = ui.PictureRecorder();
-    Canvas(recorder).drawRect(Rect.fromLTWH(0, 0, width.toDouble(), height.toDouble()), Paint()..color = Colors.orange);
+    final w = width.toDouble(), h = height.toDouble();
+    Canvas(recorder)
+      ..drawColor(Colors.orange, BlendMode.src)
+      ..drawRect(Rect.fromLTWH(0, 0, w, h * 0.1), Paint()..color = url.contains('blanche') ? Colors.white : _top)
+      // Un texte qui touche le bord ne change pas sa couleur.
+      ..drawRect(Rect.fromLTWH(w * 0.2, 0, w * 0.3, h * 0.05), Paint()..color = Colors.black)
+      ..drawRect(Rect.fromLTWH(0, h * 0.9, w, h * 0.1), Paint()..color = _bottom);
     final image = await recorder.endRecording().toImage(width, height);
     final bytes = await image.toByteData(format: ui.ImageByteFormat.png);
     final file = const LocalFileSystem().systemTempDirectory.createTempSync('affiche').childFile('a.png')..writeAsBytesSync(bytes!.buffer.asUint8List());
@@ -151,27 +161,54 @@ void main() {
     _content = _full;
   });
 
-  for (final (name, w, h) in [('horizontale', 1200, 600), ('verticale', 600, 1200)]) {
-    testWidgets('affiche $name : entière, à sa proportion, sans vide, sous les boutons', (t) async {
-      _event = {'image_url': 'https://exemple.test/${w}x$h.png'};
-      await _pump(t);
-      final poster = find.descendant(of: find.byType(EventPoster), matching: find.byType(RawImage));
-      for (var i = 0; i < 20 && poster.evaluate().isEmpty; i++) {
-        await _settle(t);
-      }
-      final image = t.getRect(poster);
-      final block = t.getRect(find.byType(EventPoster));
-      expect(image.width / image.height, closeTo(w / h, 0.01));
-      expect(image.top, block.top);
-      expect(image.bottom, closeTo(block.bottom, 0.01));
-      expect(image.height, lessThanOrEqualTo(860 * EventPoster.maxHeightShare + 0.01));
-      if (w > h) expect(image.width, 400);
-      expect(t.getRect(find.byTooltip('Plus')).bottom, lessThanOrEqualTo(image.top));
-      await t.tap(find.byType(EventPoster));
+  Future<Rect> openPoster(WidgetTester t, String file, {bool dark = false}) async {
+    _event = {'image_url': 'https://exemple.test/$file.png'};
+    await _pump(t, dark: dark);
+    final poster = find.descendant(of: find.byType(EventPoster), matching: find.byType(RawImage));
+    for (var i = 0; i < 20 && poster.evaluate().isEmpty; i++) {
       await _settle(t);
-      expect(find.byType(PhotoViewer), findsOneWidget);
-    });
+    }
+    await _settle(t);
+    return t.getRect(poster);
   }
+
+  Color barColor(WidgetTester t) => t.widget<Container>(find.byKey(const Key('event-top-color'))).color!;
+  SystemUiOverlayStyle statusBar(WidgetTester t) =>
+      t.widget<AnnotatedRegion<SystemUiOverlayStyle>>(find.byWidgetPredicate((w) => w is AnnotatedRegion<SystemUiOverlayStyle>).last).value;
+  double sheetTop(WidgetTester t) => t.getTopLeft(find.byKey(const Key('event-sheet'))).dy;
+
+  testWidgets('affiche horizontale : entière, d’un bord à l’autre, ses couleurs autour', (t) async {
+    final image = await openPoster(t, '1200x600');
+    expect((image.left, image.width, image.height), (0, 400, 200));
+    // Sous la barre : les boutons ne cachent rien.
+    expect(t.getRect(find.byTooltip('Plus')).bottom, lessThanOrEqualTo(image.top));
+    expect(sheetTop(t), image.bottom);
+    expect(barColor(t), _top);
+    expect(statusBar(t), SystemUiOverlayStyle.light);
+    final under = find.descendant(of: find.byType(EventPoster), matching: find.byWidgetPredicate((w) => w is ColoredBox && w.color == _bottom));
+    expect(t.getRect(under).bottom, greaterThanOrEqualTo(image.bottom + EventPoster.corner));
+  });
+
+  testWidgets('affiche verticale : toute la largeur, la moitié de l’écran, entière au toucher', (t) async {
+    final image = await openPoster(t, '600x1200');
+    expect((image.left, image.width, image.height), (0, 400, 430));
+    expect(sheetTop(t), image.bottom - EventPoster.corner);
+    await t.tapAt(image.center);
+    await _settle(t);
+    expect(find.byType(PhotoViewer), findsOneWidget);
+  });
+
+  testWidgets('affiche blanche : heure et batterie en noir ; sans affiche : bleu nuit', (t) async {
+    for (final dark in [false, true]) {
+      await openPoster(t, 'blanche-1200x600', dark: dark);
+      expect(barColor(t), Colors.white);
+      expect(statusBar(t), SystemUiOverlayStyle.dark);
+    }
+    _event = {};
+    await _pump(t);
+    expect(barColor(t), KartTokens.night);
+    expect(statusBar(t), SystemUiOverlayStyle.light);
+  });
 
   testWidgets('identité : date et heure, adresse une seule fois, la plus complète', (t) async {
     _event = {'edition_label': '3ᵉ édition', 'registration_full': true};

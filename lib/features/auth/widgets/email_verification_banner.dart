@@ -11,8 +11,10 @@ import '../../../core/theme/kart_type.dart';
 
 /// Bandeau non bloquant pour un compte non vérifié qui n'est pas soumis à la
 /// vérification obligatoire (ancien compte, ancien build, visiteur
-/// d'événement qui a ajouté une vraie adresse) : renvoi du code avec compte
-/// à rebours du serveur, et saisie du code.
+/// d'événement qui a ajouté une vraie adresse).
+///
+/// « Recevoir le code » l'envoie puis ouvre la saisie. Un code déjà parti :
+/// « Saisir le code », jusqu'à ce qu'un nouvel envoi soit permis.
 class EmailVerificationBanner extends StatefulWidget {
   final EmailVerificationService? service;
 
@@ -26,8 +28,8 @@ class _EmailVerificationBannerState extends State<EmailVerificationBanner> {
   late final EmailVerificationService _service = widget.service ?? EmailVerificationService();
   Timer? _timer;
   int _cooldown = 0;
-  bool _sending = false;
-  String? _notice;
+  bool _busy = false;
+  String? _error;
 
   @override
   void initState() {
@@ -52,16 +54,44 @@ class _EmailVerificationBannerState extends State<EmailVerificationBanner> {
     });
   }
 
-  Future<void> _resend() async {
-    setState(() => _sending = true);
+  Future<void> _receive() async {
+    if (_cooldown > 0) return _openCode();
+    setState(() {
+      _busy = true;
+      _error = null;
+    });
     final result = await _service.resend();
     if (!mounted) return;
     setState(() {
-      _sending = false;
-      _notice = result.sent ? 'Email envoyé : saisissez le code ou ouvrez le lien.' : result.message;
+      _busy = false;
+      _error = result.sent ? null : result.message;
       _start(result.retryAfter);
     });
+    if (result.sent) await _openCode();
   }
+
+  Future<void> _changeEmail() async {
+    final auth = context.read<AuthProvider>();
+    final email = await EmailVerificationPage.askEmail(context, auth.user?.email ?? '');
+    if (email == null || !mounted) return;
+    setState(() {
+      _busy = true;
+      _error = null;
+    });
+    // Le serveur envoie le code à la nouvelle adresse (PUT /me).
+    final error = await auth.changeLoginEmail(email);
+    if (!mounted) return;
+    setState(() {
+      _busy = false;
+      _error = error;
+      if (error == null) _start(auth.user?.emailVerificationRetryAfter ?? 60);
+    });
+    if (error == null) await _openCode();
+  }
+
+  Future<void> _openCode() => Navigator.of(context).push(
+        MaterialPageRoute(builder: (_) => EmailVerificationPage(blocking: false, service: widget.service, cooldown: _cooldown)),
+      );
 
   @override
   Widget build(BuildContext context) {
@@ -70,53 +100,37 @@ class _EmailVerificationBannerState extends State<EmailVerificationBanner> {
       return const SizedBox.shrink();
     }
 
-    final colors = Theme.of(context).colorScheme;
-    const accent = Color(0xFFF59E0B);
-    final cooldown = _cooldown > 0 ? ' (${_cooldown ~/ 60}:${(_cooldown % 60).toString().padLeft(2, '0')})' : '';
-
+    final tokens = KartTokens.of(context);
+    final error = _error;
     return Container(
       padding: const EdgeInsets.all(16),
       margin: const EdgeInsets.only(top: 16),
       decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(20),
-        gradient: LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [accent.withValues(alpha: 0.12), accent.withValues(alpha: 0.04)],
-        ),
-        border: Border.all(color: accent.withValues(alpha: 0.2)),
+        // Pages claires beiges : le gris des feuilles blanches s'y perd.
+        color: Theme.of(context).brightness == Brightness.dark ? KartTokens.sheetBlock(context) : tokens.sheetBackground,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: tokens.softBorder),
       ),
       child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Container(
-                padding: const EdgeInsets.all(8),
-                decoration: BoxDecoration(
-                  color: accent.withValues(alpha: 0.15),
-                  borderRadius: BorderRadius.circular(10),
-                ),
-                child: const Icon(Icons.mark_email_unread_outlined, size: 18, color: accent),
-              ),
+              Icon(Icons.mail_outline_rounded, size: 22, color: tokens.textPrimary),
               const SizedBox(width: 12),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(
-                      'Confirmez votre adresse email',
-                      style: TextStyle(fontSize: KartType.body, fontWeight: FontWeight.w600, color: colors.onSurface),
-                    ),
+                    Text('Confirmez votre email',
+                        style: TextStyle(fontSize: KartType.body, fontWeight: KartType.bold, color: tokens.textPrimary)),
                     const SizedBox(height: 2),
-                    Text(
-                      _notice ?? user.email,
-                      style: TextStyle(
-                        fontSize: KartType.label,
-                        color: colors.onSurface.withValues(alpha: 0.65),
-                        fontWeight: FontWeight.w500,
-                      ),
-                    ),
+                    Text(user.email, style: TextStyle(fontSize: KartType.secondary, height: 1.35, color: tokens.textSecondary)),
+                    if (error != null) ...[
+                      const SizedBox(height: 6),
+                      Text(error, style: TextStyle(fontSize: KartType.secondary, height: 1.35, color: tokens.textPrimary)),
+                    ],
                   ],
                 ),
               ),
@@ -126,33 +140,18 @@ class _EmailVerificationBannerState extends State<EmailVerificationBanner> {
           Row(
             children: [
               Expanded(
-                child: OutlinedButton(
-                  onPressed: _cooldown > 0 || _sending ? null : _resend,
-                  style: OutlinedButton.styleFrom(
-                    foregroundColor: colors.onSurface,
-                  ),
-                  child: Text(
-                    'Renvoyer$cooldown',
-                    style: TextStyle(
-                      fontSize: KartType.secondary,
-                      fontWeight: FontWeight.w600,
-                      // Fixé ici : le thème clair impose sinon sa propre couleur.
-                      color: colors.onSurface.withValues(alpha: _cooldown > 0 || _sending ? 0.4 : 1),
-                    ),
-                  ),
+                flex: 3,
+                child: FilledButton(
+                  onPressed: _busy ? null : _receive,
+                  child: Text(_cooldown > 0 ? 'Saisir le code' : 'Recevoir le code', textAlign: TextAlign.center),
                 ),
               ),
               const SizedBox(width: 10),
               Expanded(
-                child: FilledButton(
-                  onPressed: () => Navigator.of(context).push(
-                    MaterialPageRoute(builder: (_) => EmailVerificationPage(blocking: false, service: widget.service)),
-                  ),
-                  style: FilledButton.styleFrom(
-                    backgroundColor: KartTokens.fillBlue,
-                    foregroundColor: Colors.white,
-                  ),
-                  child: const Text('Saisir le code', style: TextStyle(fontSize: KartType.secondary, fontWeight: FontWeight.w600)),
+                flex: 2,
+                child: OutlinedButton(
+                  onPressed: _busy ? null : _changeEmail,
+                  child: const Text('Modifier', textAlign: TextAlign.center),
                 ),
               ),
             ],

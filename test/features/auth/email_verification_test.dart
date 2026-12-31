@@ -31,6 +31,14 @@ class _FakeAuth extends AuthProvider {
 
   User? afterLoadMe;
   int loads = 0;
+  final changes = <String>[];
+  String? changeError;
+
+  @override
+  Future<String?> changeLoginEmail(String email) async {
+    changes.add(email);
+    return changeError;
+  }
 
   @override
   bool get isInitialized => true;
@@ -158,26 +166,69 @@ void main() {
     await tester.pump(const Duration(seconds: 6));
   });
 
-  testWidgets('bandeau : affiché seulement sans blocage, renvoi avec compte à rebours', (tester) async {
+  testWidgets('bandeau : recevoir le code, le saisir ; absent pour les autres comptes', (tester) async {
     final service = _FakeService();
-    final auth = _FakeAuth(_user(banner: true));
-    await _pump(tester, auth, Scaffold(body: EmailVerificationBanner(service: service)));
+    await _pump(tester, _FakeAuth(_user(banner: true)), Scaffold(body: EmailVerificationBanner(service: service)));
+    expect(find.text('Confirmez votre email'), findsOneWidget);
+    expect(find.text('awa@example.com'), findsOneWidget);
 
-    expect(find.text('Confirmez votre adresse email'), findsOneWidget);
-    await tester.tap(find.text('Renvoyer'));
+    await tester.tap(find.text('Recevoir le code'));
     await tester.pump();
+    await tester.pump(const Duration(seconds: 1));
     expect(service.resends, 1);
-    expect(find.text('Renvoyer (1:00)'), findsOneWidget);
-    expect(find.text('Email envoyé : saisissez le code ou ouvrez le lien.'), findsOneWidget);
+    expect(find.byType(EmailVerificationPage), findsOneWidget);
+    expect(find.textContaining('Renvoyer le code dans'), findsOneWidget);
+    Navigator.of(tester.element(find.byType(EmailVerificationPage))).pop();
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 1));
 
-    await tester.tap(find.text('Renvoyer (1:00)'));
+    // Code déjà parti : on le saisit, sans nouvel envoi.
+    await tester.tap(find.text('Saisir le code'));
     await tester.pump();
+    await tester.pump(const Duration(seconds: 1));
     expect(service.resends, 1);
+    expect(find.byType(EmailVerificationPage), findsOneWidget);
 
     for (final user in [_user(required: true), _user(verified: true), _user()]) {
+      await tester.pumpWidget(const SizedBox());
       await _pump(tester, _FakeAuth(user), Scaffold(body: EmailVerificationBanner(service: service)));
-      expect(find.text('Confirmez votre adresse email'), findsNothing);
+      expect(find.text('Confirmez votre email'), findsNothing);
     }
+    await tester.pumpWidget(const SizedBox());
+  });
+
+  testWidgets('bandeau : envoi refusé, le message du serveur s\'affiche', (tester) async {
+    final service = _FakeService()..resendResult = const ResendResult(sent: false, retryAfter: 0, message: 'Envoi impossible.');
+    await _pump(tester, _FakeAuth(_user(banner: true)), Scaffold(body: EmailVerificationBanner(service: service)));
+    await tester.tap(find.text('Recevoir le code'));
+    await tester.pump();
+    expect(find.text('Envoi impossible.'), findsOneWidget);
+    expect(find.text('Recevoir le code'), findsOneWidget);
+    expect(find.byType(EmailVerificationPage), findsNothing);
+  });
+
+  testWidgets('bandeau : modifier l\'adresse envoie le code à la nouvelle', (tester) async {
+    final auth = _FakeAuth(_user(banner: true));
+    await _pump(tester, auth, Scaffold(body: EmailVerificationBanner(service: _FakeService())));
+    Future<void> change(String email) async {
+      await tester.tap(find.text('Modifier'));
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byType(TextField), email);
+      await tester.tap(find.text('Envoyer le code'));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 600));
+      await tester.pump(const Duration(milliseconds: 600));
+    }
+
+    auth.changeError = 'Cette adresse email est déjà utilisée par un autre compte.';
+    await change('prise@example.com');
+    expect(find.text(auth.changeError!), findsOneWidget);
+    expect(find.byType(EmailVerificationPage), findsNothing);
+
+    auth.changeError = null;
+    await change('nouvelle@example.com');
+    expect(auth.changes, ['prise@example.com', 'nouvelle@example.com']);
+    expect(find.byType(EmailVerificationPage), findsOneWidget);
     await tester.pumpWidget(const SizedBox());
   });
 
