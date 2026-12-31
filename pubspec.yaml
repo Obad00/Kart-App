@@ -124,6 +124,9 @@ dependencies:
   phone_numbers_parser: ^9.0.29
 
 dev_dependencies:
+  # Faux cache d'images des tests (déjà installés par cached_network_image).
+  file: ^7.0.1
+  flutter_cache_manager: ^3.4.1
   flutter_test:
     sdk: flutter
 

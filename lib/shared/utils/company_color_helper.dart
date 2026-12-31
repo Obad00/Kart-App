@@ -110,10 +110,13 @@ extension CompanyColorContext on BuildContext {
   bool get hasCompanyColor => CompanyColorHelper.hasCompanyColor(this);
 }
 
-/// Texte noir ou blanc selon la couleur de fond, pour rester lisible quel
-/// que soit l'accent choisi — sans ça, un texte "Colors.white" en dur
-/// devenait illisible dès qu'une couleur d'accent claire était
-/// personnalisée (ex: le bouton "Partager mon profil").
-Color readableForegroundOn(Color background) {
-  return background.computeLuminance() > 0.5 ? Colors.black : Colors.white;
-}
+/// Texte et icônes d'un bouton plein : blanc ou bleu nuit, celui des deux qui
+/// se lit le mieux sur [background]. La couleur choisie, elle, ne change jamais.
+///
+/// Au moins 4,5:1 sur presque toutes les couleurs ; les tons moyens (gris
+/// #808080, rouge #EF4444) restent entre 3,8 et 4,5, le maximum possible avec
+/// ces deux couleurs.
+Color readableForegroundOn(Color background) =>
+    ColorContrast.ratio(Colors.white, background) >= ColorContrast.ratio(KartTokens.night, background)
+        ? Colors.white
+        : KartTokens.night;

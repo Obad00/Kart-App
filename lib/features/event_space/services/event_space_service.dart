@@ -88,6 +88,7 @@ class EventSpaceService {
       teamView: data['team_view'] == true,
       currentPage: (meta['current_page'] as num?)?.toInt() ?? 1,
       lastPage: (meta['last_page'] as num?)?.toInt() ?? 1,
+      total: (meta['total'] as num?)?.toInt(),
       categories: (data['categories'] as List? ?? const []).map((e) => e.toString()).toList(),
     );
   }

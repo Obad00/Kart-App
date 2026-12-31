@@ -14,6 +14,7 @@ class FitWordsText extends StatelessWidget {
     this.maxLines,
     this.textAlign,
     this.shrinkToMaxLines = false,
+    this.breakAtHyphens = false,
   });
 
   final String text;
@@ -28,6 +29,10 @@ class FitWordsText extends StatelessWidget {
   /// [maxLines] lignes (au lieu d'être coupé par « … »).
   final bool shrinkToMaxLines;
 
+  /// true : « Marie-Antoinette » peut passer à la ligne après le tiret,
+  /// comme le fait déjà Text ; la taille ne baisse pas pour l'éviter.
+  final bool breakAtHyphens;
+
   /// Taille à laquelle le mot le plus large de [text] tient dans [maxWidth].
   static double fittingSize(
     String text,
@@ -36,8 +41,9 @@ class FitWordsText extends StatelessWidget {
     required double minFontSize,
     TextScaler textScaler = TextScaler.noScaling,
     int? maxLines,
+    bool breakAtHyphens = false,
   }) {
-    final words = text.trim().split(RegExp(r'\s+')).where((w) => w.isNotEmpty).toList();
+    final words = text.trim().split(RegExp(breakAtHyphens ? r'\s+|(?<=-)' : r'\s+')).where((w) => w.isNotEmpty).toList();
     var size = style.fontSize ?? 14;
     if (words.isEmpty || !maxWidth.isFinite) return size;
 
@@ -90,6 +96,7 @@ class FitWordsText extends StatelessWidget {
           minFontSize: minFontSize,
           textScaler: MediaQuery.textScalerOf(context),
           maxLines: shrinkToMaxLines ? maxLines : null,
+          breakAtHyphens: breakAtHyphens,
         );
         return Text(
           text,

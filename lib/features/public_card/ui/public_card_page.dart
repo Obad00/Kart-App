@@ -1,6 +1,7 @@
 import '../../public_card_settings/models/public_card_settings.dart'
     show EffectiveAccent;
 import 'dart:io';
+import 'dart:math' as math;
 import 'dart:ui' show ImageFilter;
 
 import 'package:cached_network_image/cached_network_image.dart';
@@ -10,6 +11,7 @@ import 'package:flutter/services.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:url_launcher/url_launcher.dart';
+import '../../../shared/widgets/fit_words_text.dart';
 import '../../../shared/widgets/product_photo.dart';
 import '../../../shared/widgets/avatar_initials.dart';
 import '../../../shared/widgets/card_header_image.dart';
@@ -675,7 +677,6 @@ class _PublicCardPageState extends State<PublicCardPage>
 
   Widget _sparseContactActions(String email) {
     final colors = Theme.of(context).colorScheme;
-    final tokens = KartTokens.of(context);
     const padding = EdgeInsets.symmetric(horizontal: 8);
     final saved = widget.contactId != null;
     Widget label(String text) => FittedBox(
@@ -689,8 +690,8 @@ class _PublicCardPageState extends State<PublicCardPage>
           child: ElevatedButton(
             onPressed: () => email.isNotEmpty ? _openEmail(email) : _showContactForm(),
             style: ElevatedButton.styleFrom(
-              backgroundColor: KartTokens.fillBlue,
-              foregroundColor: tokens.onActiveBlue,
+              backgroundColor: _contactFill,
+              foregroundColor: readableForegroundOn(_contactFill),
               padding: padding,
             ),
             child: label('Contacter'),
@@ -767,7 +768,7 @@ class _PublicCardPageState extends State<PublicCardPage>
                       // on ne la choisit pas, elle peut être sombre.
                       accent: _accentColor,
                       background: avatarBackground,
-                      fontSize: 20,
+                      fontSize: KartType.tabTitle,
                     )),
               ),
               const SizedBox(width: 16),
@@ -775,31 +776,7 @@ class _PublicCardPageState extends State<PublicCardPage>
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    SizedBox(
-                      width: double.infinity,
-                      // À droite du nom, ou dessous si la place manque.
-                      child: Wrap(
-                        alignment: WrapAlignment.spaceBetween,
-                        crossAxisAlignment: WrapCrossAlignment.center,
-                        spacing: 10,
-                        children: [
-                          Text(
-                            fullName.isEmpty ? 'Utilisateur' : fullName,
-                            style: TextStyle(
-                              fontFamily: KartType.titles,
-                              fontSize: KartType.sectionTitle,
-                              fontWeight: FontWeight.w600,
-                              color: colors.onSurface,
-                            ),
-                            // 2 lignes plutôt que la troncature à 1 ligne — un nom
-                            // long passe à la ligne au lieu d'être coupé par "...".
-                            maxLines: 2,
-                            overflow: TextOverflow.ellipsis,
-                          ),
-                          if (pin != null) pin,
-                        ],
-                      ),
-                    ),
+                    _nameLine(fullName.isEmpty ? 'Utilisateur' : fullName, pin, colors),
                     if (jobTitle.isNotEmpty) ...[
                       const SizedBox(height: 2),
                       Text(
@@ -1058,6 +1035,54 @@ class _PublicCardPageState extends State<PublicCardPage>
     );
   }
 
+  /// Nom, et l'étiquette du groupe toujours à droite, centrée sur la première
+  /// ligne. Le nom passe à la ligne, entre les mots.
+  Widget _nameLine(String name, Widget? pin, ColorScheme colors) {
+    const style = TextStyle(
+      fontFamily: KartType.titles,
+      fontSize: KartType.sectionTitle,
+      height: 1.25,
+      fontWeight: FontWeight.w600,
+    );
+    final text = FitWordsText(name,
+        minFontSize: KartType.label, breakAtHyphens: true, style: style.copyWith(color: colors.onSurface));
+    if (pin == null) return text;
+    final firstLine = MediaQuery.textScalerOf(context).scale(style.fontSize!) * style.height!;
+    return LayoutBuilder(
+      builder: (context, constraints) => Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Expanded(
+            child: Padding(
+              padding: EdgeInsets.only(top: math.max(0, (GroupPin.touchHeight - firstLine) / 2)),
+              child: text,
+            ),
+          ),
+          const SizedBox(width: 8),
+          ConstrainedBox(
+            // L'étiquette prend sa largeur, la moitié au plus : le nom garde
+            // toujours l'autre moitié.
+            constraints: BoxConstraints(maxWidth: (constraints.maxWidth - 8) / 2),
+            child: pin,
+          ),
+        ],
+      ),
+    );
+  }
+
+  /// Fond de « Contacter » : la couleur exacte choisie par la personne ou par
+  /// son entreprise, sinon le bleu KART.
+  Color get _contactFill {
+    final effective = card?['effective_accent'];
+    if (effective is! Map) return KartTokens.fillFor(_accentColor);
+    return switch (effective['source']) {
+      'default' => KartTokens.fillBlue,
+      // Pas la variante assombrie du thème clair.
+      'card' => _parseHexColor(card?['accent_color'] as String?) ?? _accentColor,
+      _ => _accentColor,
+    };
+  }
+
   Widget _buildCallToActions({
     required String email,
     required String firstName,
@@ -1083,8 +1108,8 @@ class _PublicCardPageState extends State<PublicCardPage>
             ),
           ),
           style: ElevatedButton.styleFrom(
-            backgroundColor: KartTokens.fillFor(_accentColor),
-            foregroundColor: readableForegroundOn(_accentColor),
+            backgroundColor: _contactFill,
+            foregroundColor: readableForegroundOn(_contactFill),
           ),
         ),
       ],

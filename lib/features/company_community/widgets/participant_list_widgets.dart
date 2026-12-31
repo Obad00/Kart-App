@@ -311,7 +311,7 @@ class ParticipantDetailSheet extends StatelessWidget {
                       style: const TextStyle(
                         fontFamily: KartType.titles,
                         fontWeight: FontWeight.w600,
-                        fontSize: 18,
+                        fontSize: KartType.sectionTitle,
                         color: kParticipantThemeBlue,
                       ),
                     ),

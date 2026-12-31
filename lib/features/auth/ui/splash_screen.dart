@@ -1,3 +1,4 @@
+import '../../../core/theme/kart_type.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'dart:math' as math;
@@ -399,7 +400,7 @@ class _SplashScreenState extends State<SplashScreen>
                                       textAlign: TextAlign.center,
                                       style: TextStyle(
                                         fontFamily: 'Syne',
-                                        fontSize: 14,
+                                        fontSize: KartType.body,
                                         fontWeight: FontWeight.w600,
                                         color:
                                             foreground.withValues(alpha: 0.55),

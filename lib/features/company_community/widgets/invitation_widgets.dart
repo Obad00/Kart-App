@@ -152,7 +152,7 @@ class InvitationListTile extends StatelessWidget {
               style: const TextStyle(
                   fontFamily: KartType.titles,
                   fontWeight: FontWeight.w600,
-                  fontSize: 13,
+                  fontSize: KartType.secondary,
                   color: _themeBlue),
             ),
           ),

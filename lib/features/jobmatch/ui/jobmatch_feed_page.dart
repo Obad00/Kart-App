@@ -1,3 +1,4 @@
+import '../../../core/theme/kart_type.dart';
 import 'dart:math';
 
 import 'package:cached_network_image/cached_network_image.dart';
@@ -152,7 +153,7 @@ class _JobMatchFeedPageState extends State<JobMatchFeedPage> {
         text: TextSpan(
           style: const TextStyle(
             fontFamily: 'Syne',
-            fontSize: 22,
+            fontSize: KartType.tabTitle,
             fontWeight: FontWeight.w800,
           ),
           children: [
@@ -235,7 +236,7 @@ class _JobMatchFeedPageState extends State<JobMatchFeedPage> {
                       Text(
                         'Trouvez votre prochaine opportunité.',
                         style: TextStyle(
-                          fontSize: 15,
+                          fontSize: KartType.cardTitle,
                           fontWeight: FontWeight.w800,
                           height: 1.3,
                           // Pleine opacité (pas les 60% ci-dessous) : couleur
@@ -249,7 +250,7 @@ class _JobMatchFeedPageState extends State<JobMatchFeedPage> {
                         'Des offres adaptées à votre profil, en quelques '
                         'gestes.',
                         style: TextStyle(
-                          fontSize: 15,
+                          fontSize: KartType.cardTitle,
                           fontWeight: FontWeight.w500,
                           height: 1.3,
                           color: colors.onSurface.withValues(alpha: 0.6),
@@ -413,7 +414,7 @@ class _JobMatchFeedPageState extends State<JobMatchFeedPage> {
         Text(
           label,
           style: TextStyle(
-            fontSize: 11.5,
+            fontSize: KartType.smallest,
             fontWeight: FontWeight.w600,
             color: colors.onSurface.withValues(alpha: 0.55),
           ),
@@ -485,7 +486,7 @@ class _JobMatchFeedPageState extends State<JobMatchFeedPage> {
                   : 'Aucune offre pour le moment',
               textAlign: TextAlign.center,
               style: TextStyle(
-                  fontSize: 17,
+                  fontSize: KartType.sectionTitle,
                   fontWeight: FontWeight.w700,
                   color: colors.onSurface),
             ),
@@ -496,7 +497,7 @@ class _JobMatchFeedPageState extends State<JobMatchFeedPage> {
                   : 'Ajoutez des compétences à votre profil pour recevoir des suggestions d\'offres correspondantes.',
               textAlign: TextAlign.center,
               style: TextStyle(
-                  fontSize: 14, color: colors.onSurface.withValues(alpha: 0.5)),
+                  fontSize: KartType.body, color: colors.onSurface.withValues(alpha: 0.5)),
             ),
             const SizedBox(height: 24),
             if (hasActiveFilters)
@@ -510,7 +511,7 @@ class _JobMatchFeedPageState extends State<JobMatchFeedPage> {
                   foregroundColor: Colors.white,
                   textStyle: const TextStyle(
                     fontFamily: 'Syne',
-                    fontSize: 15,
+                    fontSize: KartType.cardTitle,
                     fontWeight: FontWeight.w600,
                   ),
                 ),
@@ -536,7 +537,7 @@ class _JobMatchFeedPageState extends State<JobMatchFeedPage> {
                   // ProfilePage.
                   textStyle: const TextStyle(
                     fontFamily: 'Syne',
-                    fontSize: 15,
+                    fontSize: KartType.cardTitle,
                     fontWeight: FontWeight.w600,
                   ),
                 ),
@@ -613,7 +614,7 @@ class _JobMatchFeedPageState extends State<JobMatchFeedPage> {
                   const Text(
                     "C'est un match ! 🎉",
                     style: TextStyle(
-                        fontSize: 26,
+                        fontSize: KartType.tabTitle,
                         fontWeight: FontWeight.w900,
                         color: Colors.white),
                   ),
@@ -621,7 +622,7 @@ class _JobMatchFeedPageState extends State<JobMatchFeedPage> {
                   Text(
                     'Vous et ${match.companyName} êtes intéressés l\'un par l\'autre pour "${match.jobTitle}".',
                     textAlign: TextAlign.center,
-                    style: const TextStyle(fontSize: 15, color: Colors.white70),
+                    style: const TextStyle(fontSize: KartType.cardTitle, color: Colors.white70),
                   ),
                   const SizedBox(height: 36),
                   // Empilés (plutôt que côte à côte) : deux boutons
@@ -726,7 +727,7 @@ class _JobMatchFeedPageState extends State<JobMatchFeedPage> {
                 const Text(
                   'Bravo ! 🎉',
                   style: TextStyle(
-                    fontSize: 20,
+                    fontSize: KartType.tabTitle,
                     fontWeight: FontWeight.w900,
                     color: Colors.white,
                   ),
@@ -736,7 +737,7 @@ class _JobMatchFeedPageState extends State<JobMatchFeedPage> {
                   "Vous avez aimé l'offre",
                   textAlign: TextAlign.center,
                   style: TextStyle(
-                    fontSize: 13,
+                    fontSize: KartType.secondary,
                     color: Colors.white.withValues(alpha: 0.85),
                   ),
                 ),
@@ -746,7 +747,7 @@ class _JobMatchFeedPageState extends State<JobMatchFeedPage> {
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
                   style: const TextStyle(
-                    fontSize: 15,
+                    fontSize: KartType.cardTitle,
                     fontWeight: FontWeight.w800,
                     color: Colors.white,
                   ),

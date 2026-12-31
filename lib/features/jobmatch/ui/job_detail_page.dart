@@ -1,3 +1,4 @@
+import '../../../core/theme/kart_type.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import '../../../core/network/api_endpoints.dart';
@@ -184,7 +185,7 @@ class _JobDetailSheetContent extends StatelessWidget {
                                 child: Text(
                                   companyName,
                                   style: TextStyle(
-                                    fontSize: 15,
+                                    fontSize: KartType.cardTitle,
                                     fontWeight: FontWeight.w700,
                                     color: colors.onSurface,
                                   ),
@@ -202,7 +203,7 @@ class _JobDetailSheetContent extends StatelessWidget {
                             Text(
                               metaParts,
                               style: TextStyle(
-                                fontSize: 12.5,
+                                fontSize: KartType.label,
                                 color: colors.onSurface.withValues(alpha: 0.55),
                               ),
                               maxLines: 1,
@@ -214,7 +215,7 @@ class _JobDetailSheetContent extends StatelessWidget {
                             Text(
                               'Publiée ${relativeTimeLabel(publishedAt!)}',
                               style: TextStyle(
-                                fontSize: 11.5,
+                                fontSize: KartType.smallest,
                                 color: colors.onSurface.withValues(alpha: 0.4),
                               ),
                             ),
@@ -229,7 +230,7 @@ class _JobDetailSheetContent extends StatelessWidget {
                   title,
                   style: TextStyle(
                     fontFamily: 'Syne',
-                    fontSize: 22,
+                    fontSize: KartType.tabTitle,
                     fontWeight: FontWeight.w800,
                     color: colors.onSurface,
                   ),
@@ -246,7 +247,7 @@ class _JobDetailSheetContent extends StatelessWidget {
                       Text(
                         '$score% de correspondance avec votre profil',
                         style: const TextStyle(
-                          fontSize: 12.5,
+                          fontSize: KartType.label,
                           fontWeight: FontWeight.w600,
                           color: jobMatchAccent,
                         ),
@@ -259,7 +260,7 @@ class _JobDetailSheetContent extends StatelessWidget {
                   Text(
                     _salaryLabel!,
                     style: const TextStyle(
-                      fontSize: 17,
+                      fontSize: KartType.sectionTitle,
                       fontWeight: FontWeight.w800,
                       color: Color(0xFF16A34A),
                     ),
@@ -282,7 +283,7 @@ class _JobDetailSheetContent extends StatelessWidget {
                 Text(
                   'À propos du poste',
                   style: TextStyle(
-                    fontSize: 15,
+                    fontSize: KartType.cardTitle,
                     fontWeight: FontWeight.w700,
                     color: colors.onSurface,
                   ),
@@ -293,7 +294,7 @@ class _JobDetailSheetContent extends StatelessWidget {
                       ? 'Aucune description fournie pour cette offre.'
                       : description!,
                   style: TextStyle(
-                    fontSize: 14,
+                    fontSize: KartType.body,
                     height: 1.6,
                     color: colors.onSurface.withValues(alpha: 0.75),
                   ),
@@ -386,7 +387,7 @@ class _JobDetailSheetContent extends StatelessWidget {
         Text(
           label,
           style: TextStyle(
-            fontSize: 11.5,
+            fontSize: KartType.smallest,
             fontWeight: FontWeight.w600,
             color: colors.onSurface.withValues(alpha: 0.55),
           ),
@@ -402,7 +403,7 @@ class _JobDetailSheetContent extends StatelessWidget {
         style: const TextStyle(
           fontFamily: 'Syne',
           fontWeight: FontWeight.w800,
-          fontSize: 20,
+          fontSize: KartType.tabTitle,
           color: jobMatchAccent,
         ),
       ),
@@ -420,7 +421,7 @@ class _JobDetailSheetContent extends StatelessWidget {
       child: Text(
         label,
         style: TextStyle(
-          fontSize: 12,
+          fontSize: KartType.label,
           fontWeight: FontWeight.w600,
           color: colors.onSurface.withValues(alpha: 0.7),
         ),

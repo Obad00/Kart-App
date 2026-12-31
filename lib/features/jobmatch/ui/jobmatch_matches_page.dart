@@ -1,3 +1,4 @@
+import '../../../core/theme/kart_type.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:showcaseview/showcaseview.dart';
@@ -257,9 +258,9 @@ class _JobMatchMatchesPageState extends State<JobMatchMatchesPage>
                   // "Sauvées" à la taille d'origine tronquait/débordait
                   // dans des onglets à largeur égale.
                   labelStyle: const TextStyle(
-                      fontSize: 11.5, fontWeight: FontWeight.w700),
+                      fontSize: KartType.smallest, fontWeight: FontWeight.w700),
                   unselectedLabelStyle: const TextStyle(
-                      fontSize: 11.5, fontWeight: FontWeight.w600),
+                      fontSize: KartType.smallest, fontWeight: FontWeight.w600),
                   tabs: const [
                     Tab(text: 'Matchs'),
                     Tab(text: 'Aimées'),
@@ -350,13 +351,13 @@ class _JobMatchMatchesPageState extends State<JobMatchMatchesPage>
             Text(
               '$value',
               style: TextStyle(
-                  fontSize: 20, fontWeight: FontWeight.w800, color: color),
+                  fontSize: KartType.tabTitle, fontWeight: FontWeight.w800, color: color),
             ),
             const SizedBox(height: 2),
             Text(
               label,
               style: TextStyle(
-                  fontSize: 11,
+                  fontSize: KartType.smallest,
                   fontWeight: FontWeight.w600,
                   color: colors.onSurface.withValues(alpha: 0.5)),
             ),
@@ -518,7 +519,7 @@ class _JobMatchMatchesPageState extends State<JobMatchMatchesPage>
                 const SizedBox(height: 2),
                 Text(subtitle,
                     style: TextStyle(
-                        fontSize: 13,
+                        fontSize: KartType.secondary,
                         color: colors.onSurface.withValues(alpha: 0.5))),
               ],
             ),

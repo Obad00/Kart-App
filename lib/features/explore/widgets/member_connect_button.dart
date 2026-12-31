@@ -8,25 +8,36 @@ import '../models/explore_user.dart';
 import '../providers/connection_store.dart';
 import 'connect_action_button.dart';
 
-/// Mise en relation dans la page d'une communauté. Même état et mêmes
+/// Mise en relation dans une communauté ou un événement. Même état et mêmes
 /// messages que [ConnectActionButton], dessinés en aplats.
 ///
-/// Rond posé sur la photo : plus, horloge, enveloppe ou coche.
+/// Rond posé sur la photo, ou à droite d'une ligne ([onPhoto] false) : plus,
+/// horloge, enveloppe ou coche.
 class MemberConnectButton extends StatelessWidget {
   static const double _round = 36;
 
-  final ExploreUser user;
+  final int userId;
+  final String userName;
+  final ConnectionStatus initialStatus;
+  final int? initialRequestId;
+  final bool onPhoto;
 
-  const MemberConnectButton({super.key, required this.user});
+  const MemberConnectButton({
+    super.key,
+    required this.userId,
+    required this.userName,
+    required this.initialStatus,
+    this.initialRequestId,
+    this.onPhoto = true,
+  });
 
   @override
   Widget build(BuildContext context) => ListenableBuilder(
         listenable: ConnectionStore.instance,
         builder: (context, _) {
           final store = ConnectionStore.instance;
-          final link = store.linkOf(user.id,
-              fallback: user.connectionStatus, fallbackRequestId: user.connectionRequestId);
-          return _build(context, link, store.isBusy(user.id));
+          final link = store.linkOf(userId, fallback: initialStatus, fallbackRequestId: initialRequestId);
+          return _build(context, link, store.isBusy(userId));
         },
       );
 
@@ -35,13 +46,13 @@ class MemberConnectButton extends StatelessWidget {
     switch (link.status) {
       case ConnectionStatus.none:
         return TouchTarget(
-          label: 'Se connecter avec ${user.name}',
-          onTap: busy ? null : () => sendConnectionRequest(context, userId: user.id, userName: user.name),
+          label: 'Se connecter avec $userName',
+          onTap: busy ? null : () => sendConnectionRequest(context, userId: userId, userName: userName),
           child: _face(context, Icons.add_rounded, busy: busy, filled: true),
         );
       case ConnectionStatus.pendingSent:
         return TouchTarget(
-          label: 'Demande envoyée à ${user.name}, annuler',
+          label: 'Demande envoyée à $userName, annuler',
           onTap: busy || requestId == null ? null : () => _confirmCancel(context, requestId),
           child: _face(context, Icons.schedule_rounded, busy: busy),
         );
@@ -51,14 +62,14 @@ class MemberConnectButton extends StatelessWidget {
         return Semantics(
           button: true,
           container: true,
-          label: 'Répondre à la demande de ${user.name}',
+          label: 'Répondre à la demande de $userName',
           child: GlassMenuButton<bool>(
             itemBuilder: (_) => const [
               GlassMenuItem(value: true, icon: Icons.check_rounded, title: 'Accepter'),
               GlassMenuItem(value: false, icon: Icons.close_rounded, title: 'Refuser'),
             ],
             onSelected: (accept) => respondToRequest(context,
-                userId: user.id, userName: user.name, requestId: requestId, accept: accept),
+                userId: userId, userName: userName, requestId: requestId, accept: accept),
             child: ConstrainedBox(
               constraints: _touch,
               child: Center(widthFactor: 1, heightFactor: 1, child: face),
@@ -68,7 +79,7 @@ class MemberConnectButton extends StatelessWidget {
       case ConnectionStatus.contact:
         // Un état : le contact se gère depuis l'onglet Contacts.
         return Semantics(
-          label: '${user.name} est dans vos contacts',
+          label: '$userName est dans vos contacts',
           excludeSemantics: true,
           child: ConstrainedBox(
             constraints: _touch,
@@ -88,12 +99,12 @@ class MemberConnectButton extends StatelessWidget {
     final confirmed = await GlassDialog.confirm(
       context,
       title: 'Annuler la demande ?',
-      message: 'Votre demande à ${user.name} sera retirée.',
+      message: 'Votre demande à $userName sera retirée.',
       cancelLabel: 'Garder',
       confirmLabel: 'Annuler la demande',
     );
     if (confirmed && context.mounted) {
-      cancelConnectionRequest(context, userId: user.id, userName: user.name, requestId: requestId);
+      cancelConnectionRequest(context, userId: userId, userName: userName, requestId: requestId);
     }
   }
 
@@ -102,15 +113,19 @@ class MemberConnectButton extends StatelessWidget {
       {bool busy = false, bool filled = false, bool state = false}) {
     final tokens = KartTokens.of(context);
     // Liseré blanc : le rond bleu se détache aussi d'un fond bleu.
-    final color = filled ? Colors.white : (state ? tokens.activeBlue : KartTokens.night);
+    final color = filled
+        ? Colors.white
+        : state
+            ? (onPhoto ? tokens.activeBlue : KartTokens.readableBlue(context))
+            : (onPhoto ? KartTokens.night : tokens.textPrimary);
     return Container(
       width: _round,
       height: _round,
       alignment: Alignment.center,
       decoration: BoxDecoration(
-        color: filled ? KartTokens.fillBlue : Colors.white,
+        color: filled ? KartTokens.fillBlue : (onPhoto ? Colors.white : KartTokens.sheetBlock(context)),
         shape: BoxShape.circle,
-        border: Border.all(color: Colors.white, width: 2),
+        border: onPhoto ? Border.all(color: Colors.white, width: 2) : null,
       ),
       child: busy
           ? SizedBox.square(dimension: 14, child: CircularProgressIndicator(strokeWidth: 2, color: color))

@@ -1,3 +1,4 @@
+import '../../../core/theme/kart_type.dart';
 import 'package:flutter/material.dart';
 import '../../../shared/widgets/glass_sheet.dart';
 
@@ -45,7 +46,7 @@ void showJobDetailsSheet(
                 Text(
                   title,
                   style: TextStyle(
-                    fontSize: 20,
+                    fontSize: KartType.tabTitle,
                     fontWeight: FontWeight.w800,
                     color: colors.onSurface,
                   ),
@@ -56,7 +57,7 @@ void showJobDetailsSheet(
                       .where((v) => (v ?? '').isNotEmpty)
                       .join(' · '),
                   style: TextStyle(
-                    fontSize: 14,
+                    fontSize: KartType.body,
                     color: colors.onSurface.withValues(alpha: 0.55),
                     fontWeight: FontWeight.w500,
                   ),
@@ -69,7 +70,7 @@ void showJobDetailsSheet(
                           ? 'Aucune description fournie pour cette offre.'
                           : description,
                       style: TextStyle(
-                        fontSize: 14,
+                        fontSize: KartType.body,
                         height: 1.6,
                         color: colors.onSurface.withValues(alpha: 0.85),
                       ),

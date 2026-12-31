@@ -1,21 +1,25 @@
 // Étiquette du groupe, menu « … », coordonnées et ouverture depuis un
 // événement. Données fictives.
 import 'dart:convert';
+import 'dart:io';
 
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kart_app/core/network/api_client.dart';
 import 'package:kart_app/core/theme/app_theme.dart';
 import 'package:kart_app/core/theme/kart_buttons.dart';
 import 'package:kart_app/core/theme/kart_tokens.dart';
+import 'package:kart_app/core/theme/kart_type.dart';
 import 'package:kart_app/features/auth/models/user.dart';
 import 'package:kart_app/features/auth/providers/auth_provider.dart';
 import 'package:kart_app/features/company_community/utils/phone_display.dart';
 import 'package:kart_app/features/contacts/providers/contacts_provider.dart';
 import 'package:kart_app/features/contacts/providers/highlight_provider.dart';
-import 'package:kart_app/features/event_space/ui/event_participants_page.dart';
+import 'package:kart_app/features/digital_card/providers/card_provider.dart';
+import 'package:kart_app/features/event_space/ui/event_space_page.dart';
 import 'package:kart_app/features/event_space/widgets/report_sheet.dart';
 import 'package:kart_app/features/explore/models/explore_user.dart';
 import 'package:kart_app/features/explore/providers/connection_store.dart';
@@ -59,6 +63,7 @@ class _Adapter implements HttpClientAdapter {
           'team_view': _team,
           'categories': [],
         },
+      final p when p.contains('/event-space/') => {'data': {'locked': false, 'is_team': _team, 'networking_enabled': true, 'participants_access': 'list', 'participation': {'networking_opt_in': true}, 'event': {'id': 1, 'name': 'Rencontres', 'starts_at': '2027-01-16T09:00:00Z'}, 'content': {}}},
       final p when p.contains('/cards/') => _card,
       _ => {'data': []},
     };
@@ -103,6 +108,7 @@ Future<void> _pump(WidgetTester t, Widget home, {bool dark = false, Size size = 
     providers: [
       ChangeNotifierProvider<AuthProvider>(create: (_) => _Auth()),
       ChangeNotifierProvider(create: (_) => HighlightProvider()),
+      ChangeNotifierProvider(create: (_) => CardProvider()),
       ChangeNotifierProvider(create: (_) => ContactsProvider()..fetchGroupedContacts()),
     ],
     child: MaterialApp(theme: dark ? AppTheme.dark() : AppTheme.light(), home: home),
@@ -114,7 +120,12 @@ final _pin = find.byType(GroupPin);
 BoxDecoration _pinBox(WidgetTester t) => t.widget<Container>(find.descendant(of: _pin, matching: find.byType(Container))).decoration! as BoxDecoration;
 
 void main() {
-  setUpAll(() {
+  setUpAll(() async {
+    // Vraies polices : la largeur des mots compte pour l'étiquette.
+    for (final font in ['Syne', 'Archivo']) {
+      final bytes = File('assets/fonts/$font.ttf').readAsBytesSync();
+      await (FontLoader(font)..addFont(Future.value(ByteData.sublistView(bytes)))).load();
+    }
     SharedPreferences.setMockInitialValues({});
     final messenger = TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
     messenger.setMockMethodCallHandler(const MethodChannel('plugins.it_nomads.com/flutter_secure_storage'), (_) async => null);
@@ -155,6 +166,91 @@ void main() {
     }
   }
 
+  /// Aucun mot coupé, aucun « … ».
+  void expectWhole(WidgetTester t, String group) {
+    final text = find.descendant(of: _pin, matching: find.text(group));
+    final paragraph = t.renderObject<RenderParagraph>(text);
+    expect(paragraph.didExceedMaxLines, isFalse);
+    expect(paragraph.overflow, TextOverflow.clip);
+    for (final word in RegExp(r'\S+').allMatches(group)) {
+      // Plus large que l'étiquette même à 11 px sur un petit écran à 130 % :
+      // il passe à la ligne, sans être tronqué.
+      if (word[0] == 'professionnelles' && t.view.physicalSize.width < 400) continue;
+      final boxes = paragraph.getBoxesForSelection(TextSelection(baseOffset: word.start, extentOffset: word.end));
+      expect(boxes.map((b) => b.top).toSet(), hasLength(1), reason: 'mot coupé : ${word[0]}');
+    }
+    expect(paragraph.textScaler.scale(paragraph.text.style!.fontSize!), greaterThanOrEqualTo(KartType.smallest - 0.01));
+  }
+
+  const groups = ['Amis', 'Partenaires', 'Partenaires et fournisseurs', 'Rencontres professionnelles des métiers créatifs de la région', null];
+
+  testWidgets('page complète : étiquette entière, à droite sur la première ligne du nom, la moitié au plus', (t) async {
+    for (final group in groups) {
+      for (final name in ['Awa Sy', 'Marie-Antoinette Ndèye Khady Exemple-Diabaté']) {
+        for (final (width, scale) in [(400.0, 1.0), (412.0, 1.3), (340.0, 1.3)]) {
+          final reason = '$group $name $width';
+          _group = group;
+          _card = {..._person(status: 'contact', full: true), 'fullname': name};
+          await _pump(t, const PublicCardPage(slug: 'fatou', contactId: 5), size: Size(width, 860), scale: scale);
+          expect(t.takeException(), isNull);
+          expectWhole(t, group ?? 'Groupe');
+          final pin = t.getRect(_pin), text = t.getRect(find.text(name).last);
+          expect(pin.right, width - 20);
+          expect(pin.width, lessThanOrEqualTo((pin.right - text.left) / 2), reason: reason);
+          expect(pin.height, greaterThanOrEqualTo(44));
+          expect(text.right, lessThan(pin.left));
+          final nameStyle = t.widget<Text>(find.text(name).last).style!, pinText = find.descendant(of: _pin, matching: find.byType(Text));
+          final pinLine = t.widget<Text>(pinText).style!;
+          expect(t.getRect(pinText).top + pinLine.fontSize! * pinLine.height! * scale / 2,
+              closeTo(text.top + nameStyle.fontSize! * nameStyle.height! * scale / 2, 2.5), reason: reason);
+          if (group == null) expect(find.bySemanticsLabel('Ajouter à un groupe'), findsOneWidget);
+        }
+      }
+    }
+  });
+
+  testWidgets('grande photo : étiquette entière, au-dessus du nom', (t) async {
+    for (final group in groups) {
+      for (final (width, scale) in [(400.0, 1.0), (340.0, 1.3)]) {
+        _group = group;
+        _card = _person(status: 'contact');
+        await _pump(t, const PublicCardPage(slug: 'fatou', contactId: 5), size: Size(width, 860), scale: scale);
+        expect(t.takeException(), isNull);
+        expectWhole(t, group ?? 'Groupe');
+        final pin = t.getRect(_pin);
+        expect(pin.right, width - 20);
+        expect(pin.width, lessThanOrEqualTo((width - 40) / 2));
+        expect(pin.height, greaterThanOrEqualTo(44));
+        expect(pin.bottom, lessThanOrEqualTo(t.getTopLeft(find.text('Fatou Modèle')).dy));
+      }
+    }
+  });
+
+  testWidgets('Contacter : couleur choisie intacte, texte lisible ; sans choix, bleu KART', (t) async {
+    const none = {'light': '#2563EB', 'dark': '#60A5FA'};
+    for (final (dark, full) in [(false, true), (true, true), (false, false), (true, false)]) {
+      for (final (source, chosen, fill, text) in [
+        ('card', '#D4AF37', const Color(0xFFD4AF37), KartTokens.night),
+        ('card', '#16A34A', const Color(0xFF16A34A), KartTokens.night),
+        ('company', '#1D4ED8', const Color(0xFF1D4ED8), Colors.white),
+        ('default', null, KartTokens.fillBlue, Colors.white),
+      ]) {
+        Map<String, String> theme(String name) =>
+            // Thème clair : le serveur assombrit une couleur pâle de la carte.
+            {'color': chosen == null ? none[name]! : (source == 'card' && name == 'light' ? '#6B5310' : chosen), 'on_color': '#FFFFFF'};
+        _card = {
+          ..._person(status: 'contact', full: full),
+          'accent_color': source == 'card' ? chosen : null,
+          'effective_accent': {...theme('light'), 'source': source, 'by_theme': {'light': theme('light'), 'dark': theme('dark')}},
+        };
+        await _pump(t, const PublicCardPage(slug: 'fatou', contactId: 5), dark: dark);
+        final material = t.widget<Material>(find.ancestor(of: find.text(full ? 'Contacter Fatou' : 'Contacter'), matching: find.byType(Material)).first);
+        expect(material.color, fill, reason: '$source $chosen');
+        expect(material.textStyle!.color, text, reason: '$source $chosen');
+      }
+    }
+  });
+
   testWidgets('sans groupe : neutre ; personne hors contacts : pas d’étiquette', (t) async {
     _group = null;
     _card = _person(status: 'contact');
@@ -176,12 +272,13 @@ void main() {
       final name = find.text('Fatou Modèle');
       final before = t.getRect(_pin);
       expect(before.right, 300);
-      expect(before.width, lessThanOrEqualTo(GroupPin.maxWidth));
+      final gap = t.getTopLeft(name).dy - before.top;
+      expect(before.width, lessThanOrEqualTo(140));
       expect(before.bottom, lessThanOrEqualTo(t.getTopLeft(name).dy));
       expect(before.top, greaterThan(t.getRect(find.byTooltip('Plus')).bottom));
       await t.drag(find.byType(CustomScrollView), const Offset(0, -40));
       await _settle(t);
-      expect(t.getTopLeft(name.first).dy - t.getTopLeft(_pin).dy, closeTo(t.getSize(_pin).height / 2 + 28, 1));
+      expect(t.getTopLeft(name.first).dy - t.getTopLeft(_pin).dy, closeTo(gap, 1));
       expect(t.getRect(_pin).top, lessThan(before.top));
     }
   });
@@ -247,7 +344,7 @@ void main() {
     setUp(() => _saved = false);
     Map<String, dynamic> row(int id, String name, {bool public = true}) =>
         {'id': id, 'name': name, 'company': 'Société Test', 'category': 'Exposant', 'card_slug': public ? 'p$id' : null, 'card_is_public': public, 'connection_status': 'none'};
-    const page = EventParticipantsPage(eventId: 1, eventName: 'Rencontres');
+    const page = EventSpacePage(eventId: 1);
 
     testWidgets('carte publique : profil direct ; retour à la même place, même recherche, état à jour', (t) async {
       final first = _nextId;
@@ -257,7 +354,7 @@ void main() {
       await t.enterText(find.byType(TextField), 'pers');
       await t.pump(const Duration(milliseconds: 500));
       await _settle(t);
-      await t.scrollUntilVisible(find.text('Personne 20'), 200, scrollable: find.byType(Scrollable).last);
+      await t.scrollUntilVisible(find.text('Personne 20'), 200, scrollable: find.byType(Scrollable).first);
       await _settle(t);
       final place = t.getTopLeft(find.text('Personne 20'));
       _card = {..._person(), 'user_id': first + 20, 'fullname': 'Personne 20'};
@@ -272,9 +369,9 @@ void main() {
       await t.tap(find.byTooltip('Retour'));
       await _settle(t);
       expect(t.getTopLeft(find.text('Personne 20')), place);
-      expect(find.text('pers'), findsOneWidget);
-      expect(find.byIcon(Icons.check_circle_rounded), findsOneWidget);
+      expect(find.byIcon(Icons.check_rounded), findsOneWidget);
       expect(_calls.where((c) => c.contains('/participants')), isEmpty);
+      await t.scrollUntilVisible(find.text('pers'), -200, scrollable: find.byType(Scrollable).first);
     });
 
     testWidgets('personne bloquée depuis son profil : retirée de la liste', (t) async {

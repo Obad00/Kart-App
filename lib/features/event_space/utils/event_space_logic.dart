@@ -121,13 +121,69 @@ bool isHttpsUrl(String? value) {
   return uri != null && uri.scheme == 'https' && uri.host.isNotEmpty;
 }
 
-String _plain(String? value) => (value ?? '')
-    .toLowerCase()
-    .replaceAll(RegExp(r'[\s,.;·–-]+'), ' ')
-    .trim();
+const _accents = {
+  'à': 'a', 'â': 'a', 'ä': 'a', 'á': 'a', 'ç': 'c', 'é': 'e', 'è': 'e', 'ê': 'e', 'ë': 'e',
+  'î': 'i', 'ï': 'i', 'í': 'i', 'ô': 'o', 'ö': 'o', 'ó': 'o', 'ù': 'u', 'û': 'u', 'ü': 'u', 'œ': 'oe', 'ñ': 'n',
+};
 
-/// Même adresse, à la ponctuation et aux majuscules près.
-bool sameAddress(String? a, String? b) => _plain(a).isNotEmpty && _plain(a) == _plain(b);
+const _addressShort = {
+  'av': 'avenue', 'ave': 'avenue', 'bd': 'boulevard', 'bld': 'boulevard', 'blvd': 'boulevard',
+  'rte': 'route', 'st': 'saint', 'ste': 'sainte', 'pl': 'place', 'imm': 'immeuble',
+};
+
+/// Mots sans valeur pour comparer deux adresses.
+const _addressFiller = {'a', 'au', 'aux', 'd', 'de', 'des', 'du', 'en', 'et', 'l', 'la', 'le', 'les', 'senegal'};
+
+/// Mots d'une adresse, sans accent, ponctuation ni abréviation.
+Set<String> _addressWords(String? value) {
+  final plain = (value ?? '')
+      .toLowerCase()
+      .split('')
+      .map((c) => _accents[c] ?? c)
+      .join()
+      // « C.I.C.A.D. » → « cicad ».
+      .replaceAllMapped(RegExp(r'\b(?:[a-z]\.){2,}[a-z]?'), (m) => m[0]!.replaceAll('.', ''));
+  return RegExp(r'[a-z0-9]+')
+      .allMatches(plain)
+      .map((m) => _addressShort[m[0]] ?? m[0]!)
+      .where((w) => !_addressFiller.contains(w))
+      .toSet();
+}
+
+/// Même adresse écrite de deux façons : accents, ponctuation, abréviations et
+/// ordre des mots ignorés, et l'une peut être plus complète que l'autre.
+bool sameAddress(String? a, String? b) {
+  final x = _addressWords(a), y = _addressWords(b);
+  if (x.isEmpty || y.isEmpty) return false;
+  return x.length <= y.length ? y.containsAll(x) : x.containsAll(y);
+}
+
+/// La plus complète de deux écritures de la même adresse ; à égalité, [a].
+String fullerAddress(String a, String b) => _addressWords(b).length > _addressWords(a).length ? b : a;
+
+/// Itinéraire vers [place] : Plans sur iPhone, Google Maps ailleurs.
+Uri itineraryUri(String place, {required bool apple}) => apple
+    ? Uri.https('maps.apple.com', '/', {'daddr': place})
+    : Uri.https('www.google.com', '/maps/dir/', {'api': '1', 'destination': place});
+
+/// Heure telle que saisie par l'organisateur, comme dans le programme.
+String _eventTime(DateTime date) {
+  final d = date.toUtc();
+  return '${d.hour.toString().padLeft(2, '0')}:${d.minute.toString().padLeft(2, '0')}';
+}
+
+/// « 09:00 – 18:00 », « Dès 09:00 », ou vide si l'heure n'est pas connue.
+///
+/// Sans heure de fin saisie, l'API en calcule une (fin de journée, ou huit
+/// heures après un début en soirée) : elle n'est pas affichée.
+String eventHoursLabel(DateTime? start, DateTime? end) {
+  if (start == null) return '';
+  final s = start.toUtc(), e = end?.toUtc();
+  if (s.hour == 0 && s.minute == 0) return '';
+  final sameDay = e != null && e.year == s.year && e.month == s.month && e.day == s.day;
+  final computed = e == null || (e.hour == 23 && e.minute == 59) || (s.hour >= 16 && e.difference(s) == const Duration(hours: 8));
+  return sameDay && !computed ? '${_eventTime(s)} – ${_eventTime(e)}' : 'Dès ${_eventTime(s)}';
+}
 
 /// Même site : majuscules du domaine, « www. » et « / » final ignorés.
 bool sameWebsite(String? a, String? b) {

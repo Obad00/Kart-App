@@ -79,38 +79,12 @@ class CommunityHeader extends StatelessWidget {
 
   Widget _people(Community community) {
     final photos = members.where((m) => m.avatar?.isNotEmpty == true).take(community.isJoined ? 4 : 5).toList();
-    const size = 36.0;
-    const step = 22.0;
     final count = community.membersCount;
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
         if (photos.isNotEmpty) ...[
-          ExcludeSemantics(
-            child: SizedBox(
-              height: size,
-              width: size + (photos.length - 1) * step,
-              child: Stack(children: [
-                for (final (i, member) in photos.indexed)
-                  Positioned(
-                    left: i * step,
-                    child: Container(
-                      width: size,
-                      height: size,
-                      padding: const EdgeInsets.all(2),
-                      decoration: BoxDecoration(color: palette.background, shape: BoxShape.circle),
-                      child: ClipOval(
-                        child: MemberPhoto(
-                            avatar: member.avatar,
-                            name: member.name,
-                            color: const Color(0xFF6B7280),
-                            initialsSize: 12),
-                      ),
-                    ),
-                  ),
-              ]),
-            ),
-          ),
+          OverlappingFaces(people: [for (final m in photos) (avatar: m.avatar, name: m.name)], ring: palette.background),
           const SizedBox(width: 8),
         ],
         Flexible(

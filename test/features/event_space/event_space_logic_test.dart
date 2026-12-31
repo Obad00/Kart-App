@@ -104,4 +104,31 @@ void main() {
     expect(sameWebsite('https://exemple.test/a', 'https://exemple.test/b'), isFalse);
     expect(sameWebsite(null, null), isFalse);
   });
+
+  test('même adresse écrite de deux façons', () {
+    expect(sameAddress('Bd du Général-de-Gaulle, Dakar', 'boulevard du general de gaulle Dakar, Sénégal'), isTrue);
+    expect(sameAddress('C.I.C.A.D., Diamniadio', 'Diamniadio, CICAD'), isTrue);
+    expect(sameAddress('Hôtel Exemple, Dakar', 'Hôtel Exemple, Rte des Almadies, Dakar'), isTrue);
+    expect(sameAddress('12 rue Exemple, Dakar', '14 rue Exemple, Dakar'), isFalse);
+    expect(sameAddress('de la', 'du'), isFalse);
+    expect(fullerAddress('Hôtel Exemple, Dakar', 'Hôtel Exemple, Rte des Almadies, Dakar'), contains('Almadies'));
+    expect(fullerAddress('Hôtel Exemple, Dakar', 'HOTEL EXEMPLE DAKAR'), 'Hôtel Exemple, Dakar');
+  });
+
+  test('heures : jamais une fin calculée par le serveur', () {
+    String label(String start, String? end) => eventHoursLabel(DateTime.parse(start), end == null ? null : DateTime.parse(end));
+    expect(label('2027-01-16T09:00:00+00:00', '2027-01-16T17:00:00+00:00'), '09:00 – 17:00');
+    expect(label('2027-01-16T09:00:00+00:00', '2027-01-16T23:59:59+00:00'), 'Dès 09:00');
+    expect(label('2027-01-16T20:00:00+00:00', '2027-01-17T04:00:00+00:00'), 'Dès 20:00');
+    expect(label('2027-01-16T09:00:00+00:00', '2027-01-18T18:00:00+00:00'), 'Dès 09:00');
+    expect(label('2027-01-16T00:00:00+00:00', '2027-01-16T23:59:59+00:00'), '');
+    expect(eventHoursLabel(null, null), '');
+  });
+
+  test('itinéraire : Plans sur iPhone, Google Maps ailleurs', () {
+    expect(itineraryUri('Hôtel & Co, Dakar', apple: true).toString(), startsWith('https://maps.apple.com/?daddr=H'));
+    final google = itineraryUri('Hôtel & Co, Dakar', apple: false);
+    expect(google.host, 'www.google.com');
+    expect(google.queryParameters['destination'], 'Hôtel & Co, Dakar');
+  });
 }

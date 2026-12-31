@@ -324,7 +324,7 @@ class _LeadsPageState extends State<LeadsPage> {
                             color: lead.hasContactInfo
                                 ? Colors.white
                                 : colors.onSurface.withValues(alpha: 0.5),
-                            fontSize: 20,
+                            fontSize: KartType.tabTitle,
                             fontWeight: FontWeight.w600,
                           ),
                         ),

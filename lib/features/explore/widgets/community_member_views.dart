@@ -77,6 +77,41 @@ class MemberPhoto extends StatelessWidget {
   }
 }
 
+/// Visages superposés, cerclés de la couleur du fond.
+class OverlappingFaces extends StatelessWidget {
+  static const double size = 36;
+  static const double step = 22;
+
+  final List<({String? avatar, String name})> people;
+  final Color ring;
+
+  const OverlappingFaces({super.key, required this.people, required this.ring});
+
+  @override
+  Widget build(BuildContext context) => ExcludeSemantics(
+        child: SizedBox(
+          height: size,
+          width: size + (people.length - 1) * step,
+          child: Stack(children: [
+            for (final (i, person) in people.indexed)
+              Positioned(
+                left: i * step,
+                child: Container(
+                  width: size,
+                  height: size,
+                  padding: const EdgeInsets.all(2),
+                  decoration: BoxDecoration(color: ring, shape: BoxShape.circle),
+                  child: ClipOval(
+                    child: MemberPhoto(
+                        avatar: person.avatar, name: person.name, color: const Color(0xFF6B7280), initialsSize: KartType.label),
+                  ),
+                ),
+              ),
+          ]),
+        ),
+      );
+}
+
 /// Membres sur deux colonnes, grande photo carrée.
 class CommunityMembersGrid extends StatelessWidget {
   final List<ExploreUser> members;
@@ -129,7 +164,16 @@ class CommunityMembersGrid extends StatelessWidget {
                     initialsSize: 44,
                   ),
                 ),
-                Positioned(right: 6, bottom: 6, child: MemberConnectButton(user: user)),
+                Positioned(
+                  right: 6,
+                  bottom: 6,
+                  child: MemberConnectButton(
+                    userId: user.id,
+                    userName: user.name,
+                    initialStatus: user.connectionStatus,
+                    initialRequestId: user.connectionRequestId,
+                  ),
+                ),
               ],
             ),
           ),

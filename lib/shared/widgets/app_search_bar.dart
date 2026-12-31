@@ -11,12 +11,16 @@ class AppSearchBar extends StatelessWidget {
   final ValueChanged<String> onChanged;
   final Color accentColor;
 
+  /// Fond du champ sur une feuille blanche. Null : fond habituel.
+  final Color? fillColor;
+
   const AppSearchBar({
     super.key,
     required this.controller,
     required this.onChanged,
     this.hintText = 'Rechercher...',
     this.accentColor = const Color(0xFF3B82F6),
+    this.fillColor,
   });
 
   @override
@@ -24,7 +28,7 @@ class AppSearchBar extends StatelessWidget {
     final colors = Theme.of(context).colorScheme;
     final isDark = Theme.of(context).brightness == Brightness.dark;
     // En sombre, un cran plus clair que la page : le champ reste visible.
-    final fill = isDark ? KartTokens.of(context).softFill : colors.surface;
+    final fill = fillColor ?? (isDark ? KartTokens.of(context).softFill : colors.surface);
 
     return ValueListenableBuilder<TextEditingValue>(
       valueListenable: controller,

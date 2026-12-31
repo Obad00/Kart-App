@@ -1,3 +1,4 @@
+import '../../../core/theme/kart_type.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import '../../../core/network/api_endpoints.dart';
@@ -146,7 +147,7 @@ class _JobSwipeCardState extends State<JobSwipeCard>
                     textAlign: TextAlign.center,
                     style: const TextStyle(
                       color: Colors.white,
-                      fontSize: 26,
+                      fontSize: KartType.tabTitle,
                       fontWeight: FontWeight.w900,
                       letterSpacing: 1,
                       height: 1.2,
@@ -297,7 +298,7 @@ class _JobSwipeCardState extends State<JobSwipeCard>
                                     style: const TextStyle(
                                       color: Colors.white,
                                       fontWeight: FontWeight.w700,
-                                      fontSize: 15,
+                                      fontSize: KartType.cardTitle,
                                     ),
                                     maxLines: 1,
                                     overflow: TextOverflow.ellipsis,
@@ -340,7 +341,7 @@ class _JobSwipeCardState extends State<JobSwipeCard>
                               style: const TextStyle(
                                 color: jobMatchAccent,
                                 fontWeight: FontWeight.w800,
-                                fontSize: 13,
+                                fontSize: KartType.secondary,
                               ),
                             ),
                           ),
@@ -354,7 +355,7 @@ class _JobSwipeCardState extends State<JobSwipeCard>
                             child: Text(
                               'Profil correspondant',
                               style: TextStyle(
-                                  color: Colors.white54, fontSize: 11),
+                                  color: Colors.white54, fontSize: KartType.smallest),
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                             ),
@@ -404,7 +405,7 @@ class _JobSwipeCardState extends State<JobSwipeCard>
                                   job.title,
                                   style: const TextStyle(
                                     fontFamily: 'Syne',
-                                    fontSize: 22,
+                                    fontSize: KartType.tabTitle,
                                     fontWeight: FontWeight.w800,
                                     color: Colors.white,
                                   ),
@@ -428,7 +429,7 @@ class _JobSwipeCardState extends State<JobSwipeCard>
                                     job.isRemote ? 'Hybride' : null,
                                   ].whereType<String>().join(' · '),
                                   style: const TextStyle(
-                                      fontSize: 12.5, color: Colors.white60),
+                                      fontSize: KartType.label, color: Colors.white60),
                                   maxLines: 1,
                                   overflow: TextOverflow.ellipsis,
                                 ),
@@ -437,7 +438,7 @@ class _JobSwipeCardState extends State<JobSwipeCard>
                                   Text(
                                     _salaryLabel(job)!,
                                     style: const TextStyle(
-                                      fontSize: 17,
+                                      fontSize: KartType.sectionTitle,
                                       fontWeight: FontWeight.w800,
                                       color: jobMatchAccent,
                                     ),
@@ -474,7 +475,7 @@ class _JobSwipeCardState extends State<JobSwipeCard>
                                   Text(
                                     'Publiée ${relativeTimeLabel(job.publishedAt!)}',
                                     style: const TextStyle(
-                                        fontSize: 11.5,
+                                        fontSize: KartType.smallest,
                                         color: Colors.white38),
                                   ),
                                 ],
@@ -502,7 +503,7 @@ class _JobSwipeCardState extends State<JobSwipeCard>
         style: const TextStyle(
           fontFamily: 'Syne',
           fontWeight: FontWeight.w800,
-          fontSize: 20,
+          fontSize: KartType.tabTitle,
           color: Color(0xFF111111),
         ),
       ),
@@ -527,7 +528,7 @@ class _JobSwipeCardState extends State<JobSwipeCard>
       child: Text(
         label,
         style: const TextStyle(
-          fontSize: 12,
+          fontSize: KartType.label,
           fontWeight: FontWeight.w600,
           color: Colors.white,
         ),

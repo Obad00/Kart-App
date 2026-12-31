@@ -496,7 +496,7 @@ class _ProfilePageState extends State<ProfilePage>
                                       getInitials(fullName, fallback: '?'),
                                   accent: companyColor,
                                   background: colors.surface,
-                                  fontSize: 20,
+                                  fontSize: KartType.tabTitle,
                                 )
                               : null,
                         ),

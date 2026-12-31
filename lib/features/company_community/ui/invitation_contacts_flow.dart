@@ -671,7 +671,7 @@ class _Avatar extends StatelessWidget {
       radius: 20,
       backgroundColor: _themeBlue.withValues(alpha: 0.12),
       child: Text(initials,
-          style: const TextStyle(fontFamily: KartType.titles, fontWeight: FontWeight.w600, fontSize: 13, color: _themeBlue)),
+          style: const TextStyle(fontFamily: KartType.titles, fontWeight: FontWeight.w600, fontSize: KartType.secondary, color: _themeBlue)),
     );
   }
 }

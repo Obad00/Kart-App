@@ -167,7 +167,7 @@ class ContactRow extends StatelessWidget {
                             fontFamily: KartType.titles,
                             color: Colors.white,
                             fontWeight: FontWeight.w600,
-                            fontSize: 15,
+                            fontSize: KartType.cardTitle,
                           ),
                         ),
                       )

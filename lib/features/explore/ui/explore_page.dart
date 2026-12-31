@@ -578,10 +578,10 @@ class _ExplorePageState extends State<ExplorePage> {
   // AppSearchBar n'a pas de hauteur fixe (elle dépend du TextField interne)
   // : 58 était trop juste et provoquait un débordement dans l'en-tête
   // épinglé dès que le champ dépassait de quelques pixels. Marge +6, plus
-  // ce que la police du système ajoute à une ligne de 15 px (Android).
+  // ce que la police du système ajoute à une ligne du champ (Android).
   double _searchBarHeight(BuildContext context) {
     final scaler = MediaQuery.textScalerOf(context);
-    return 64 + (scaler.scale(15) - 15) * 1.3;
+    return 64 + (scaler.scale(KartType.body) - KartType.body) * 1.3;
   }
 
   // Hauteur d'une puce (36 à l'échelle 1.0) : figée, elle coupait le texte

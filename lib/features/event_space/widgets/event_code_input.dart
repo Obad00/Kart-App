@@ -99,7 +99,7 @@ class _EventCodeInputState extends State<EventCodeInput> {
                             margin: EdgeInsets.only(right: i < 5 ? 8 : 0),
                             alignment: Alignment.center,
                             decoration: BoxDecoration(
-                              color: tokens.softFill,
+                              color: Theme.of(context).brightness == Brightness.dark ? tokens.pageBackground : tokens.sheetBackground,
                               borderRadius: BorderRadius.circular(12),
                               border: Border.all(
                                 width: active ? 2 : 1,

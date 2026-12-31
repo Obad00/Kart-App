@@ -6,8 +6,10 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kart_app/core/network/api_client.dart';
 import 'package:kart_app/core/theme/app_theme.dart';
-import 'package:kart_app/features/event_space/ui/event_participants_page.dart';
+import 'package:kart_app/features/event_space/ui/event_space_page.dart';
 import 'package:kart_app/shared/widgets/social_row.dart';
+import 'package:provider/provider.dart';
+import 'package:kart_app/features/digital_card/providers/card_provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 Map<String, dynamic> _person = {};
@@ -17,7 +19,7 @@ class _Adapter implements HttpClientAdapter {
   void close({bool force = false}) {}
   @override
   Future<ResponseBody> fetch(RequestOptions o, Stream<Uint8List>? s, Future<void>? c) async => ResponseBody.fromString(
-      jsonEncode({
+      jsonEncode(!o.path.endsWith('/participants') ? {'data': {'locked': false, 'is_team': true, 'networking_enabled': true, 'participants_access': 'list', 'participation': {'networking_opt_in': true}, 'event': {'id': 1, 'name': 'Rencontres', 'starts_at': '2027-01-16T09:00:00Z'}, 'content': {}}} : {
         'data': [_person],
         'meta': {'current_page': 1, 'last_page': 1},
         'participants_access': 'list',
@@ -40,7 +42,9 @@ Future<void> _settle(WidgetTester t) async {
 
 Future<void> _open(WidgetTester t, int id, Map<String, dynamic> more) async {
   _person = {'id': id, 'name': 'Fatou Modèle', 'job_title': 'Commerciale', 'company': 'Société Test', 'card_slug': 'fatou', 'card_is_public': true, ...more};
-  await t.pumpWidget(MaterialApp(key: UniqueKey(), theme: AppTheme.light(), home: const EventParticipantsPage(eventId: 1, eventName: 'Rencontres')));
+  await t.pumpWidget(ChangeNotifierProvider(key: UniqueKey(), create: (_) => CardProvider(), child: MaterialApp(theme: AppTheme.light(), home: const EventSpacePage(eventId: 1))));
+  await _settle(t);
+  await t.scrollUntilVisible(find.text('Fatou Modèle'), 200, scrollable: find.byType(Scrollable).first);
   await _settle(t);
   await t.tap(find.text('Fatou Modèle'));
   await _settle(t);

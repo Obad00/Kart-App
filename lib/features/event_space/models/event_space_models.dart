@@ -222,7 +222,7 @@ class SpacePractical {
   /// Sans l'adresse et le site déjà affichés en haut de la page.
   SpacePractical withoutRepeats(SpaceEvent event) => SpacePractical(
         websiteUrl: sameWebsite(websiteUrl, event.websiteUrl) ? null : websiteUrl,
-        address: sameAddress(address, event.fullPlace) || sameAddress(address, event.location) ? null : address,
+        address: sameAddress(address, event.fullPlace) ? null : address,
         access: access,
         info: info,
         contactName: contactName,
@@ -241,6 +241,10 @@ class SpaceContent {
   final List<SpacePartner> partners;
   final SpacePractical practical;
 
+  /// Sans l'adresse ni le site déjà en haut de la page.
+  SpaceContent withoutRepeats(SpaceEvent event) => SpaceContent(
+      files: files, sessions: sessions, speakers: speakers, partners: partners, practical: practical.withoutRepeats(event));
+
   const SpaceContent({
     this.files = const [],
     this.sessions = const [],
@@ -256,6 +260,8 @@ class SpaceContent {
         partners: _list(json?['partners']).map(SpacePartner.fromJson).toList(),
         practical: SpacePractical.fromJson((json?['practical'] as Map?)?.cast<String, dynamic>()),
       );
+
+  bool get hasInfos => speakers.isNotEmpty || partners.isNotEmpty || !practical.isEmpty;
 
   bool get hasProgram => files.isNotEmpty || sessions.isNotEmpty;
 }
@@ -295,6 +301,12 @@ class EventSpaceDetail {
     this.participantsListOpen = false,
     this.content = const SpaceContent(),
   });
+
+  /// Lieu, dans son écriture la plus complète.
+  String get place {
+    final here = event.fullPlace, address = content.practical.address;
+    return address != null && sameAddress(address, here) ? fullerAddress(here, address) : here;
+  }
 
   factory EventSpaceDetail.fromJson(Map<String, dynamic> json) {
     final participation = (json['participation'] as Map?)?.cast<String, dynamic>();
@@ -390,6 +402,9 @@ class ParticipantsPage {
   final bool teamView;
   final int currentPage;
   final int lastPage;
+
+  /// Personnes de la liste demandée ; null si le serveur ne le dit pas.
+  final int? total;
   final List<String> categories;
 
   const ParticipantsPage({
@@ -399,6 +414,7 @@ class ParticipantsPage {
     this.teamView = false,
     this.currentPage = 1,
     this.lastPage = 1,
+    this.total,
     this.categories = const [],
   });
 }

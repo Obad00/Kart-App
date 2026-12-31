@@ -53,7 +53,7 @@ class ExploreUserRow extends StatelessWidget {
           getInitials(user.name),
           style: const TextStyle(
             fontFamily: KartType.titles,
-            fontSize: 18,
+            fontSize: KartType.sectionTitle,
             fontWeight: FontWeight.w600,
             color: Colors.white,
           ),

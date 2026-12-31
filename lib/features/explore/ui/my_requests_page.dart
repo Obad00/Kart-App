@@ -221,7 +221,8 @@ class _MyRequestRow extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
       child: Container(
-        padding: const EdgeInsets.all(14),
+        // La marge verticale est dans la zone à toucher (plus de 44 px).
+        padding: const EdgeInsets.symmetric(horizontal: 14),
         decoration: BoxDecoration(
           color: colors.surface,
           borderRadius: BorderRadius.circular(22),
@@ -272,7 +273,9 @@ class _MyRequestRow extends StatelessWidget {
                     ),
                   );
                 },
-                child: Column(
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 14),
+                  child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
@@ -297,6 +300,7 @@ class _MyRequestRow extends StatelessWidget {
                         overflow: TextOverflow.ellipsis,
                       ),
                   ],
+                ),
                 ),
               ),
             ),

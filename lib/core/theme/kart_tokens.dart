@@ -32,6 +32,11 @@ class KartTokens extends ThemeExtension<KartTokens> {
   static Color readableBlue(BuildContext context) =>
       Theme.of(context).brightness == Brightness.dark ? const Color(0xFF60A5FA) : fillBlue;
 
+  /// Fond d'un bloc posé sur une feuille blanche (gris clair, pas le beige de
+  /// [softFill], prévu pour la page) ou sur le fond sombre.
+  static Color sheetBlock(BuildContext context) =>
+      Theme.of(context).brightness == Brightness.dark ? const Color(0xFF2A2A2A) : const Color(0xFFF1F3F5);
+
   /// Fond des initiales, visible sur la page dans les deux thèmes.
   static Color initialsBackground(BuildContext context) =>
       Theme.of(context).brightness == Brightness.dark ? nightOnDark : night;

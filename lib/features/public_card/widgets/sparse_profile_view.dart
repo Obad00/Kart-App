@@ -90,10 +90,10 @@ class _SparseProfileViewState extends State<SparseProfileView> {
   /// Haut de la photo. Sans photo, le bleu nuit est sombre.
   PhotoTop _top = PhotoTop.dark;
 
-  static Color _blockColor(BuildContext context) =>
-      Theme.of(context).brightness == Brightness.dark ? const Color(0xFF2A2A2A) : const Color(0xFFF1F3F5);
+  static Color _blockColor(BuildContext context) => KartTokens.sheetBlock(context);
 
   final _sheetKey = GlobalKey();
+  final _pinKey = GlobalKey();
 
   /// La feuille a atteint les boutons du haut : barre unie avec le nom.
   bool _collapsed = false;
@@ -110,7 +110,8 @@ class _SparseProfileViewState extends State<SparseProfileView> {
     if (metrics.axis != Axis.vertical || slot is! _SlotData) return false;
     // L'étiquette dépasse de la feuille : la barre arrive avant qu'elle touche
     // les boutons du haut.
-    final above = widget.pin == null ? 0 : GroupPin.touchHeight / 2;
+    final pin = _pinKey.currentContext?.size?.height;
+    final above = pin == null ? 0 : pin - GroupPin.touchHeight / 2;
     final collapsed = slot.offset.dy - metrics.pixels < MediaQuery.paddingOf(context).top + _barHeight + above;
     final more = metrics.extentAfter > 1;
     if (collapsed != _collapsed || more != _more) {
@@ -149,7 +150,8 @@ class _SparseProfileViewState extends State<SparseProfileView> {
                                 available: constraints.maxHeight,
                                 minPhoto: MediaQuery.sizeOf(context).height * SparseProfileView.minPhotoShare,
                                 overlap: _corner,
-                                children: [_photo(statusBar), KeyedSubtree(key: _sheetKey, child: _sheet(context, surface)), if (widget.pin != null) widget.pin!],
+                                pinInset: GroupPin.insetOf(context),
+                                children: [_photo(statusBar), KeyedSubtree(key: _sheetKey, child: _sheet(context, surface)), if (widget.pin != null) KeyedSubtree(key: _pinKey, child: widget.pin!)],
                               ),
                             ),
                           ],
@@ -329,13 +331,16 @@ class _PhotoAboveSheet extends MultiChildRenderObjectWidget {
   final double minPhoto;
   final double overlap;
 
-  const _PhotoAboveSheet({required this.available, required this.minPhoto, required this.overlap, required super.children});
+  /// Marge sous une étiquette d'une ligne, absente sur plusieurs.
+  final double pinInset;
+
+  const _PhotoAboveSheet({required this.available, required this.minPhoto, required this.overlap, required this.pinInset, required super.children});
 
   @override
-  _RenderPhotoAboveSheet createRenderObject(BuildContext context) => _RenderPhotoAboveSheet(available, minPhoto, overlap);
+  _RenderPhotoAboveSheet createRenderObject(BuildContext context) => _RenderPhotoAboveSheet(available, minPhoto, overlap, pinInset);
 
   @override
-  void updateRenderObject(BuildContext context, _RenderPhotoAboveSheet renderObject) => renderObject.update(available, minPhoto, overlap);
+  void updateRenderObject(BuildContext context, _RenderPhotoAboveSheet renderObject) => renderObject.update(available, minPhoto, overlap, pinInset);
 }
 
 class _SlotData extends ContainerBoxParentData<RenderBox> {}
@@ -345,14 +350,16 @@ class _RenderPhotoAboveSheet extends RenderBox
   double _available;
   double _minPhoto;
   double _overlap;
+  double _pinInset;
 
-  _RenderPhotoAboveSheet(this._available, this._minPhoto, this._overlap);
+  _RenderPhotoAboveSheet(this._available, this._minPhoto, this._overlap, this._pinInset);
 
-  void update(double available, double minPhoto, double overlap) {
-    if (available == _available && minPhoto == _minPhoto && overlap == _overlap) return;
+  void update(double available, double minPhoto, double overlap, double pinInset) {
+    if (available == _available && minPhoto == _minPhoto && overlap == _overlap && pinInset == _pinInset) return;
     _available = available;
     _minPhoto = minPhoto;
     _overlap = overlap;
+    _pinInset = pinInset;
     markNeedsLayout();
   }
 
@@ -373,8 +380,10 @@ class _RenderPhotoAboveSheet extends RenderBox
     photo.layout(BoxConstraints.tightFor(width: width, height: photoHeight + _overlap));
     (sheet.parentData! as _SlotData).offset = Offset(0, photoHeight);
     if (pin != null) {
-      pin.layout(BoxConstraints(maxWidth: width - 40), parentUsesSize: true);
-      (pin.parentData! as _SlotData).offset = Offset(width - 20 - pin.size.width, photoHeight - pin.size.height / 2);
+      // La moitié de la largeur au plus. Sur plusieurs lignes, elle grandit
+      // vers la photo, jamais vers le nom.
+      pin.layout(BoxConstraints(maxWidth: (width - 40) / 2), parentUsesSize: true);
+      (pin.parentData! as _SlotData).offset = Offset(width - 20 - pin.size.width, photoHeight + GroupPin.touchHeight / 2 - (pin.size.height > GroupPin.touchHeight ? _pinInset : 0) - pin.size.height);
     }
     size = constraints.constrain(Size(width, photoHeight + sheet.size.height));
   }

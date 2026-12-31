@@ -93,7 +93,7 @@ class FavoritesStrip extends StatelessWidget {
                                     fontFamily: KartType.titles,
                                     color: Colors.white,
                                     fontWeight: FontWeight.w600,
-                                    fontSize: 16,
+                                    fontSize: KartType.sectionTitle,
                                   ),
                                 ),
                               )

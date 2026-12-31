@@ -1,3 +1,4 @@
+import '../../../core/theme/kart_type.dart';
 import 'package:flutter/material.dart';
 import '../model/contract_type_label.dart';
 import '../model/job_filters.dart';
@@ -99,7 +100,7 @@ class _JobFiltersSheetState extends State<_JobFiltersSheet> {
                         'Filtres',
                         style: TextStyle(
                           fontFamily: 'Syne',
-                          fontSize: 20,
+                          fontSize: KartType.tabTitle,
                           fontWeight: FontWeight.w800,
                           color: colors.onSurface,
                         ),
@@ -277,7 +278,7 @@ class _JobFiltersSheetState extends State<_JobFiltersSheet> {
                             : 'Appliquer (${_draft.activeCount})',
                         style: const TextStyle(
                           fontFamily: 'Syne',
-                          fontSize: 15,
+                          fontSize: KartType.cardTitle,
                           fontWeight: FontWeight.w700,
                         ),
                       ),
@@ -313,7 +314,7 @@ class _JobFiltersSheetState extends State<_JobFiltersSheet> {
             Expanded(
               child: Text(
                 label,
-                style: TextStyle(fontSize: 14.5, color: colors.onSurface),
+                style: TextStyle(fontSize: KartType.body, color: colors.onSurface),
               ),
             ),
             Flexible(
@@ -323,7 +324,7 @@ class _JobFiltersSheetState extends State<_JobFiltersSheet> {
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: TextStyle(
-                  fontSize: 13.5,
+                  fontSize: KartType.secondary,
                   fontWeight: FontWeight.w600,
                   color: value == 'Indifférent'
                       ? colors.onSurface.withValues(alpha: 0.4)
@@ -358,7 +359,7 @@ class _JobFiltersSheetState extends State<_JobFiltersSheet> {
           Expanded(
             child: Text(
               label,
-              style: TextStyle(fontSize: 14.5, color: colors.onSurface),
+              style: TextStyle(fontSize: KartType.body, color: colors.onSurface),
             ),
           ),
           Switch.adaptive(
@@ -395,7 +396,7 @@ class _JobFiltersSheetState extends State<_JobFiltersSheet> {
                   title,
                   style: TextStyle(
                     fontFamily: 'Syne',
-                    fontSize: 17,
+                    fontSize: KartType.sectionTitle,
                     fontWeight: FontWeight.w800,
                     color: colors.onSurface,
                   ),
@@ -447,7 +448,7 @@ class _JobFiltersSheetState extends State<_JobFiltersSheet> {
                 'Salaire minimum (FCFA)',
                 style: TextStyle(
                   fontFamily: 'Syne',
-                  fontSize: 17,
+                  fontSize: KartType.sectionTitle,
                   fontWeight: FontWeight.w800,
                   color: colors.onSurface,
                 ),
@@ -513,7 +514,7 @@ class _JobFiltersSheetState extends State<_JobFiltersSheet> {
                   'Compétences',
                   style: TextStyle(
                     fontFamily: 'Syne',
-                    fontSize: 17,
+                    fontSize: KartType.sectionTitle,
                     fontWeight: FontWeight.w800,
                     color: colors.onSurface,
                   ),

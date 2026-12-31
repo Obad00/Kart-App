@@ -257,12 +257,12 @@ class ContactsGroupedViewState extends State<ContactsGroupedView> {
     }
   }
 
-  /// Hauteur du bloc titre (« Contacts » en 28, compteurs en 13), selon la
+  /// Hauteur du bloc titre (« Contacts » et compteurs), selon la
   /// taille de texte réellement affichée : la valeur fixe de 66 débordait
   /// de 3,5 px avec la police Syne, et davantage avec un texte agrandi
   /// dans les réglages du téléphone.
   static double _titleRowHeight(TextScaler scaler) =>
-      8 + scaler.scale(28) * 1.3 + 4 + scaler.scale(13) * 1.5 + 4;
+      8 + scaler.scale(KartType.tabTitle) * 1.3 + 4 + scaler.scale(KartType.secondary) * 1.5 + 4;
   // +6 de marge de sécurité (même AppSearchBar qu'Explorer, qui a montré un
   // "RenderFlex overflowed by 5.0 pixels" avec la même hauteur supposée).
   static const double _searchBarBlockHeight = 88;

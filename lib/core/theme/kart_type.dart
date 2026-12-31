@@ -12,22 +12,22 @@ class KartType {
   static const String text = 'Archivo';
 
   /// Grand titre d'onglet ou d'écran.
-  static const double tabTitle = 22;
+  static const double tabTitle = 20;
 
   /// Titre de barre.
-  static const double barTitle = 17;
+  static const double barTitle = 16;
 
   /// Titre de section ou de feuille.
-  static const double sectionTitle = 17;
+  static const double sectionTitle = 16;
 
   /// Titre de section à l'intérieur d'un profil.
-  static const double profileSection = 15;
+  static const double profileSection = 14;
 
   /// Titre de carte, nom d'une personne.
-  static const double cardTitle = 15;
-  static const double body = 14;
-  static const double secondary = 13;
-  static const double label = 12;
+  static const double cardTitle = 14;
+  static const double body = 13;
+  static const double secondary = 12;
+  static const double label = 11;
 
   /// Minimum absolu : compteurs, étiquettes en capitales.
   static const double smallest = 11;

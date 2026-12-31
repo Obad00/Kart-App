@@ -59,7 +59,7 @@ class ExploreProfileCard extends StatelessWidget {
       if (lines == 2) break;
     }
     // 150 : photo et marges ; puis bouton, nom, métier et entreprise.
-    final text = scaler.scale(14) * 1.25 * lines + scaler.scale(12) * 1.4 * 2;
+    final text = scaler.scale(KartType.body) * 1.25 * lines + scaler.scale(KartType.label) * 1.4 * 2;
     return (150 + TextScaleClamp.grow(context, KartButtons.compactHeight) + text + 6).ceilToDouble();
   }
 
@@ -96,7 +96,7 @@ class ExploreProfileCard extends StatelessWidget {
           getInitials(user.name),
           style: const TextStyle(
             fontFamily: KartType.titles,
-            fontSize: 26,
+            fontSize: KartType.tabTitle,
             fontWeight: FontWeight.w600,
             color: Colors.white,
           ),
